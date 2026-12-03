@@ -17,6 +17,7 @@ safe_js = lambda p: (root / p).read_text(encoding="utf-8").replace("</script", "
 
 base = (src.replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
            .replace("/*JSZIP*/", safe_js("vendor/jszip.min.js"), 1)
+           .replace("/*I18N*/", safe_js("src/nl.js"), 1)
            .replace("/*FONT_REG*/", b64(root / "vendor/DejaVuSans-sub.ttf"), 1)
            .replace("/*FONT_BOLD*/", b64(root / "vendor/DejaVuSans-Bold-sub.ttf"), 1))
 

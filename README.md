@@ -1,6 +1,6 @@
 # Fatura
 
-Factuurprogramma voor garages: de interface is in het Turks, de PDF-factuur in het Nederlands. Het is één HTML-bestand dat werkt op iPhone, Android en computer, ook offline.
+Factuurprogramma voor garages: de interface is in het Turks of Nederlands (instelbaar), de PDF-factuur in het Nederlands. Het is één HTML-bestand dat werkt op iPhone, Android en computer, ook offline.
 
 **Online:** https://many-tools.github.io/Fatura-tool/
 
@@ -20,7 +20,13 @@ Factuurprogramma voor garages: de interface is in het Turks, de PDF-factuur in h
 - Inkoopfacturen: scan of PDF toevoegen, onderdelen met lijstprijs en garagekorting, doorbelasten op de verkoopfactuur met winstberekening.
 - Export naar de boekhouding: ZIP per periode met verkoopfacturen, inkoopdocumenten en CSV-overzichten.
 - Klantenlijst wordt automatisch bijgehouden.
-- Back-up downloaden en terugzetten (ZIP, inclusief scans).
+- Werkorders met klacht, foto's en handtekening van de klant; met één klik naar factuur.
+- Kenteken opzoeken bij de RDW (merk, model, bouwjaar, brandstof, APK-datum).
+- APK- en onderhoudsherinneringen via WhatsApp.
+- Betaalherinneringen: 1e en 2e herinnering en aanmaning (met buitengerechtelijke incassokosten).
+- Btw-overzicht per periode (rubrieken 1a/1b/1e, 5a/5b), ook als CSV in de export.
+- Historie per voertuig en voorraad uit niet-doorbelaste inkoopregels.
+- Back-up downloaden en terugzetten (ZIP, inclusief scans en foto's).
 
 Alle gegevens blijven op het toestel (localStorage; scans in IndexedDB). Maak regelmatig een back-up.
 
@@ -30,6 +36,8 @@ De broncode staat in `src/app.html`. `index.html` wordt daaruit gebouwd: jsPDF e
 ```
 python3 tools/build.py
 ```
+
+Vertaling: `src/nl.js` (Nederlandse teksten voor de interface).
 
 Bibliotheken: jsPDF 2.5.1 (MIT), JSZip 3.10.1 (MIT) en DejaVu Sans (vrije licentie, zie `vendor/DejaVu-LICENSE.txt`).
 
