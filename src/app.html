@@ -71,6 +71,10 @@ textarea{min-height:70px;resize:vertical}
 .sheet-box .muted{margin-bottom:4px}
 .profit{color:var(--ok);font-size:13px}
 .profit.neg{color:var(--er)}
+.pick-list{max-height:55vh;overflow:auto;margin:4px -4px}
+.pick-list .it{padding:11px 6px}
+.cust-sel{display:flex;align-items:center;gap:8px;background:#eef2ff;border-radius:10px;padding:9px 12px;margin-bottom:4px}
+.cust-sel b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cat .rm{border:0;background:none;color:var(--er);font-size:22px;padding:2px 8px;cursor:pointer}
 .line{border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px;position:relative}
 .line .x{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--er);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
@@ -138,6 +142,11 @@ textarea{min-height:70px;resize:vertical}
 
     <div class="card">
       <h2>Müşteri</h2>
+      <div class="btns" style="margin-top:0">
+        <button class="btn sm" id="cPick">☰ Listeden seç</button>
+        <button class="btn sec sm" id="cNew">+ Yeni müşteri</button>
+      </div>
+      <div class="muted" id="cState" style="margin-top:8px"></div>
       <label>Ad soyad / Firma adı</label>
       <input id="cName" list="custList" autocomplete="off" placeholder="Yazın veya listeden seçin">
       <datalist id="custList"></datalist>
@@ -153,10 +162,13 @@ textarea{min-height:70px;resize:vertical}
       </div>
       <label>Müşterinin KDV numarası (sadece firmalar)</label><input id="cVat" autocomplete="off" placeholder="NL…B01">
       <label>Müşterinin IBAN'ı (otomatik tahsilat için)</label><input id="cIban" autocomplete="off" style="text-transform:uppercase">
+      <label class="check"><input type="checkbox" id="cKeep" checked><span>Müşteriyi adres listesine kaydet</span></label>
+      <button class="btn sec sm" id="cSaveOnly">Şimdi listeye kaydet</button>
     </div>
 
     <div class="card">
       <h2>Araç</h2>
+      <div class="chips" id="vChips"></div>
       <div class="row">
         <div><label>Plaka</label><input id="vPlate" autocomplete="off" placeholder="AB-123-C" style="text-transform:uppercase"></div>
         <div><label>Kilometre</label><input id="vKm" inputmode="numeric" autocomplete="off"></div>
@@ -305,10 +317,11 @@ textarea{min-height:70px;resize:vertical}
 
   <!-- MÜŞTERİLER -->
   <section id="v-cust" class="hide">
+    <div class="btns" style="margin:0 0 10px"><button class="btn" id="custNew">+ Yeni müşteri</button></div>
     <input class="search" id="cq" type="search" placeholder="Müşteri ara…">
     <div class="card list" id="custListView"></div>
     <div class="card hide" id="custEdit">
-      <h2>Müşteri düzenle</h2>
+      <h2 id="ceTitle">Müşteri düzenle</h2>
       <label>Ad soyad / Firma adı</label><input id="ceName">
       <label>İlgili kişi</label><input id="ceContact">
       <label>Adres</label><input id="ceAddr">
@@ -322,6 +335,7 @@ textarea{min-height:70px;resize:vertical}
         <button class="btn del" id="ceDel">Sil</button>
       </div>
       <div class="muted" id="ceInfo" style="margin-top:8px"></div>
+      <div id="ceCars"></div>
     </div>
   </section>
 
@@ -625,7 +639,7 @@ function fillEditor(){
   $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit');
   $('priceMode').textContent = cur.vatMode === 'incl' ? 'Fiyatları KDV DAHİL girin.' : 'Fiyatları KDV HARİÇ girin.';
   $('custList').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
-  renderQuick(); renderLines();
+  $('cKeep').checked = true; renderQuick(); renderLines(); custState(); renderVChips();
 }
 function readEditor(){
   cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
@@ -647,13 +661,76 @@ $('typeSeg').addEventListener('click', e => {
 });
 $('tDisc').addEventListener('input', renderTotals); $('tDt').addEventListener('change', renderTotals);
 $('cName').addEventListener('change', () => {
-  const c = db.customers.find(x => x.name.toLowerCase() === $('cName').value.trim().toLowerCase()); if(!c) return;
+  const c = db.customers.find(x => sameName(x.name, $('cName').value)); if(!c) return;
+  applyCustomer(c); return;
   $('cContact').value = c.contact||''; $('cAddr').value = c.addr||''; $('cZip').value = c.zip||''; $('cCity').value = c.city||'';
   $('cPhone').value = c.phone||''; $('cMail').value = c.mail||''; $('cVat').value = c.vat||''; $('cIban').value = c.iban||'';
   if(!$('vPlate').value){
     const last = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase() && i.vehicle.plate).sort((a,b) => b.date.localeCompare(a.date))[0];
     if(last){ $('vPlate').value = last.vehicle.plate; $('vMake').value = last.vehicle.make; $('vVin').value = last.vehicle.vin || ''; }
   }
+});
+
+const sameName = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+function custVehicles(name){
+  const seen = new Set(), out = [];
+  db.invoices.filter(i => sameName(i.customer.name, name) && i.vehicle.plate).sort((a, b) => b.date.localeCompare(a.date)).forEach(i => {
+    const k = plateKey(i.vehicle.plate); if(seen.has(k)) return; seen.add(k); out.push(i.vehicle);
+  });
+  return out;
+}
+function custState(){
+  const n = $('cName').value.trim(), ex = n && db.customers.some(c => sameName(c.name, n));
+  $('cState').innerHTML = !n ? 'Listeden seçin veya yeni müşteri bilgilerini girin.' : ex ? '✔ Adres listesinde kayıtlı müşteri' : '➕ Yeni müşteri';
+  $('cKeep').parentElement.classList.toggle('hide', !!ex); $('cSaveOnly').classList.toggle('hide', !n);
+  $('cSaveOnly').textContent = ex ? 'Müşteri bilgilerini güncelle' : 'Şimdi adres listesine kaydet';
+}
+function renderVChips(){
+  const cars = custVehicles($('cName').value);
+  $('vChips').innerHTML = cars.length > 0 ? cars.map((v, i) => `<button class="chip" data-car="${i}">🚗 ${esc(v.plate)}${v.make ? ' · ' + esc(v.make) : ''}</button>`).join('') + '<button class="chip" data-car="new">+ Başka araç</button>' : '';
+}
+$('vChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-car]'); if(!b) return;
+  if(b.dataset.car === 'new'){ ['vPlate','vMake','vKm','vVin','vApk'].forEach(id => $(id).value = ''); $('vPlate').focus(); renderBuySel(); return; }
+  const v = custVehicles($('cName').value)[b.dataset.car]; if(!v) return;
+  $('vPlate').value = v.plate || ''; $('vMake').value = v.make || ''; $('vVin').value = v.vin || ''; $('vApk').value = v.apk || ''; $('vKm').value = '';
+  renderBuySel(); $('vKm').focus();
+});
+function applyCustomer(c){
+  $('cName').value = c ? c.name : ''; $('cContact').value = c && c.contact || ''; $('cAddr').value = c && c.addr || ''; $('cZip').value = c && c.zip || '';
+  $('cCity').value = c && c.city || ''; $('cPhone').value = c && c.phone || ''; $('cMail').value = c && c.mail || ''; $('cVat').value = c && c.vat || ''; $('cIban').value = c && c.iban || '';
+  const cars = c ? custVehicles(c.name) : [];
+  if(cars.length === 1 || (cars.length && !$('vPlate').value)){ const v = cars[0]; $('vPlate').value = v.plate || ''; $('vMake').value = v.make || ''; $('vVin').value = v.vin || ''; $('vApk').value = v.apk || ''; $('vKm').value = ''; }
+  if(!c) ['vPlate','vMake','vKm','vVin','vApk'].forEach(id => $(id).value = '');
+  custState(); renderVChips(); renderBuySel();
+}
+function pickCustomer(onPick){
+  const box = $('sheetBox');
+  box.innerHTML = '<h2>Müşteri seç</h2><input type="search" id="pkQ" placeholder="Ara: isim, plaka, telefon, şehir…"><div class="list pick-list" id="pkList"></div>';
+  const draw = () => {
+    const q = $('pkQ').value.trim().toLowerCase();
+    const list = db.customers.slice().sort((a, b) => a.name.localeCompare(b.name)).filter(c => !q ||
+      [c.name, c.contact, c.city, c.phone, c.mail, ...custVehicles(c.name).map(v => v.plate + ' ' + plateKey(v.plate))].join(' ').toLowerCase().includes(q));
+    $('pkList').innerHTML = list.map(c => { const cars = custVehicles(c.name);
+      return `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.name)}</div><div class="s">${esc([c.city, c.phone, cars.map(v => v.plate).join(', ')].filter(Boolean).join(' · ') || '—')}</div></div></div>`; }).join('')
+      || `<div class="empty">${db.customers.length ? 'Sonuç yok.' : 'Henüz kayıtlı müşteri yok.'}</div>`;
+  };
+  const nb = document.createElement('button'); nb.className = 'btn sec'; nb.textContent = '+ Yeni müşteri'; nb.addEventListener('click', () => { closeSheet(); onPick(null); });
+  const cb = document.createElement('button'); cb.className = 'btn ghost'; cb.textContent = 'Kapat'; cb.addEventListener('click', closeSheet);
+  box.append(nb, cb);
+  $('pkQ').addEventListener('input', draw);
+  $('pkList').addEventListener('click', e => { const it = e.target.closest('.it'); if(!it) return; const c = db.customers.find(x => x.id === it.dataset.id); closeSheet(); onPick(c); });
+  draw(); $('sheet').classList.remove('hide');
+}
+$('cPick').addEventListener('click', () => pickCustomer(c => { applyCustomer(c); if(!c) $('cName').focus(); else toast(c.name + ' seçildi'); }));
+$('cNew').addEventListener('click', () => { applyCustomer(null); $('cName').focus(); });
+$('cName').addEventListener('input', () => { custState(); renderVChips(); });
+$('cSaveOnly').addEventListener('click', () => {
+  readEditor(); const c = cur.customer;
+  if(!c.name){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
+  const ex = db.customers.find(x => sameName(x.name, c.name));
+  if(ex) Object.assign(ex, c); else db.customers.push(Object.assign({id:uid()}, c));
+  persist(); custState(); $('cKeep').checked = true; toast(ex ? 'Müşteri güncellendi' : 'Müşteri adres listesine eklendi');
 });
 
 /* Snelle regels: Nederlandse omschrijving op de factuur, Turks label in de app */
@@ -805,10 +882,10 @@ function saveCurrent(){
   if(!cur.number) cur.number = numberFor(cur, true);
   if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
   if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
-  // klant bijwerken of toevoegen
+  // klant bijwerken of toevoegen aan de adressenlijst
   const c = cur.customer;
-  const ex = db.customers.find(x => x.name.toLowerCase() === c.name.toLowerCase());
-  if(ex) Object.assign(ex, c); else db.customers.push(Object.assign({id:uid()}, c));
+  const ex = db.customers.find(x => sameName(x.name, c.name));
+  if(ex) Object.assign(ex, c); else if($('cKeep').checked) db.customers.push(Object.assign({id:uid()}, c));
   const idx = db.invoices.findIndex(i => i.id === cur.id);
   const copy = JSON.parse(JSON.stringify(cur));
   if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
@@ -856,7 +933,7 @@ $('cq').addEventListener('input', renderCust);
 function renderCust(){
   $('custEdit').classList.add('hide');
   const q = $('cq').value.trim().toLowerCase();
-  const list = db.customers.slice().sort((a,b) => a.name.localeCompare(b.name)).filter(c => !q || [c.name,c.contact,c.city,c.phone,c.mail].join(' ').toLowerCase().includes(q));
+  const list = db.customers.slice().sort((a,b) => a.name.localeCompare(b.name)).filter(c => !q || [c.name,c.contact,c.city,c.phone,c.mail,...custVehicles(c.name).map(v => v.plate)].join(' ').toLowerCase().includes(q));
   if(!db.customers.length){ $('custListView').innerHTML = '<div class="empty">Henüz müşteri yok. Fatura kaydettiğinizde müşteri otomatik eklenir.</div>'; return; }
   $('custListView').innerHTML = list.map(c => {
     const inv = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase());
@@ -868,19 +945,30 @@ function renderCust(){
 }
 $('custListView').addEventListener('click', e => {
   const it = e.target.closest('.it'); if(!it) return;
-  curCust = db.customers.find(c => c.id === it.dataset.id); if(!curCust) return;
-  const c = curCust;
-  $('ceName').value = c.name; $('ceContact').value = c.contact||''; $('ceAddr').value = c.addr||''; $('ceZip').value = c.zip||'';
-  $('ceCity').value = c.city||''; $('cePhone').value = c.phone||''; $('ceMail').value = c.mail||''; $('ceVat').value = c.vat||''; $('ceIban').value = c.iban||'';
-  const n = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase()).length;
-  $('ceInfo').textContent = n ? `${n} fatura. Değişiklikler sadece yeni faturalarda kullanılır.` : '';
-  $('custEdit').classList.remove('hide'); $('custEdit').scrollIntoView({behavior:'smooth'});
+  const c = db.customers.find(x => x.id === it.dataset.id); if(c) custForm(c);
 });
+function custForm(c){
+  curCust = c;
+  $('ceTitle').textContent = c ? 'Müşteri düzenle' : 'Yeni müşteri';
+  $('ceName').value = c ? c.name : ''; $('ceContact').value = c && c.contact || ''; $('ceAddr').value = c && c.addr || ''; $('ceZip').value = c && c.zip || '';
+  $('ceCity').value = c && c.city || ''; $('cePhone').value = c && c.phone || ''; $('ceMail').value = c && c.mail || ''; $('ceVat').value = c && c.vat || ''; $('ceIban').value = c && c.iban || '';
+  const n = c ? db.invoices.filter(i => sameName(i.customer.name, c.name)).length : 0;
+  $('ceInfo').textContent = n ? `${n} fatura/teklif.` : '';
+  const cars = c ? custVehicles(c.name) : [];
+  $('ceCars').innerHTML = cars.length ? '<label>Araçlar</label>' + cars.map(v => `<div class="muted">🚗 ${esc(v.plate)}${v.make ? ' · ' + esc(v.make) : ''}${v.apk ? ' · APK ' + nlDate(v.apk) : ''}</div>`).join('') : '';
+  $('ceDel').classList.toggle('hide', !c); $('ceNewInv').classList.toggle('hide', !c);
+  $('custEdit').classList.remove('hide'); $('custEdit').scrollIntoView({behavior:'smooth'}); if(!c) $('ceName').focus();
+}
+$('custNew').addEventListener('click', () => custForm(null));
 $('ceSave').addEventListener('click', () => {
-  if(!curCust) return; const name = $('ceName').value.trim(); if(!name){ alert('İsim boş olamaz.'); return; }
+  const name = $('ceName').value.trim(); if(!name){ alert('İsim boş olamaz.'); return; }
+  if(!curCust){
+    if(db.customers.some(c => sameName(c.name, name))){ alert('Bu isimde bir müşteri zaten var.'); return; }
+    curCust = {id:uid(), name}; db.customers.push(curCust);
+  } else if(db.customers.some(c => c !== curCust && sameName(c.name, name))){ alert('Bu isimde bir müşteri zaten var.'); return; }
   Object.assign(curCust, {name, contact:$('ceContact').value.trim(), addr:$('ceAddr').value.trim(), zip:$('ceZip').value.trim().toUpperCase(),
     city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase()});
-  persist(); toast('Müşteri kaydedildi'); renderCust();
+  persist(); toast('Müşteri kaydedildi'); const keep = curCust; renderCust(); custForm(keep);
 });
 $('ceDel').addEventListener('click', () => {
   if(!curCust || !confirm(`${curCust.name} silinsin mi? (Faturalar silinmez.)`)) return;
@@ -889,8 +977,8 @@ $('ceDel').addEventListener('click', () => {
 $('ceNewInv').addEventListener('click', () => {
   if(!curCust) return; cur = blankInvoice();
   const {id, ...c} = curCust; cur.customer = Object.assign(cur.customer, c);
-  const last = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase() && i.vehicle.plate).sort((a,b) => b.date.localeCompare(a.date))[0];
-  if(last) cur.vehicle = {plate:last.vehicle.plate, make:last.vehicle.make, km:'', vin:last.vehicle.vin || '', apk:last.vehicle.apk || ''};
+  const last = custVehicles(c.name)[0];
+  if(last) cur.vehicle = {plate:last.plate, make:last.make, km:'', vin:last.vin || '', apk:last.apk || ''};
   fillEditor(); show('edit');
 });
 
