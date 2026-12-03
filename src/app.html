@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Fatura">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Fatura</title>
+<style>
+:root{
+  --c:#1f3a5f; --c2:#2c5282; --bg:#f3f5f8; --card:#fff; --tx:#1a202c; --mu:#6b7280;
+  --ln:#e2e8f0; --ok:#15803d; --okbg:#dcfce7; --wa:#b45309; --wabg:#fef3c7; --er:#b91c1c;
+  --r:12px; --safeb:env(safe-area-inset-bottom,0px); --safet:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--c);color:#fff;padding:calc(10px + var(--safet)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{font-size:12px;opacity:.8}
+main{max-width:760px;margin:0 auto;padding:14px 14px calc(90px + var(--safeb))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--ln);display:flex;padding-bottom:var(--safeb)}
+nav button{flex:1;border:0;background:none;padding:8px 1px 9px;font-size:10.5px;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--c);font-weight:600}
+.card{background:var(--card);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{font-size:15px;margin:0 0 10px;color:var(--c)}
+label{display:block;font-size:13px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--tx)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--c2);outline-offset:-1px;border-color:transparent}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--c);color:#fff;text-decoration:none}
+.btn.sec{background:#e8eef6;color:var(--c)}
+.btn.ghost{background:none;color:var(--c);padding:8px 10px}
+.btn.del{background:#fee2e2;color:var(--er)}
+.btn.ok{background:var(--ok)}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns .btn{flex:1 1 140px}
+.muted{color:var(--mu);font-size:13px}
+.empty{text-align:center;color:var(--mu);padding:30px 10px}
+.list .it{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid var(--ln);cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.it .main{flex:1;min-width:0}
+.it .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .s{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it .amt{font-weight:700;text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px}
+.badge.paid{background:var(--okbg);color:var(--ok)}
+.badge.open{background:var(--wabg);color:var(--wa)}
+.badge.late{background:#fee2e2;color:var(--er)}
+.badge.quote{background:#dbeafe;color:#1d4ed8}
+.badge.credit{background:#ede9fe;color:#6d28d9}
+.info{background:#eef2ff;color:#3730a3;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:8px}
+.addcat{border:0;background:none;color:var(--c2);font-size:13px;padding:6px 0 0;cursor:pointer}
+.cat .it{cursor:pointer}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.file{position:relative;width:84px;height:108px;border:1px solid var(--ln);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f8fafc;font-size:13px;font-weight:700;color:var(--mu);text-decoration:none}
+.file img{width:100%;height:100%;object-fit:cover}
+.file .x{position:absolute;top:2px;right:2px;border:0;background:rgba(255,255,255,.9);color:var(--er);border-radius:50%;width:26px;height:26px;font-size:18px;line-height:1;cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4)}
+.sheet-box{position:relative;background:#fff;width:100%;max-width:520px;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + var(--safeb));display:flex;flex-direction:column;gap:8px}
+.sheet-box h2{font-size:16px;margin:0 0 4px;color:var(--c)}
+.sheet-box .muted{margin-bottom:4px}
+.profit{color:var(--ok);font-size:13px}
+.profit.neg{color:var(--er)}
+.cat .rm{border:0;background:none;color:var(--er);font-size:22px;padding:2px 8px;cursor:pointer}
+.line{border:1px solid var(--ln);border-radius:10px;padding:10px;margin-bottom:8px;position:relative}
+.line .x{position:absolute;top:4px;right:4px;border:0;background:none;color:var(--er);font-size:22px;line-height:1;padding:4px 8px;cursor:pointer}
+.line .row label{margin-top:4px}
+.line .lt{text-align:right;font-size:13px;color:var(--mu);margin-top:6px}
+.tot{margin-top:8px}
+.tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:15px}
+.tot .g{font-weight:800;font-size:18px;border-top:2px solid var(--tx);margin-top:4px;padding-top:6px}
+.seg{display:flex;background:#e8eef6;border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:8px;font:inherit;font-size:14px;color:var(--c);cursor:pointer}
+.seg button.on{background:#fff;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid #cbd5e1;background:#fff;border-radius:20px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--tx)}
+.search{margin-bottom:10px}
+.logo-prev{max-width:160px;max-height:70px;display:block;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(80px + var(--safeb));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:.95}
+.check{display:flex;align-items:center;gap:10px;margin:10px 0}
+.check input{width:22px;height:22px;flex:none}
+.check span{font-size:15px}
+.hide{display:none!important}
+.sum3{display:flex;gap:8px;margin-bottom:12px}
+.sum3>div{flex:1;background:#fff;border-radius:var(--r);padding:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.sum3 .k{font-size:12px;color:var(--mu)}.sum3 .v{font-weight:800;font-size:16px}
+.warn{background:var(--wabg);color:#7c2d12;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header>
+  <div style="flex:1;min-width:0">
+    <h1 id="hdrName">Fatura</h1>
+    <div class="sub" id="hdrSub">Fatura programı</div>
+  </div>
+</header>
+
+<main>
+  <!-- FATURALAR -->
+  <section id="v-list">
+    <div id="setupWarn" class="warn hide">Önce <b>Ayarlar</b> bölümünde firma bilgilerinizi doldurun (isim, adres, KvK, KDV no, IBAN). Bu bilgiler faturada görünür.</div>
+    <div class="sum3">
+      <div><div class="k">Açık</div><div class="v" id="sOpen">€ 0,00</div></div>
+      <div><div class="k">Bu ay</div><div class="v" id="sMonth">€ 0,00</div></div>
+      <div><div class="k">Bu yıl</div><div class="v" id="sYear">€ 0,00</div></div>
+    </div>
+    <div class="btns" style="margin:0 0 10px"><button class="btn sec sm" id="toExport">Muhasebeye gönder (ZIP)</button></div>
+    <input class="search" id="q" type="search" placeholder="Ara: müşteri, plaka, fatura no…">
+    <div class="seg" id="fltSeg" style="margin-bottom:10px">
+      <button data-f="all" class="on">Hepsi</button><button data-f="open">Açık</button><button data-f="paid">Ödendi</button><button data-f="quote">Teklif</button>
+    </div>
+    <div class="card list" id="invList"></div>
+  </section>
+
+  <!-- FATURA DÜZENLE -->
+  <section id="v-edit" class="hide">
+    <div class="card">
+      <h2 id="edTitle">Yeni fatura</h2>
+      <div class="seg" id="typeSeg" style="margin-bottom:6px"><button data-t="invoice">Fatura</button><button data-t="quote">Teklif</button></div>
+      <div class="row">
+        <div><label>Tarih</label><input type="date" id="fDate"></div>
+        <div><label id="lblDue">Vade (gün)</label><input type="number" inputmode="numeric" id="fDue" min="0"></div>
+      </div>
+      <div class="muted" id="fNumInfo" style="margin-top:6px"></div>
+      <div class="info hide" id="refInfo"></div>
+    </div>
+
+    <div class="card">
+      <h2>Müşteri</h2>
+      <label>Ad soyad / Firma adı</label>
+      <input id="cName" list="custList" autocomplete="off" placeholder="Yazın veya listeden seçin">
+      <datalist id="custList"></datalist>
+      <label>İlgili kişi (firma ise)</label><input id="cContact" autocomplete="off">
+      <label>Adres</label><input id="cAddr" autocomplete="off" placeholder="Straat + huisnummer">
+      <div class="row">
+        <div><label>Posta kodu</label><input id="cZip" autocomplete="off"></div>
+        <div><label>Şehir</label><input id="cCity" autocomplete="off"></div>
+      </div>
+      <div class="row">
+        <div><label>Telefon</label><input id="cPhone" type="tel" autocomplete="off"></div>
+        <div><label>E-posta</label><input id="cMail" type="email" autocomplete="off"></div>
+      </div>
+      <label>Müşterinin KDV numarası (sadece firmalar)</label><input id="cVat" autocomplete="off" placeholder="NL…B01">
+      <label>Müşterinin IBAN'ı (otomatik tahsilat için)</label><input id="cIban" autocomplete="off" style="text-transform:uppercase">
+    </div>
+
+    <div class="card">
+      <h2>Araç</h2>
+      <div class="row">
+        <div><label>Plaka</label><input id="vPlate" autocomplete="off" placeholder="AB-123-C" style="text-transform:uppercase"></div>
+        <div><label>Kilometre</label><input id="vKm" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <label>Marka / model</label><input id="vMake" autocomplete="off" placeholder="Volkswagen Golf">
+      <div class="row">
+        <div><label>Şasi no (VIN)</label><input id="vVin" autocomplete="off" style="text-transform:uppercase" maxlength="17"></div>
+        <div><label>APK bitiş tarihi</label><input id="vApk" type="date"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kalemler</h2>
+      <div class="muted" id="priceMode"></div>
+      <select id="buySel" style="margin:8px 0 4px"></select>
+      <select id="catSel" style="margin:4px 0 4px"></select>
+      <div class="chips" id="quick"></div>
+      <datalist id="descList"></datalist>
+      <div id="lines"></div>
+      <div class="btns"><button class="btn sec" id="addLine">+ Satır ekle</button></div>
+      <div class="row" style="margin-top:8px">
+        <div><label>Toplam indirim</label><input id="tDisc" inputmode="decimal" placeholder="0"></div>
+        <div><label>Tür</label><select id="tDt"><option value="pct">%</option><option value="eur">€</option></select></div>
+        <div></div>
+      </div>
+      <div class="tot" id="totBox"></div>
+    </div>
+
+    <div class="card">
+      <h2 id="payTitle">Ödeme</h2>
+      <div id="payPart">
+      <label>Ödeme şekli (faturada görünür)</label>
+      <select id="pMethod">
+        <option value="overboeking">Havale (Rekening)</option>
+        <option value="contant">Nakit (Contant)</option>
+        <option value="pin">Kart (Pin)</option>
+        <option value="incasso">Otomatik tahsilat (Automatische incasso)</option>
+      </select>
+      <label class="check"><input type="checkbox" id="pPaid"><span id="paidLbl">Ödendi</span></label>
+      <div id="paidBox">
+        <label>Ödeme tarihi</label><input type="date" id="pDate">
+      </div>
+      </div>
+      <label>Not (faturada görünür, Hollandaca yazın)</label>
+      <textarea id="fNotes" placeholder="Bijv. Garantie 3 maanden op onderdelen."></textarea>
+    </div>
+
+    <div class="btns">
+      <button class="btn" id="bSave">Kaydet</button>
+      <button class="btn ok" id="bShare">Kaydet & Gönder</button>
+    </div>
+    <div class="btns">
+      <button class="btn sec" id="bConvert">Faturaya dönüştür</button>
+      <button class="btn sec" id="bCredit">Kredi faturası</button>
+      <button class="btn sec" id="bPdf">PDF indir</button>
+      <button class="btn sec" id="bCopy">Kopyala</button>
+      <button class="btn del" id="bDel">Sil</button>
+    </div>
+    <div class="btns"><button class="btn ghost" id="bBack">← Faturalara dön</button></div>
+  </section>
+
+  <!-- ALIŞLAR -->
+  <section id="v-buy" class="hide">
+    <div class="sum3">
+      <div><div class="k">Bu ay alış</div><div class="v" id="buMonth">€ 0,00</div></div>
+      <div><div class="k">Ödenmemiş</div><div class="v" id="buOpen">€ 0,00</div></div>
+      <div><div class="k">Faturalanmamış parça</div><div class="v" id="buUnused">0</div></div>
+    </div>
+    <div class="btns" style="margin:0 0 10px">
+      <button class="btn" id="buNew">+ Alış faturası</button>
+      <button class="btn sec" id="toExport2">Muhasebeye gönder</button>
+    </div>
+    <input class="search" id="buq" type="search" placeholder="Ara: tedarikçi, fatura no, plaka, parça…">
+    <div class="card list" id="buyList"></div>
+  </section>
+
+  <!-- ALIŞ DÜZENLE -->
+  <section id="v-bedit" class="hide">
+    <div class="card">
+      <h2 id="beTitle">Alış faturası</h2>
+      <label>Tedarikçi</label>
+      <input id="beSup" list="supList" autocomplete="off" placeholder="Bijv. Van Wezel, Kroon-Oil…">
+      <datalist id="supList"></datalist>
+      <div class="row">
+        <div><label>Fatura no</label><input id="beRef" autocomplete="off"></div>
+        <div><label>Tarih</label><input type="date" id="beDate"></div>
+      </div>
+      <label>Plaka (hangi araç için, isteğe bağlı)</label>
+      <input id="bePlate" autocomplete="off" style="text-transform:uppercase">
+    </div>
+    <div class="card">
+      <h2>Belge (tarama)</h2>
+      <div class="muted">Faturanın fotoğrafını çekin veya PDF seçin. Birden fazla sayfa ekleyebilirsiniz.</div>
+      <div class="files" id="beFiles"></div>
+      <label class="btn sec" style="margin:0;color:var(--c)">Fotoğraf çek / dosya ekle<input type="file" id="beFile" accept="image/*,application/pdf" multiple class="hide"></label>
+    </div>
+    <div class="card">
+      <h2>Parçalar</h2>
+      <div class="muted">Tüm fiyatlar KDV hariç, birim başına. Faturadaki liste fiyatını ve garaj indiriminizi girin. Satış faturasında <b>"Alış faturasından ekle"</b> ile müşteriye aktarın; kârınızı görürsünüz.</div>
+      <div id="beLines" style="margin-top:8px"></div>
+      <div class="btns"><button class="btn sec" id="beAdd">+ Parça ekle</button></div>
+    </div>
+    <div class="card">
+      <h2>Tutar (muhasebe için)</h2>
+      <div class="row">
+        <div><label>KDV hariç €</label><input id="beEx" inputmode="decimal"></div>
+        <div><label>KDV €</label><input id="beVat" inputmode="decimal"></div>
+      </div>
+      <div class="tot"><div class="g"><span>Toplam</span><span id="beTot">€ 0,00</span></div></div>
+      <button class="addcat" id="beFromLines">Parçalardan hesapla (KDV 21%)</button>
+      <label class="check"><input type="checkbox" id="bePaid"><span>Ödendi</span></label>
+      <label>Not</label><textarea id="beNotes"></textarea>
+    </div>
+    <div class="btns">
+      <button class="btn" id="beSave">Kaydet</button>
+      <button class="btn del" id="beDel">Sil</button>
+    </div>
+    <div class="btns"><button class="btn ghost" id="beBack">← Alışlara dön</button></div>
+  </section>
+
+  <!-- MUHASEBE EXPORT -->
+  <section id="v-exp" class="hide">
+    <div class="card">
+      <h2>Muhasebeye gönder</h2>
+      <div class="muted">Seçilen dönemin faturalarını tek bir ZIP dosyasında e-posta ile gönderin.</div>
+      <label>Dönem</label>
+      <select id="exPreset">
+        <option value="lm">Geçen ay</option><option value="tm">Bu ay</option>
+        <option value="lq">Geçen çeyrek (3 ay)</option><option value="tq">Bu çeyrek</option>
+        <option value="ly">Geçen yıl</option><option value="ty">Bu yıl</option>
+        <option value="custom">Özel tarih</option>
+      </select>
+      <div class="row">
+        <div><label>Başlangıç</label><input type="date" id="exFrom"></div>
+        <div><label>Bitiş</label><input type="date" id="exTo"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="exSales" checked><span>Satış faturaları (PDF)</span></label>
+      <label class="check"><input type="checkbox" id="exBuy" checked><span>Alış faturaları (taranan belgeler)</span></label>
+      <label class="check"><input type="checkbox" id="exCsv" checked><span>Özet listesi (Excel / CSV)</span></label>
+      <div class="info" id="exInfo"></div>
+      <div class="btns"><button class="btn ok" id="exGo">ZIP hazırla</button></div>
+      <div class="muted" id="exStatus" style="margin-top:6px"></div>
+    </div>
+    <div class="btns"><button class="btn ghost" id="exBack">← Geri</button></div>
+  </section>
+
+  <!-- MÜŞTERİLER -->
+  <section id="v-cust" class="hide">
+    <input class="search" id="cq" type="search" placeholder="Müşteri ara…">
+    <div class="card list" id="custListView"></div>
+    <div class="card hide" id="custEdit">
+      <h2>Müşteri düzenle</h2>
+      <label>Ad soyad / Firma adı</label><input id="ceName">
+      <label>İlgili kişi</label><input id="ceContact">
+      <label>Adres</label><input id="ceAddr">
+      <div class="row"><div><label>Posta kodu</label><input id="ceZip"></div><div><label>Şehir</label><input id="ceCity"></div></div>
+      <div class="row"><div><label>Telefon</label><input id="cePhone" type="tel"></div><div><label>E-posta</label><input id="ceMail" type="email"></div></div>
+      <label>KDV numarası</label><input id="ceVat">
+      <label>IBAN (otomatik tahsilat)</label><input id="ceIban" style="text-transform:uppercase">
+      <div class="btns">
+        <button class="btn" id="ceSave">Kaydet</button>
+        <button class="btn sec" id="ceNewInv">Yeni fatura</button>
+        <button class="btn del" id="ceDel">Sil</button>
+      </div>
+      <div class="muted" id="ceInfo" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="v-set" class="hide">
+    <div class="card">
+      <h2>Firma bilgileri</h2>
+      <div class="muted">Bu bilgiler faturanın üstünde ve altında görünür.</div>
+      <label>Firma adı</label><input id="sName" placeholder="Garage …">
+      <label>Adres</label><input id="sAddr" placeholder="Straat + huisnummer">
+      <div class="row"><div><label>Posta kodu</label><input id="sZip"></div><div><label>Şehir</label><input id="sCity"></div></div>
+      <div class="row"><div><label>Telefon</label><input id="sPhone" type="tel"></div><div><label>E-posta</label><input id="sMail" type="email"></div></div>
+      <label>Web sitesi</label><input id="sWeb" placeholder="www.…">
+      <div class="row"><div><label>KvK numarası</label><input id="sKvk" inputmode="numeric"></div><div><label>KDV (btw) numarası</label><input id="sVat" placeholder="NL…B01"></div></div>
+      <label>IBAN</label><input id="sIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
+      <label>Hesap sahibi (t.n.v.)</label><input id="sIbanName" placeholder="Boşsa firma adı kullanılır">
+      <label>Logo</label>
+      <img id="sLogoPrev" class="logo-prev hide" alt="">
+      <div class="btns" style="margin-top:4px">
+        <label class="btn sec sm" style="margin:0;color:var(--c)">Logo seç<input type="file" id="sLogo" accept="image/*" class="hide"></label>
+        <button class="btn del sm" id="sLogoDel">Logoyu kaldır</button>
+      </div>
+      <label>Fatura rengi</label><input type="color" id="sColor" style="height:44px;padding:4px">
+    </div>
+    <div class="card">
+      <h2>Fatura ayarları</h2>
+      <label>Fiyatları nasıl giriyorsunuz?</label>
+      <div class="seg" id="vatModeSeg">
+        <button data-m="excl">KDV hariç</button><button data-m="incl">KDV dahil</button>
+      </div>
+      <div class="row">
+        <div><label>Standart KDV %</label>
+          <select id="sDefVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
+        <div><label>Saat ücreti (€)</label><input id="sRate" inputmode="decimal"></div>
+      </div>
+      <div class="row">
+        <div><label>Vade (gün)</label><input id="sTerm" type="number" inputmode="numeric" min="0"></div>
+        <div><label>Sonraki fatura no</label><input id="sNext" type="number" inputmode="numeric" min="1"></div>
+      </div>
+      <label>Fatura numarası biçimi</label>
+      <select id="sNumFmt">
+        <option value="plain">Sürekli numara (eski programdaki gibi, ör. 196062)</option>
+        <option value="year">Yıl + numara (2026-0001, her yıl yeniden başlar)</option>
+      </select>
+      <div class="muted" id="sNextInfo"></div>
+      <label>Varsayılan ödeme şekli</label>
+      <select id="sMethod">
+        <option value="overboeking">Havale (Rekening)</option><option value="contant">Nakit (Contant)</option>
+        <option value="pin">Kart (Pin)</option><option value="incasso">Otomatik tahsilat (Automatische incasso)</option>
+      </select>
+      <label>Teklif geçerlilik süresi (gün)</label><input id="sValid" type="number" inputmode="numeric" min="0">
+      <label>Fatura altı metni (isteğe bağlı, Hollandaca)</label>
+      <textarea id="sFooter" placeholder="Bijv. Op al onze werkzaamheden zijn de algemene voorwaarden van toepassing."></textarea>
+      <div class="btns"><button class="btn" id="sSave">Ayarları kaydet</button></div>
+    </div>
+    <div class="card">
+      <h2>Muhasebeci</h2>
+      <div class="muted">ZIP gönderirken kullanılır.</div>
+      <div class="row">
+        <div><label>İsim</label><input id="sAcName" placeholder="Administratiekantoor…"></div>
+        <div><label>E-posta</label><input id="sAcMail" type="email"></div>
+      </div>
+      <div class="btns"><button class="btn sec sm" id="sAcSave">Kaydet</button></div>
+    </div>
+    <div class="card">
+      <h2>Ürün / hizmet listesi</h2>
+      <div class="muted">Sık kullandığınız parçalar ve işler. Faturada listeden seçebilirsiniz. Açıklamayı Hollandaca yazın.</div>
+      <div class="list cat" id="catView" style="margin-top:6px"></div>
+      <label>Açıklama</label><input id="kDesc" placeholder="Bijv. Distributieriem vervangen">
+      <div class="row">
+        <div><label id="kPriceLbl">Fiyat €</label><input id="kPrice" inputmode="decimal"></div>
+        <div><label>KDV</label><select id="kVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
+      </div>
+      <div class="btns"><button class="btn" id="kSave">Listeye kaydet</button><button class="btn sec hide" id="kCancel">Vazgeç</button></div>
+    </div>
+    <div class="card">
+      <h2>Yedekleme</h2>
+      <div class="muted">Tüm veriler (taranan belgeler dahil) sadece bu telefonda saklanır. Düzenli olarak yedek indirin (ör. iCloud Drive'a kaydedin).</div>
+      <div class="btns">
+        <button class="btn sec" id="bExport">Yedek indir</button>
+        <label class="btn sec" style="margin:0;color:var(--c)">Yedek yükle<input type="file" id="bImport" accept=".zip,.json,application/zip,application/json" class="hide"></label>
+      </div>
+      <div class="muted" id="lastBackup" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2>Ana ekrana ekle</h2>
+      <div class="muted">iPhone: Safari'de <b>Paylaş</b> düğmesine dokunun → <b>Ana Ekrana Ekle</b>. Sonra uygulama gibi açılır.</div>
+    </div>
+    <div class="muted" style="text-align:center;margin:16px 0">Fatura Tool · many-tools</div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-v="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>Faturalar</button>
+  <button data-v="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Yeni</button>
+  <button data-v="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Alışlar</button>
+  <button data-v="cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Müşteriler</button>
+  <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="sheet hide" id="sheet"><div class="sheet-bg" id="sheetBg"></div><div class="sheet-box" id="sheetBox"></div></div>
+
+<script>/*JSPDF*/</script>
+<script>/*JSZIP*/</script>
+<script>
+const FONT_REG = "/*FONT_REG*/";
+const FONT_BOLD = "/*FONT_BOLD*/";
+</script>
+<script>
+"use strict";
+/* ---------- Opslag ---------- */
+const PRESET = /*PRESET*/null;
+const KEY = 'fatura_tool_v1' + (PRESET ? '_' + PRESET.id : '');
+const DEF = {
+  name:'', addr:'', zip:'', city:'', phone:'', mail:'', web:'', kvk:'', vat:'', iban:'', ibanName:'',
+  logo:'', color:'#1f3a5f', vatMode:'excl', defVat:21, rate:65, term:14, footer:'',
+  seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, validity:30, catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:''
+};
+let db = load();
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  d = d || {};
+  d.settings = Object.assign({}, DEF, (!d.settings && PRESET) ? PRESET.settings : {}, d.settings || {});
+  d.customers = d.customers || [];
+  d.invoices = d.invoices || [];
+  d.purchases = d.purchases || [];
+  return d;
+}
+function persist(){
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch(e){ alert('Kaydedilemedi. Telefonun depolama alanı dolu olabilir veya logo çok büyük.'); return false; }
+}
+const S = () => db.settings;
+
+/* ---------- Hulpjes ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(/\s/g,'').replace(',', '.')); return isFinite(n) ? n : 0; };
+const r2 = n => Math.sign(n) * Math.round((Math.abs(n) + Number.EPSILON) * 100) / 100;
+const eur = n => (r2(n) < 0 ? '-€ ' : '€ ') + Math.abs(r2(n)).toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+const nnum = n => (Math.round(n*100)/100).toLocaleString('nl-NL', {maximumFractionDigits:2});
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (parseInt(n)||0)); return d.toISOString().slice(0,10); };
+const nlDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
+const METHOD_NL = {pin:'pin', contant:'contant', overboeking:'bankoverschrijving', incasso:'automatische incasso'};
+const METHOD_LBL = {overboeking:'Rekening', contant:'Contant', pin:'Pin', incasso:'Automatische incasso'};
+
+/* ---------- Berekening ---------- */
+function lineGross(l){ return num(l.qty) * num(l.price); }
+function lineDisc(l){ const g = lineGross(l), d = num(l.disc); if(!d) return 0;
+  return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : g * d / 100) * (g < 0 ? -1 : 1)); }
+function lineAmt(l){ return r2(lineGross(l) - lineDisc(l)); }
+function totals(inv){
+  const by = {};
+  for(const l of inv.lines){ const r = num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
+  const sum = r2(Object.values(by).reduce((a, b) => a + b, 0));
+  let disc = 0; const d = num(inv.tdisc);
+  if(d && sum) disc = r2(inv.tdt === 'eur' ? Math.sign(sum) * Math.min(Math.abs(sum), d) : sum * d / 100);
+  const f = sum ? (sum - disc) / sum : 1;
+  let base = 0, vat = 0;
+  const rates = Object.keys(by).map(Number).sort((a,b) => b-a).map(r => {
+    const g = by[r] * f; let b, v;
+    if(inv.vatMode === 'incl'){ const gross = r2(g); b = r2(gross / (1 + r/100)); v = r2(gross - b); }
+    else { b = r2(g); v = r2(b * r / 100); }
+    base += b; vat += v;
+    return {rate:r, base:b, vat:v};
+  });
+  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat)};
+}
+const typ = inv => inv.type || 'invoice';
+function isLate(inv){ return typ(inv) === 'invoice' && !inv.paid && inv.number && addDays(inv.date, inv.due) < today(); }
+const r4 = n => Math.round(n * 10000) / 10000;
+const toMode = (px, vat, mode) => mode === 'incl' ? r2(px * (1 + vat/100)) : r2(px);
+const fromMode = (p, vat, mode) => mode === 'incl' ? r4(p / (1 + vat/100)) : r4(p);
+const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), price:String(l.price).replace('.', ','), disc:num(l.disc) ? String(l.disc).replace('.', ',') : '', cost:num(l.cost) ? String(l.cost).replace('.', ',') : ''}));
+
+/* ---------- Navigatie ---------- */
+let view = 'list';
+const VIEWS = ['list','edit','cust','set','buy','bedit','exp'];
+function show(v){
+  view = v;
+  for(const s of VIEWS) $('v-'+s).classList.toggle('hide', s !== v);
+  const nv = v === 'edit' ? (cur && cur.number ? 'list' : 'new') : v === 'bedit' ? 'buy' : v === 'exp' ? 'list' : v;
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
+  window.scrollTo(0,0);
+  if(v === 'list') renderList();
+  if(v === 'cust') renderCust();
+  if(v === 'set') renderSet();
+  if(v === 'buy') renderBuy();
+  if(v === 'exp') renderExp();
+}
+$('nav').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(view === 'bedit' && pcur) cleanupBuy();
+  if(b.dataset.v === 'new') newInvoice(); else show(b.dataset.v);
+});
+function renderHeader(){
+  $('hdrName').textContent = S().name || 'Fatura';
+  $('hdrSub').textContent = S().name ? 'Fatura programı' : 'Ayarlar\'dan firma adını girin';
+  document.documentElement.style.setProperty('--c', S().color || '#1f3a5f');
+  document.querySelector('meta[name=theme-color]').setAttribute('content', S().color || '#1f3a5f');
+}
+
+/* ---------- Lijst ---------- */
+let flt = 'all';
+$('fltSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; flt = b.dataset.f;
+  [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x === b)); renderList(); });
+$('q').addEventListener('input', renderList);
+function renderList(){
+  const s = S();
+  $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
+  const q = $('q').value.trim().toLowerCase();
+  const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
+  let open = 0, month = 0, year = 0;
+  for(const i of db.invoices){ if(typ(i) === 'quote') continue; const t = totals(i).total; if(!i.paid) open += t; if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
+  $('sOpen').textContent = eur(open); $('sMonth').textContent = eur(month); $('sYear').textContent = eur(year);
+  const list = db.invoices.slice().sort((a,b) => (b.date + b.number).localeCompare(a.date + a.number)).filter(i => {
+    if(flt === 'quote' && typ(i) !== 'quote') return false;
+    if((flt === 'open' || flt === 'paid') && typ(i) === 'quote') return false;
+    if(flt === 'open' && i.paid) return false;
+    if(flt === 'paid' && !i.paid) return false;
+    if(!q) return true;
+    return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin].join(' ').toLowerCase().includes(q);
+  });
+  if(!db.invoices.length){ $('invList').innerHTML = '<div class="empty">Henüz fatura yok.<br><br><button class="btn" onclick="newInvoice()">+ İlk faturayı oluştur</button></div>'; return; }
+  if(!list.length){ $('invList').innerHTML = '<div class="empty">Sonuç bulunamadı.</div>'; return; }
+  $('invList').innerHTML = list.map(i => {
+    const T = typ(i);
+    const st = T === 'quote' ? (i.converted ? '<span class="badge paid">Faturalandı</span>' : '<span class="badge quote">Teklif</span>')
+      : (T === 'credit' ? '<span class="badge credit">Kredi</span> ' : '') +
+        (i.paid ? `<span class="badge paid">${T === 'credit' ? 'Mahsup' : 'Ödendi'}</span>` : isLate(i) ? '<span class="badge late">Gecikmiş</span>' : '<span class="badge open">Açık</span>');
+    return `<div class="it" data-id="${i.id}"><div class="main"><div class="t">${esc(i.customer.name || '—')}</div>
+      <div class="s">${esc(i.number)} · ${nlDate(i.date)}${i.vehicle.plate ? ' · ' + esc(i.vehicle.plate) : ''}</div></div>
+      <div><div class="amt">${eur(totals(i).total)}</div><div style="text-align:right">${st}</div></div></div>`;
+  }).join('');
+}
+$('invList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openInvoice(it.dataset.id); });
+
+/* ---------- Factuur bewerken ---------- */
+let cur = null;
+function blankInvoice(){
+  const s = S();
+  return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
+    customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:''},
+    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, lines:[{desc:'',qty:1,price:'',vat:s.defVat,disc:'',dt:'pct'}],
+    notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, created:new Date().toISOString() };
+}
+function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
+function openInvoice(id){ const i = db.invoices.find(x => x.id === id); if(!i) return; cur = JSON.parse(JSON.stringify(i)); fillEditor(); show('edit'); }
+function numberFor(inv, commit){
+  const s = S(), y = parseInt((inv.date || today()).slice(0,4)), q = typ(inv) === 'quote';
+  if(!q && s.numFmt === 'plain'){
+    let seq = parseInt(s.nextSeq) || 1;
+    while(db.invoices.some(i => i.number === String(seq))) seq++;
+    if(commit) s.nextSeq = seq + 1;
+    return String(seq);
+  }
+  const yk = q ? 'qSeqYear' : 'seqYear', nk = q ? 'qNextSeq' : 'nextSeq', pre = q ? 'OF-' : '';
+  let sy = s[yk], sn = s[nk];
+  if(y > sy){ sy = y; sn = 1; }
+  let seq = y === sy ? sn : 1;
+  const fmt = n => `${pre}${y}-${String(n).padStart(4,'0')}`;
+  while(db.invoices.some(i => i.number === fmt(seq))) seq++;
+  const nr = fmt(seq);
+  if(commit){ s[yk] = sy; if(y === sy) s[nk] = seq + 1; }
+  return nr;
+}
+const previewNumber = () => numberFor(cur, false);
+const TNAME = {invoice:'Fatura', quote:'Teklif', credit:'Kredi faturası'};
+function fillEditor(){
+  const T = typ(cur);
+  $('edTitle').textContent = cur.number ? TNAME[T] + ' ' + cur.number : 'Yeni ' + TNAME[T].toLowerCase();
+  $('fNumInfo').textContent = cur.number ? '' : 'Numara kaydedince verilir: ' + previewNumber();
+  $('typeSeg').classList.toggle('hide', !!cur.number || T === 'credit');
+  [...$('typeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.t === T));
+  $('lblDue').textContent = T === 'quote' ? 'Geçerlilik (gün)' : 'Vade (gün)';
+  $('payPart').classList.toggle('hide', T === 'quote');
+  $('payTitle').textContent = T === 'quote' ? 'Not' : 'Ödeme';
+  $('paidLbl').textContent = T === 'credit' ? 'Mahsup edildi / geri ödendi' : 'Ödendi';
+  const info = T === 'credit' ? `Fatura ${cur.ref} için kredi faturası. Tutarlar eksi (-) olarak görünür.`
+    : T === 'quote' && cur.converted ? `Bu teklif faturaya dönüştürüldü: ${cur.converted}`
+    : T === 'invoice' && cur.creditedBy ? `Bu fatura için kredi faturası yapıldı: ${cur.creditedBy}`
+    : T === 'invoice' && cur.fromQuote ? `Tekliften oluşturuldu: ${(db.invoices.find(i => i.id === cur.fromQuote) || {}).number || ''}` : '';
+  $('refInfo').textContent = info; $('refInfo').classList.toggle('hide', !info);
+  $('bConvert').classList.toggle('hide', T !== 'quote');
+  $('bCredit').classList.toggle('hide', !(T === 'invoice' && cur.number && !cur.creditedBy));
+  $('vVin').value = cur.vehicle.vin || ''; $('vApk').value = cur.vehicle.apk || '';
+  $('tDisc').value = num(cur.tdisc) ? String(cur.tdisc).replace('.', ',') : ''; $('tDt').value = cur.tdt === 'eur' ? 'eur' : 'pct';
+  renderCatSel();
+  $('fDate').value = cur.date; $('fDue').value = cur.due;
+  const c = cur.customer;
+  $('cName').value = c.name; $('cContact').value = c.contact; $('cAddr').value = c.addr; $('cZip').value = c.zip;
+  $('cCity').value = c.city; $('cPhone').value = c.phone; $('cMail').value = c.mail; $('cVat').value = c.vat; $('cIban').value = c.iban || '';
+  $('vPlate').value = cur.vehicle.plate; $('vMake').value = cur.vehicle.make; $('vKm').value = cur.vehicle.km;
+  $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
+  $('paidBox').classList.toggle('hide', !cur.paid);
+  $('fNotes').value = cur.notes;
+  $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit');
+  $('priceMode').textContent = cur.vatMode === 'incl' ? 'Fiyatları KDV DAHİL girin.' : 'Fiyatları KDV HARİÇ girin.';
+  $('custList').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
+  renderQuick(); renderLines();
+}
+function readEditor(){
+  cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
+  cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
+    zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
+    mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase() };
+  cur.vehicle = { plate:$('vPlate').value.trim().toUpperCase(), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
+    vin:$('vVin').value.trim().toUpperCase(), apk:$('vApk').value };
+  cur.tdisc = num($('tDisc').value); cur.tdt = $('tDt').value;
+  cur.paid = $('pPaid').checked; cur.method = $('pMethod').value; cur.paidDate = $('pDate').value || today();
+  cur.notes = $('fNotes').value.trim();
+}
+$('pPaid').addEventListener('change', () => $('paidBox').classList.toggle('hide', !$('pPaid').checked));
+$('vPlate').addEventListener('change', () => renderBuySel());
+$('fDate').addEventListener('change', () => { if(!cur.number){ cur.date = $('fDate').value; $('fNumInfo').textContent = 'Numara kaydedince verilir: ' + previewNumber(); } });
+$('typeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || cur.number) return;
+  readEditor(); syncLines(); cur.type = b.dataset.t; cur.due = cur.type === 'quote' ? S().validity : S().term; fillEditor();
+});
+$('tDisc').addEventListener('input', renderTotals); $('tDt').addEventListener('change', renderTotals);
+$('cName').addEventListener('change', () => {
+  const c = db.customers.find(x => x.name.toLowerCase() === $('cName').value.trim().toLowerCase()); if(!c) return;
+  $('cContact').value = c.contact||''; $('cAddr').value = c.addr||''; $('cZip').value = c.zip||''; $('cCity').value = c.city||'';
+  $('cPhone').value = c.phone||''; $('cMail').value = c.mail||''; $('cVat').value = c.vat||''; $('cIban').value = c.iban||'';
+  if(!$('vPlate').value){
+    const last = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase() && i.vehicle.plate).sort((a,b) => b.date.localeCompare(a.date))[0];
+    if(last){ $('vPlate').value = last.vehicle.plate; $('vMake').value = last.vehicle.make; $('vVin').value = last.vehicle.vin || ''; }
+  }
+});
+
+/* Snelle regels: Nederlandse omschrijving op de factuur, Turks label in de app */
+const QUICK = [
+  ['İşçilik', 'Arbeidsloon', 'rate'],
+  ['APK', 'APK-keuring'],
+  ['Yağ değişimi', 'Olie verversen'],
+  ['Yağ filtresi', 'Oliefilter'],
+  ['Hava filtresi', 'Luchtfilter'],
+  ['Polen filtresi', 'Interieurfilter'],
+  ['Fren balatası', 'Remblokken'],
+  ['Fren diski', 'Remschijven'],
+  ['Lastik', 'Band'],
+  ['Akü', 'Accu'],
+  ['Silecek', 'Ruitenwisserbladen'],
+  ['Arıza tespiti', 'Storing uitlezen / diagnose'],
+  ['Klima bakımı', 'Airco onderhoud'],
+  ['Ufak malzeme', 'Klein materiaal'],
+  ['Milieu', 'Milieutoeslag'],
+];
+function renderCatSel(){
+  const cat = S().catalog;
+  $('catSel').classList.toggle('hide', !cat.length);
+  $('catSel').innerHTML = '<option value="">+ Ürün listesinden ekle…</option>' +
+    cat.slice().sort((a,b) => a.desc.localeCompare(b.desc)).map(c => `<option value="${c.id}">${esc(c.desc)} — ${eur(toMode(c.px, c.vat, cur.vatMode))}</option>`).join('');
+  $('descList').innerHTML = [...cat.map(c => c.desc), ...QUICK.map(q => q[1])].map(d => `<option value="${esc(d)}">`).join('');
+}
+function addLine(line){
+  syncLines();
+  const empty = cur.lines.findIndex(l => !l.desc && !num(l.price));
+  if(empty >= 0) cur.lines[empty] = line; else cur.lines.push(line);
+  renderLines();
+  return empty >= 0 ? empty : cur.lines.length - 1;
+}
+$('catSel').addEventListener('change', () => {
+  const c = S().catalog.find(x => x.id === $('catSel').value); $('catSel').value = ''; if(!c) return;
+  const i = addLine({desc:c.desc, qty:1, price:String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','), vat:c.vat, disc:'', dt:'pct'});
+  const el = document.querySelector(`#lines .line[data-i="${i}"] input[data-k="qty"]`); if(el){ el.focus(); el.select(); }
+});
+function renderQuick(){
+  $('quick').innerHTML = QUICK.map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
+}
+$('quick').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return; const q = QUICK[b.dataset.i];
+  syncLines();
+  let price = '';
+  if(q[2] === 'rate'){ const rate = num(S().rate); price = cur.vatMode === 'incl' ? r2(rate * (1 + S().defVat/100)) : rate; }
+  const empty = cur.lines.findIndex(l => !l.desc && !num(l.price));
+  const line = {desc:q[1], qty:1, price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
+  if(empty >= 0) cur.lines[empty] = line; else cur.lines.push(line);
+  renderLines();
+  const idx = empty >= 0 ? empty : cur.lines.length - 1;
+  const el = document.querySelector(`#lines .line[data-i="${idx}"] input[data-k="${price === '' ? 'price' : 'qty'}"]`);
+  if(el){ el.focus(); el.select && el.select(); }
+});
+function renderLines(){
+  $('lines').innerHTML = cur.lines.map((l,i) => `
+    <div class="line" data-i="${i}">
+      <button class="x" data-del="${i}" aria-label="Satırı sil">×</button>
+      <label>Açıklama (faturada görünür)</label>
+      <input data-k="desc" list="descList" value="${esc(l.desc)}" placeholder="Omschrijving">
+      <div class="row">
+        <div><label>Adet</label><input data-k="qty" inputmode="decimal" value="${esc(String(l.qty).replace('.', ','))}"></div>
+        <div><label>Birim fiyat €</label><input data-k="price" inputmode="decimal" value="${esc(String(l.price).replace('.', ','))}" placeholder="0,00"></div>
+        <div><label>KDV</label><select data-k="vat">${[21,9,0].map(v => `<option value="${v}" ${num(l.vat) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></div>
+      </div>
+      <div class="row">
+        <div><label>İndirim</label><input data-k="disc" inputmode="decimal" value="${num(l.disc) ? esc(String(l.disc).replace('.', ',')) : ''}" placeholder="0"></div>
+        <div><label>İndirim türü</label><select data-k="dt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
+        <div><label>Alış € (birim)</label><input data-k="cost" inputmode="decimal" value="${num(l.cost) ? esc(String(l.cost).replace('.', ',')) : ''}" placeholder="—"></div>
+      </div>
+      <div class="row"><div><button class="addcat" data-cat="${i}">☆ Listeye kaydet</button></div><div class="lt" style="flex:2">${lineText(l)}</div></div>
+      <div class="lt profit-line">${profitText(l)}</div>
+    </div>`).join('');
+  renderTotals();
+  renderBuySel();
+}
+function lineText(l){ const d = lineDisc(l);
+  return d ? `${eur(lineGross(l))} ${d > 0 ? '−' : '+'} ${eur(Math.abs(d))} indirim = <b>${eur(lineAmt(l))}</b>` : eur(lineAmt(l)); }
+function lineEx(l, mode){ const a = lineAmt(l); return mode === 'incl' ? a / (1 + num(l.vat)/100) : a; }
+function profitText(l){
+  const c = num(l.cost); if(!c) return '';
+  const rev = lineEx(l, cur.vatMode), cost = c * num(l.qty), pr = r2(rev - cost);
+  const pct = cost ? Math.round(pr / Math.abs(cost) * 100) : 0;
+  return `<span class="profit ${pr < 0 ? 'neg' : ''}">Alış ${eur(cost)} · Kâr ${eur(pr)} (${pct}%)</span>`;
+}
+function margin(inv){
+  const t = totals(inv), f = t.lines ? (t.lines - t.disc) / t.lines : 1;
+  let rev = 0, cost = 0, any = false;
+  for(const l of inv.lines){ const c = num(l.cost); if(!c) continue; any = true; rev += lineEx(l, inv.vatMode) * f; cost += c * num(l.qty); }
+  return any ? {rev:r2(rev), cost:r2(cost), profit:r2(rev - cost)} : null;
+}
+function syncLines(){
+  document.querySelectorAll('#lines .line').forEach(el => {
+    const l = cur.lines[el.dataset.i]; if(!l) return;
+    el.querySelectorAll('[data-k]').forEach(f => { l[f.dataset.k] = f.dataset.k === 'vat' ? num(f.value) : f.value; });
+  });
+}
+$('lines').addEventListener('input', e => {
+  syncLines();
+  const el = e.target.closest('.line'); if(el){ const l = cur.lines[el.dataset.i]; el.querySelector('.lt').innerHTML = lineText(l); el.querySelector('.profit-line').innerHTML = profitText(l); }
+  renderTotals();
+});
+$('lines').addEventListener('change', e => {
+  if(e.target.dataset.k !== 'desc') return;
+  const el = e.target.closest('.line'), l = cur.lines[el.dataset.i];
+  const c = S().catalog.find(x => x.desc.toLowerCase() === e.target.value.trim().toLowerCase());
+  if(c && !num(l.price)){ syncLines(); l.price = String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','); l.vat = c.vat; renderLines(); }
+});
+$('lines').addEventListener('click', e => {
+  const cb = e.target.closest('[data-cat]');
+  if(cb){
+    syncLines(); const l = cur.lines[cb.dataset.cat];
+    if(!l.desc.trim()){ alert('Önce bir açıklama yazın.'); return; }
+    const cat = S().catalog, px = fromMode(num(l.price), num(l.vat), cur.vatMode);
+    const ex = cat.find(x => x.desc.toLowerCase() === l.desc.trim().toLowerCase());
+    if(ex) Object.assign(ex, {px, vat:num(l.vat)}); else cat.push({id:uid(), desc:l.desc.trim(), px, vat:num(l.vat)});
+    persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi'); return;
+  }
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  syncLines(); cur.lines.splice(+b.dataset.del, 1);
+  if(!cur.lines.length) cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat});
+  renderLines();
+});
+$('addLine').addEventListener('click', () => { syncLines(); cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat}); renderLines();
+  const all = document.querySelectorAll('#lines input[data-k="desc"]'); all[all.length-1].focus(); });
+function renderTotals(){
+  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
+  $('totBox').innerHTML = (t.disc ? `<div><span>Kalemler toplamı</span><span>${eur(t.lines)}</span></div><div><span>İndirim</span><span>${eur(-t.disc)}</span></div>` : '') +
+    `<div><span>Ara toplam (KDV hariç)</span><span>${eur(t.base)}</span></div>` +
+    t.rates.filter(r => r.rate > 0).map(r => `<div><span>KDV ${r.rate}%</span><span>${eur(r.vat)}</span></div>`).join('') +
+    `<div class="g"><span>Toplam</span><span>${eur(t.total)}</span></div>` +
+    (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
+      return m ? `<div class="muted"><span>Kâr (alış fiyatı girilen kalemler, KDV hariç)</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
+}
+
+function validate(){
+  if(!cur.customer.name){ alert('Müşteri adını girin.'); $('cName').focus(); return false; }
+  if(!cur.lines.length){ alert('En az bir kalem ekleyin.'); return false; }
+  for(const l of cur.lines){ if(!l.desc){ alert('Her satıra bir açıklama yazın.'); return false; } }
+  return true;
+}
+function saveCurrent(){
+  readEditor(); syncLines();
+  cur.lines = cur.lines.filter(l => l.desc || num(l.price));
+  if(!validate()){ if(!cur.lines.length) cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat}); renderLines(); return false; }
+  cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
+    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; return o; });
+  if(!cur.number) cur.number = numberFor(cur, true);
+  if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
+  if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
+  // klant bijwerken of toevoegen
+  const c = cur.customer;
+  const ex = db.customers.find(x => x.name.toLowerCase() === c.name.toLowerCase());
+  if(ex) Object.assign(ex, c); else db.customers.push(Object.assign({id:uid()}, c));
+  const idx = db.invoices.findIndex(i => i.id === cur.id);
+  const copy = JSON.parse(JSON.stringify(cur));
+  if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
+  if(!persist()) return false;
+  fillEditor();
+  return true;
+}
+$('bSave').addEventListener('click', () => { if(saveCurrent()) toast('Kaydedildi: ' + cur.number); });
+$('bConvert').addEventListener('click', () => {
+  if(!saveCurrent()) return; const q = cur;
+  if(q.converted && !confirm(`Bu teklif zaten faturaya dönüştürüldü (${q.converted}). Yine de yeni fatura yapılsın mı?`)) return;
+  cur = Object.assign(blankInvoice(), {customer:{...q.customer}, vehicle:{...q.vehicle}, lines:strLines(q.lines),
+    notes:q.notes, tdisc:q.tdisc, tdt:q.tdt, vatMode:q.vatMode, fromQuote:q.id});
+  fillEditor(); show('edit'); toast('Fatura hazır — kontrol edip kaydedin');
+});
+$('bCredit').addEventListener('click', () => {
+  const o = cur;
+  if(!confirm(`Fatura ${o.number} için kredi faturası (creditnota) oluşturulsun mu?\n\nTüm kalemler eksi olarak kopyalanır. Kısmi iade için satırları değiştirebilirsiniz.`)) return;
+  cur = Object.assign(blankInvoice(), {type:'credit', ref:o.number, customer:{...o.customer}, vehicle:{...o.vehicle},
+    lines:strLines(o.lines.map(({src, cost, ...l}) => ({...l, qty:-num(l.qty)}))), tdisc:o.tdisc, tdt:o.tdt, vatMode:o.vatMode});
+  fillEditor(); show('edit');
+});
+$('bShare').addEventListener('click', () => { if(saveCurrent()) openShare(cur); });
+$('bPdf').addEventListener('click', () => { if(saveCurrent()) downloadPdf(cur); });
+$('bBack').addEventListener('click', () => show('list'));
+$('bCopy').addEventListener('click', () => {
+  const src = cur; const s = S();
+  cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, customer:{...src.customer}, vehicle:{...src.vehicle, km:''},
+    lines:strLines(src.lines.map(({src, ...l}) => l)), notes:src.notes, tdisc:src.tdisc, tdt:src.tdt, vatMode:src.vatMode});
+  fillEditor(); show('edit'); toast('Kopya oluşturuldu — henüz kaydedilmedi');
+});
+$('bDel').addEventListener('click', () => {
+  const msg = typ(cur) === 'quote' ? `Teklif ${cur.number} silinsin mi?`
+    : `${TNAME[typ(cur)]} ${cur.number} silinsin mi?\n\nDikkat: Hollanda kurallarına göre fatura numaraları kesintisiz olmalıdır. Yanlış bir faturayı silmek yerine "Kredi faturası" düğmesini kullanın.`;
+  if(!confirm(msg)) return;
+  const gone = cur;
+  db.invoices = db.invoices.filter(i => i.id !== gone.id);
+  db.invoices.forEach(i => { if(i.converted === gone.number) delete i.converted; if(i.creditedBy === gone.number) delete i.creditedBy; });
+  persist(); toast('Silindi'); show('list');
+});
+
+/* ---------- Klanten ---------- */
+let curCust = null;
+$('cq').addEventListener('input', renderCust);
+function renderCust(){
+  $('custEdit').classList.add('hide');
+  const q = $('cq').value.trim().toLowerCase();
+  const list = db.customers.slice().sort((a,b) => a.name.localeCompare(b.name)).filter(c => !q || [c.name,c.contact,c.city,c.phone,c.mail].join(' ').toLowerCase().includes(q));
+  if(!db.customers.length){ $('custListView').innerHTML = '<div class="empty">Henüz müşteri yok. Fatura kaydettiğinizde müşteri otomatik eklenir.</div>'; return; }
+  $('custListView').innerHTML = list.map(c => {
+    const inv = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase());
+    const tot = inv.reduce((s,i) => s + totals(i).total, 0);
+    return `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.name)}</div>
+      <div class="s">${esc([c.city, c.phone].filter(Boolean).join(' · ') || '—')}</div></div>
+      <div class="amt">${inv.length} fatura<div class="muted" style="font-weight:400">${eur(tot)}</div></div></div>`;
+  }).join('') || '<div class="empty">Sonuç bulunamadı.</div>';
+}
+$('custListView').addEventListener('click', e => {
+  const it = e.target.closest('.it'); if(!it) return;
+  curCust = db.customers.find(c => c.id === it.dataset.id); if(!curCust) return;
+  const c = curCust;
+  $('ceName').value = c.name; $('ceContact').value = c.contact||''; $('ceAddr').value = c.addr||''; $('ceZip').value = c.zip||'';
+  $('ceCity').value = c.city||''; $('cePhone').value = c.phone||''; $('ceMail').value = c.mail||''; $('ceVat').value = c.vat||''; $('ceIban').value = c.iban||'';
+  const n = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase()).length;
+  $('ceInfo').textContent = n ? `${n} fatura. Değişiklikler sadece yeni faturalarda kullanılır.` : '';
+  $('custEdit').classList.remove('hide'); $('custEdit').scrollIntoView({behavior:'smooth'});
+});
+$('ceSave').addEventListener('click', () => {
+  if(!curCust) return; const name = $('ceName').value.trim(); if(!name){ alert('İsim boş olamaz.'); return; }
+  Object.assign(curCust, {name, contact:$('ceContact').value.trim(), addr:$('ceAddr').value.trim(), zip:$('ceZip').value.trim().toUpperCase(),
+    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase()});
+  persist(); toast('Müşteri kaydedildi'); renderCust();
+});
+$('ceDel').addEventListener('click', () => {
+  if(!curCust || !confirm(`${curCust.name} silinsin mi? (Faturalar silinmez.)`)) return;
+  db.customers = db.customers.filter(c => c !== curCust); persist(); renderCust();
+});
+$('ceNewInv').addEventListener('click', () => {
+  if(!curCust) return; cur = blankInvoice();
+  const {id, ...c} = curCust; cur.customer = Object.assign(cur.customer, c);
+  const last = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase() && i.vehicle.plate).sort((a,b) => b.date.localeCompare(a.date))[0];
+  if(last) cur.vehicle = {plate:last.vehicle.plate, make:last.vehicle.make, km:'', vin:last.vehicle.vin || '', apk:last.vehicle.apk || ''};
+  fillEditor(); show('edit');
+});
+
+/* ---------- Instellingen ---------- */
+let setVatMode = 'excl';
+function renderSet(){
+  const s = S();
+  $('sName').value = s.name; $('sAddr').value = s.addr; $('sZip').value = s.zip; $('sCity').value = s.city;
+  $('sPhone').value = s.phone; $('sMail').value = s.mail; $('sWeb').value = s.web; $('sKvk').value = s.kvk; $('sVat').value = s.vat;
+  $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
+  $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
+  $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
+  renderCatView();
+  $('sAcName').value = s.acName || ''; $('sAcMail').value = s.acMail || '';
+  $('sNumFmt').value = s.numFmt || 'year'; $('sMethod').value = s.method || 'overboeking';
+  $('sNextInfo').textContent = s.numFmt === 'plain'
+    ? `Sonraki fatura: ${s.nextSeq}. Eski programınızdaki SON fatura numarasını + 1 girin.`
+    : `Sonraki fatura: ${s.seqYear}-${String(s.nextSeq).padStart(4,'0')} (her yıl 0001'den başlar)`;
+  setVatMode = s.vatMode; [...$('vatModeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.m === setVatMode));
+  $('sLogoPrev').classList.toggle('hide', !s.logo); if(s.logo) $('sLogoPrev').src = s.logo;
+  $('sLogoDel').classList.toggle('hide', !s.logo);
+  $('lastBackup').textContent = s.lastBackup ? 'Son yedek: ' + nlDate(s.lastBackup) : 'Henüz yedek indirilmedi.';
+}
+$('vatModeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; setVatMode = b.dataset.m;
+  [...$('vatModeSeg').children].forEach(x => x.classList.toggle('on', x === b)); });
+$('sSave').addEventListener('click', () => {
+  const s = S();
+  Object.assign(s, { name:$('sName').value.trim(), addr:$('sAddr').value.trim(), zip:$('sZip').value.trim().toUpperCase(), city:$('sCity').value.trim(),
+    phone:$('sPhone').value.trim(), mail:$('sMail').value.trim(), web:$('sWeb').value.trim(), kvk:$('sKvk').value.trim(),
+    vat:$('sVat').value.trim().toUpperCase(), iban:$('sIban').value.trim().toUpperCase(), ibanName:$('sIbanName').value.trim(),
+    color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
+    term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
+  s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value;
+  const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
+  if(persist()){ renderHeader(); renderSet(); toast('Ayarlar kaydedildi'); }
+});
+$('sLogo').addEventListener('change', e => {
+  const f = e.target.files[0]; if(!f) return;
+  const rd = new FileReader();
+  rd.onload = () => { const img = new Image(); img.onload = () => {
+    const max = 600, k = Math.min(1, max / Math.max(img.width, img.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    S().logo = cv.toDataURL('image/jpeg', 0.9); if(persist()){ renderSet(); toast('Logo kaydedildi'); }
+  }; img.src = rd.result; };
+  rd.readAsDataURL(f); e.target.value = '';
+});
+let catEdit = null;
+function renderCatView(){
+  const s = S();
+  $('kPriceLbl').textContent = s.vatMode === 'incl' ? 'Fiyat € (KDV dahil)' : 'Fiyat € (KDV hariç)';
+  $('catView').innerHTML = s.catalog.length ? s.catalog.slice().sort((a,b) => a.desc.localeCompare(b.desc)).map(c =>
+    `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.desc)}</div><div class="s">${eur(toMode(c.px, c.vat, s.vatMode))} · KDV ${c.vat}%</div></div><button class="rm" data-rm="${c.id}" aria-label="Sil">×</button></div>`).join('')
+    : '<div class="muted" style="padding:8px 0">Liste boş.</div>';
+}
+function catReset(){ catEdit = null; $('kDesc').value = ''; $('kPrice').value = ''; $('kVat').value = String(S().defVat); $('kSave').textContent = 'Listeye kaydet'; $('kCancel').classList.add('hide'); }
+$('catView').addEventListener('click', e => {
+  const s = S(), rm = e.target.closest('[data-rm]');
+  if(rm){ const c = s.catalog.find(x => x.id === rm.dataset.rm); if(c && confirm(`"${c.desc}" listeden silinsin mi?`)){ s.catalog = s.catalog.filter(x => x !== c); persist(); renderCatView(); catReset(); } return; }
+  const it = e.target.closest('.it'); if(!it) return;
+  catEdit = s.catalog.find(x => x.id === it.dataset.id); if(!catEdit) return;
+  $('kDesc').value = catEdit.desc; $('kPrice').value = String(toMode(catEdit.px, catEdit.vat, s.vatMode)).replace('.', ','); $('kVat').value = String(catEdit.vat);
+  $('kSave').textContent = 'Güncelle'; $('kCancel').classList.remove('hide'); $('kDesc').focus();
+});
+$('kCancel').addEventListener('click', catReset);
+$('kSave').addEventListener('click', () => {
+  const s = S(), desc = $('kDesc').value.trim(); if(!desc){ alert('Açıklama girin.'); return; }
+  const vat = num($('kVat').value), px = fromMode(num($('kPrice').value), vat, s.vatMode);
+  if(catEdit) Object.assign(catEdit, {desc, px, vat});
+  else { const ex = s.catalog.find(x => x.desc.toLowerCase() === desc.toLowerCase()); if(ex) Object.assign(ex, {px, vat}); else s.catalog.push({id:uid(), desc, px, vat}); }
+  persist(); renderCatView(); catReset(); toast('Liste kaydedildi');
+});
+$('sLogoDel').addEventListener('click', () => { S().logo = ''; persist(); renderSet(); });
+
+/* ---------- Back-up ---------- */
+$('bExport').addEventListener('click', async () => {
+  const btn = $('bExport'); btn.disabled = true; btn.textContent = 'Hazırlanıyor…';
+  try {
+    const zip = new JSZip();
+    zip.file('data.json', JSON.stringify(db));
+    for(const pu of db.purchases) for(const f of pu.files || []){ const b = await idb.get(f.id); if(b) zip.file('files/' + f.id, b); }
+    const blob = await zip.generateAsync({type:'blob', compression:'DEFLATE'});
+    const file = new File([blob], `fatura-yedek-${today()}.zip`, {type:'application/zip'});
+    S().lastBackup = today(); persist(); renderSet();
+    offerFile({file, title:'Yedek hazır', info:`${(blob.size/1048576).toFixed(1)} MB · iCloud Drive'a veya e-postanıza kaydedin.`});
+  } catch(e){ alert('Yedek oluşturulamadı: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Yedek indir'; }
+});
+$('bImport').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  try {
+    let d, zip = null;
+    if(/\.json$/i.test(f.name) || f.type === 'application/json') d = JSON.parse(await f.text());
+    else { zip = await JSZip.loadAsync(f); d = JSON.parse(await zip.file('data.json').async('string')); }
+    if(!d || !Array.isArray(d.invoices)) throw new Error('format');
+    if(!confirm(`Yedek yüklensin mi? ${d.invoices.length} fatura, ${(d.purchases||[]).length} alış faturası, ${(d.customers||[]).length} müşteri.\n\nBu telefondaki mevcut veriler DEĞİŞTİRİLİR.`)) return;
+    if(zip) for(const pu of d.purchases || []) for(const fm of pu.files || []){
+      const zf = zip.file('files/' + fm.id); if(zf) await idb.put(fm.id, new Blob([await zf.async('blob')], {type:fm.type}));
+    }
+    localStorage.setItem(KEY, JSON.stringify(d)); db = load(); renderHeader(); renderSet(); toast('Yedek yüklendi');
+  } catch(err){ alert('Bu dosya geçerli bir yedek değil.'); }
+});
+function dl(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+/* ---------- PDF (Nederlands) ---------- */
+function hexRgb(h){ const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = parseInt(m ? m[1] : '1f3a5f', 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+function makePdf(inv){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({unit:'mm', format:'a4'});
+  let F = 'helvetica';
+  try {
+    doc.addFileToVFS('DV.ttf', FONT_REG); doc.addFont('DV.ttf', 'DV', 'normal');
+    doc.addFileToVFS('DVB.ttf', FONT_BOLD); doc.addFont('DVB.ttf', 'DV', 'bold'); F = 'DV';
+  } catch(e){}
+  const s = S(), W = 210, H = 297, M = 18, R = W - M, col = hexRgb(s.color), grey = [100,100,100], dark = [25,25,25];
+  const t = totals(inv);
+  const font = (st, sz, c) => { doc.setFont(F, st); doc.setFontSize(sz); doc.setTextColor(...(c || dark)); };
+  let y = M;
+
+  // Logo links, bedrijfsgegevens rechts
+  let logoH = 0;
+  if(s.logo){
+    try { const p = doc.getImageProperties(s.logo); const ratio = p.width / p.height;
+      let w = 62, h = w / ratio; if(h > 26){ h = 26; w = h * ratio; }
+      doc.addImage(s.logo, 'JPEG', M, y, w, h); logoH = h; } catch(e){}
+  } else if(s.name){
+    font('bold', 18, col); doc.text(s.name, M, y + 7); logoH = 10;
+  }
+  font('bold', 10.5); doc.text(s.name || '', R, y + 4, {align:'right'});
+  font('normal', 8.8, grey);
+  const comp = [s.addr, [s.zip, s.city].filter(Boolean).join(' '), s.phone && 'Tel: ' + s.phone, s.mail, s.web].filter(Boolean);
+  comp.forEach((l, i) => doc.text(l, R, y + 9 + i * 4.2, {align:'right'}));
+  y = Math.max(y + logoH, y + 9 + comp.length * 4.2) + 10;
+
+  // Titel
+  const T = typ(inv);
+  font('bold', 24, col); doc.text({invoice:'FACTUUR', quote:'OFFERTE', credit:'CREDITFACTUUR'}[T], M, y);
+  if(inv.paid && T !== 'quote'){
+    const stamp = T === 'credit' ? 'VERREKEND' : 'VOLDAAN', sw = T === 'credit' ? 46 : 38;
+    doc.setDrawColor(21,128,61); doc.setLineWidth(0.8); doc.roundedRect(R - sw, y - 8, sw, 11, 2, 2);
+    font('bold', 13, [21,128,61]); doc.text(stamp, R - sw / 2, y - 0.5, {align:'center'});
+  }
+  y += 10;
+
+  // Klant links, factuurgegevens rechts
+  const c = inv.customer;
+  font('bold', 8.5, grey); doc.text(T === 'quote' ? 'OFFERTE VOOR' : 'FACTUUR AAN', M, y);
+  font('normal', 10.5);
+  const cl = [c.name, c.contact && 't.a.v. ' + c.contact, c.addr, [c.zip, c.city].filter(Boolean).join(' '), c.vat && 'Btw-nr: ' + c.vat].filter(Boolean);
+  cl.forEach((l, i) => { if(i === 0) font('bold', 10.5); else font('normal', 10); doc.text(doc.splitTextToSize(l, 85)[0], M, y + 5.5 + i * 5); });
+
+  const meta = T === 'quote' ? [['Offertenummer', inv.number], ['Offertedatum', nlDate(inv.date)], ['Geldig tot', nlDate(addDays(inv.date, inv.due))]]
+    : T === 'credit' ? [['Creditnummer', inv.number], ['Datum', nlDate(inv.date)], ['Betreft factuur', inv.ref || '']]
+    : [['Factuurnummer', inv.number], ['Factuurdatum', nlDate(inv.date)]];
+  if(T === 'invoice' && !inv.paid) meta.push(['Vervaldatum', nlDate(addDays(inv.date, inv.due))]);
+  if(inv.vehicle.plate) meta.push(['Kenteken', inv.vehicle.plate]);
+  if(inv.vehicle.make) meta.push(['Voertuig', inv.vehicle.make]);
+  if(inv.vehicle.vin) meta.push(['Chassisnummer', inv.vehicle.vin]);
+  if(inv.vehicle.apk) meta.push(['APK geldig tot', nlDate(inv.vehicle.apk)]);
+  if(inv.vehicle.km) meta.push(['Kilometerstand', inv.vehicle.km.replace(/\D/g,'') ? Number(inv.vehicle.km.replace(/\D/g,'')).toLocaleString('nl-NL') + ' km' : inv.vehicle.km]);
+  const mx = 118;
+  meta.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, mx, y + 5.5 + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - mx - 32)[0], R, y + 5.5 + i * 5, {align:'right'}); });
+  y += 5.5 + Math.max(cl.length, meta.length) * 5 + 8;
+
+  // Tabel
+  const hasDisc = inv.lines.some(l => lineDisc(l));
+  const X = hasDisc ? {desc:M + 2, qty:106, price:128, disc:150, vat:163, amt:R - 2, w:76}
+                    : {desc:M + 2, qty:122, price:148, vat:162, amt:R - 2, w:92};
+  const head = () => {
+    doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F');
+    font('bold', 9, [255,255,255]);
+    doc.text('Omschrijving', X.desc, y + 5.4); doc.text('Aantal', X.qty, y + 5.4, {align:'right'});
+    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); doc.text('Btw', X.vat, y + 5.4, {align:'right'});
+    if(hasDisc) doc.text('Korting', X.disc, y + 5.4, {align:'right'});
+    doc.text('Bedrag', X.amt, y + 5.4, {align:'right'});
+    y += 8;
+  };
+  const footerY = H - 22;
+  head();
+  inv.lines.forEach((l, i) => {
+    font('normal', 9.8);
+    const d = doc.splitTextToSize(l.desc, X.w), h = Math.max(1, d.length) * 4.6 + 3.2;
+    if(y + h > footerY - 8){ doc.addPage(); y = M; head(); }
+    if(i % 2 === 1){ doc.setFillColor(246,248,251); doc.rect(M, y, R - M, h, 'F'); }
+    font('normal', 9.8);
+    doc.text(d, X.desc, y + 4.8);
+    doc.text(nnum(l.qty), X.qty, y + 4.8, {align:'right'});
+    doc.text(eur(l.price), X.price, y + 4.8, {align:'right'});
+    doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
+    if(hasDisc && lineDisc(l)) doc.text(l.dt === 'eur' ? eur(-lineDisc(l)) : '-' + nnum(l.disc) + '%', X.disc, y + 4.8, {align:'right'});
+    doc.text(eur(lineAmt(l)), X.amt, y + 4.8, {align:'right'});
+    y += h;
+  });
+  doc.setDrawColor(210,214,220); doc.setLineWidth(0.3); doc.line(M, y, R, y);
+  y += 2;
+  const notes = [];
+  if(inv.vatMode === 'incl') notes.push('Prijzen en bedragen zijn inclusief btw.');
+  const discTot = r2(inv.lines.reduce((a, l) => a + lineDisc(l), 0));
+  if(discTot) notes.push(`Korting op regels: ${eur(discTot)}${inv.vatMode === 'incl' ? ' (incl. btw)' : ' (excl. btw)'}`);
+  notes.forEach((n, i) => { font('normal', 8, grey); doc.text(n, M, y + 4 + i * 4); });
+
+  // Totalen
+  const tl = 112;
+  const rowsT = [];
+  if(t.disc){
+    rowsT.push([`Totaal artikelen${inv.vatMode === 'incl' ? ' incl. btw' : ''}`, eur(t.lines)]);
+    rowsT.push([`Korting${inv.tdt === 'eur' ? '' : ' ' + nnum(inv.tdisc) + '%'}`, eur(-t.disc)]);
+  }
+  rowsT.push(['Subtotaal excl. btw', eur(t.base)]);
+  t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
+  const needT = rowsT.length * 5.5 + 14;
+  if(y + needT > footerY - 4){ doc.addPage(); y = M; }
+  y += 5;
+  rowsT.forEach(([k, v]) => { font('normal', 9.8); doc.text(k, tl, y); doc.text(v, X.amt, y, {align:'right'}); y += 5.5; });
+  doc.setDrawColor(...dark); doc.setLineWidth(0.5); doc.line(tl, y - 2.5, R, y - 2.5);
+  y += 3.5;
+  font('bold', 12.5); doc.text('Totaal', tl, y); doc.text(eur(t.total), X.amt, y, {align:'right'});
+  y += 12;
+
+  // Betaalwijze (zoals oude factuur: alle opties, gekozen optie gevuld)
+  if(T !== 'quote'){
+    if(y + 14 > footerY - 4){ doc.addPage(); y = M; }
+    font('bold', 9.5, col); doc.text('Betaalwijze', M, y);
+    let bx = M;
+    ['overboeking','contant','pin','incasso'].forEach(k => {
+      const on = inv.method === k, lbl = METHOD_LBL[k];
+      doc.setDrawColor(...(on ? dark : [150,150,150])); doc.setLineWidth(0.35);
+      if(on){ doc.setFillColor(...dark); doc.circle(bx + 1.6, y + 4.6, 1.6, 'FD'); } else doc.circle(bx + 1.6, y + 4.6, 1.6, 'S');
+      font(on ? 'bold' : 'normal', 9.5, on ? dark : [130,130,130]); doc.text(lbl, bx + 4.6, y + 5.8);
+      bx += 4.6 + doc.getTextWidth(lbl) + 8;
+    });
+    y += 13;
+  }
+  // Betaling + opmerking
+  const blocks = [];
+  if(T === 'quote'){
+    blocks.push(['normal', `Deze offerte is geldig tot en met ${nlDate(addDays(inv.date, inv.due))}. Prijzen zijn onder voorbehoud van onvoorziene werkzaamheden; hierover nemen wij altijd eerst contact met u op.`]);
+  } else if(T === 'credit'){
+    blocks.push(['normal', `Deze creditfactuur heeft betrekking op factuur ${inv.ref || ''}.`]);
+    if(inv.paid) blocks.push(['bold', `Dit bedrag van ${eur(Math.abs(t.total))} is verrekend/terugbetaald per ${METHOD_NL[inv.method] || inv.method} op ${nlDate(inv.paidDate)}.`]);
+    else blocks.push(['normal', `Het bedrag van ${eur(Math.abs(t.total))} wordt met u verrekend of naar uw rekening teruggestort.`]);
+  } else if(inv.paid){
+    blocks.push(['bold', `Dit bedrag is voldaan per ${METHOD_NL[inv.method] || inv.method} op ${nlDate(inv.paidDate)}.`]);
+  } else if(inv.method === 'incasso'){
+    blocks.push(['normal', `Het totaalbedrag van ${eur(t.total)} wordt omstreeks ${nlDate(addDays(inv.date, inv.due))} automatisch afgeschreven van uw rekening${c.iban ? ' ' + c.iban : ''}, o.v.v. factuurnummer ${inv.number}.`]);
+  } else if(inv.method === 'contant' || inv.method === 'pin'){
+    blocks.push(['normal', `Wij verzoeken u het totaalbedrag van ${eur(t.total)} ${inv.method === 'pin' ? 'per pin' : 'contant'} te voldoen, o.v.v. factuurnummer ${inv.number}.`]);
+  } else {
+    const who = s.ibanName || s.name;
+    blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}, onder vermelding van factuurnummer ${inv.number}.`]);
+  }
+  if(inv.notes) blocks.push(['normal', 'Opmerking: ' + inv.notes]);
+  if(s.footer) blocks.push(['normal', s.footer]);
+  blocks.forEach(([st, txt]) => {
+    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+    const lines = doc.splitTextToSize(txt, R - M);
+    if(y + lines.length * 4.6 > footerY - 2){ doc.addPage(); y = M; }
+    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+    doc.text(lines, M, y); y += lines.length * 4.6 + 3;
+  });
+
+  // Voettekst op elke pagina
+  const pages = doc.getNumberOfPages();
+  const f1 = [s.name, s.kvk && 'KvK ' + s.kvk, s.vat && 'Btw ' + s.vat, s.iban && 'IBAN ' + s.iban].filter(Boolean).join('  ·  ');
+  const f2 = [s.addr, [s.zip, s.city].filter(Boolean).join(' '), s.phone, s.mail].filter(Boolean).join('  ·  ');
+  for(let p = 1; p <= pages; p++){
+    doc.setPage(p);
+    doc.setDrawColor(...col); doc.setLineWidth(0.6); doc.line(M, H - 16, R, H - 16);
+    font('normal', 7.8, grey);
+    doc.text(f1, W / 2, H - 11.5, {align:'center'});
+    doc.text(f2, W / 2, H - 7.5, {align:'center'});
+    if(pages > 1) doc.text(`Pagina ${p} van ${pages}`, R, H - 3.5, {align:'right'});
+  }
+  return doc;
+}
+const pdfName = inv => `${{invoice:'Factuur', quote:'Offerte', credit:'Creditfactuur'}[typ(inv)]} ${inv.number}${inv.customer.name ? ' ' + inv.customer.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() : ''}.pdf`;
+function downloadPdf(inv){
+  try { dl(makePdf(inv).output('blob'), pdfName(inv)); }
+  catch(e){ alert('PDF oluşturulamadı: ' + e.message); }
+}
+async function sharePdf(inv){
+  let blob;
+  try { blob = makePdf(inv).output('blob'); } catch(e){ alert('PDF oluşturulamadı: ' + e.message); return; }
+  const file = new File([blob], pdfName(inv), {type:'application/pdf'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:file.name.replace(/\.pdf$/, '')}); return; }
+    catch(e){ if(e.name === 'AbortError') return; }
+  }
+  dl(blob, file.name); toast('PDF indirildi');
+}
+
+/* ---------- Bestanden (IndexedDB) ---------- */
+const idb = (() => {
+  let pr;
+  const open = () => pr || (pr = new Promise((res, rej) => {
+    const r = indexedDB.open('fatura_files' + (PRESET ? '_' + PRESET.id : ''), 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = (mode, fn) => open().then(d => new Promise((res, rej) => {
+    const t = d.transaction('f', mode), rq = fn(t.objectStore('f'));
+    t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  }));
+  return { put:(k, v) => tx('readwrite', st => st.put(v, k)), get:k => tx('readonly', st => st.get(k)), del:k => tx('readwrite', st => st.delete(k)) };
+})();
+async function processFile(f){
+  if(f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) return {blob:f, type:'application/pdf', name:f.name};
+  const url = URL.createObjectURL(f);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Resim okunamadı')); i.src = url; });
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', 0.8));
+    return {blob, type:'image/jpeg', name:(f.name || 'scan').replace(/\.\w+$/, '') + '.jpg'};
+  } finally { URL.revokeObjectURL(url); }
+}
+const blobToDataURL = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+const safeName = s => String(s || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* ---------- Deelvenster ---------- */
+function openSheet(title, info, buttons){
+  const box = $('sheetBox'); box.innerHTML = `<h2>${esc(title)}</h2>` + (info ? `<div class="muted">${esc(info)}</div>` : '');
+  buttons.forEach(b => { const el = document.createElement('button'); el.className = 'btn ' + (b.cls || ''); el.textContent = b.label;
+    if(b.style) el.style.cssText = b.style; el.addEventListener('click', b.fn); box.appendChild(el); });
+  const c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = 'Kapat'; c.addEventListener('click', closeSheet); box.appendChild(c);
+  $('sheet').classList.remove('hide');
+}
+function closeSheet(){ $('sheet').classList.add('hide'); }
+$('sheetBg').addEventListener('click', closeSheet);
+const canShareFile = file => !!(navigator.canShare && navigator.canShare({files:[file]}));
+function copyText(t){ try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch(e){} }
+// bestand aanbieden: delen (telefoon) of downloaden (computer)
+function offerFile({file, title, info, subject, text, mailTo}){
+  const btns = [];
+  if(canShareFile(file)) btns.push({label:'Gönder / kaydet', fn: async () => {
+    if(mailTo) copyText(mailTo);
+    try { await navigator.share({files:[file], title:subject || file.name, text:text || undefined}); closeSheet(); if(mailTo) toast('Adres kopyalandı: ' + mailTo); }
+    catch(e){ if(e.name !== 'AbortError') { dl(file, file.name); closeSheet(); } }
+  }});
+  btns.push({label:'İndir', cls: btns.length ? 'sec' : '', fn: () => {
+    dl(file, file.name);
+    if(subject && !canShareFile(file)) location.href = `mailto:${encodeURIComponent(mailTo || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text || '')}`;
+    closeSheet();
+  }});
+  openSheet(title, info, btns);
+}
+function waPhone(p){
+  const d = String(p || '').replace(/\D/g, ''); if(!d) return '';
+  if(String(p).trim().startsWith('+')) return d;
+  if(d.startsWith('00')) return d.slice(2);
+  if(d.startsWith('0')) return '31' + d.slice(1);
+  return d;
+}
+function custMsg(inv){
+  const t = totals(inv), T = typ(inv), s = S(), nm = inv.customer.contact || inv.customer.name;
+  const what = {invoice:'factuur', quote:'offerte', credit:'creditfactuur'}[T];
+  let body = `Beste ${nm},\n\nHierbij ontvangt u ${what} ${inv.number} van ${eur(Math.abs(t.total))}.`;
+  if(T === 'invoice' && !inv.paid && inv.method === 'incasso') body += ` Het bedrag wordt automatisch van uw rekening afgeschreven.`;
+  else if(T === 'invoice' && !inv.paid && inv.method === 'overboeking') body += ` Wij verzoeken u dit bedrag vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op ${s.iban || '…'} t.n.v. ${s.ibanName || s.name}, o.v.v. ${inv.number}.`;
+  if(T === 'invoice' && inv.paid) body += ' Deze factuur is al voldaan, hartelijk dank!';
+  if(T === 'quote') body += ` De offerte is geldig tot ${nlDate(addDays(inv.date, inv.due))}. Laat u ons weten of wij de werkzaamheden mogen uitvoeren?`;
+  body += `\n\nMet vriendelijke groet,\n${s.name}${s.phone ? '\n' + s.phone : ''}`;
+  return {subject:`${what[0].toUpperCase() + what.slice(1)} ${inv.number} - ${s.name}`, body};
+}
+function openShare(inv){
+  let blob; try { blob = makePdf(inv).output('blob'); } catch(e){ alert('PDF oluşturulamadı: ' + e.message); return; }
+  const file = new File([blob], pdfName(inv), {type:'application/pdf'}), m = custMsg(inv), c = inv.customer;
+  const share = async data => { try { await navigator.share(data); closeSheet(); return true; } catch(e){ if(e.name === 'AbortError') return true; return false; } };
+  const mobile = canShareFile(file);
+  openSheet(pdfName(inv).replace(/\.pdf$/, ''), mobile ? 'WhatsApp veya Mail\'i seçin; PDF ve mesaj hazır eklenir.' : 'PDF indirilir; WhatsApp/e-posta açılınca dosyayı ekleyin.', [
+    {label:'WhatsApp', style:'background:#25D366', fn: async () => {
+      if(mobile && await share({files:[file], text:m.body})) return;
+      dl(blob, file.name); window.open(`https://wa.me/${waPhone(c.phone)}?text=${encodeURIComponent(m.body)}`, '_blank'); closeSheet();
+    }},
+    {label:'E-posta' + (c.mail ? ' (' + c.mail + ')' : ''), fn: async () => {
+      if(mobile){ if(c.mail) copyText(c.mail); if(await share({files:[file], title:m.subject, text:m.body})){ if(c.mail) toast('E-posta adresi kopyalandı — "Kime" alanına yapıştırın'); return; } }
+      dl(blob, file.name); location.href = `mailto:${encodeURIComponent(c.mail || '')}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`; closeSheet();
+    }},
+    {label:'Diğer / PDF kaydet', cls:'sec', fn: async () => { if(mobile && await share({files:[file], title:m.subject})) return; dl(blob, file.name); closeSheet(); }},
+  ]);
+}
+
+/* ---------- Inkoopfacturen ---------- */
+function usedMap(){
+  const m = {};
+  for(const i of db.invoices){ if(typ(i) === 'quote') continue; for(const l of i.lines) if(l.src) m[l.src] = i.number; }
+  return m;
+}
+const plateKey = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function renderBuySel(){
+  if(!cur) return;
+  const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey($('vPlate').value);
+  const opts = [];
+  for(const pu of db.purchases) for(const l of pu.lines){
+    const key = pu.id + ':' + l.id;
+    if(inCur.has(key) || (used[key] && used[key] !== cur.number)) continue;
+    const match = pk && plateKey(pu.plate) === pk;
+    opts.push({key, match, date:pu.date, label:`${match ? '★ ' : ''}${l.desc} — liste ${eur(l.list || l.net)} / alış ${eur(l.net)} · ${pu.supplier} ${nlDate(pu.date)}`});
+  }
+  opts.sort((a, b) => (b.match - a.match) || b.date.localeCompare(a.date));
+  $('buySel').classList.toggle('hide', !opts.length);
+  $('buySel').innerHTML = `<option value="">+ Alış faturasından ekle… (${opts.length})</option>` + opts.map(o => `<option value="${o.key}">${esc(o.label)}</option>`).join('');
+}
+$('buySel').addEventListener('change', () => {
+  const key = $('buySel').value; $('buySel').value = ''; if(!key) return;
+  const [pid, lid] = key.split(':'); const pu = db.purchases.find(x => x.id === pid); const l = pu && pu.lines.find(x => x.id === lid); if(!l) return;
+  const list = num(l.list) || num(l.net);
+  addLine({desc:l.desc, qty:String(l.qty || 1).replace('.', ','), price:String(toMode(list, 21, cur.vatMode)).replace('.', ','), vat:21, disc:'', dt:'pct',
+    cost:String(l.net).replace('.', ','), src:key});
+  toast('Eklendi — fiyatı kontrol edin');
+});
+
+let pcur = null, pNew = [], pDel = [];
+function renderBuy(){
+  const q = $('buq').value.trim().toLowerCase(), used = usedMap(), ym = today().slice(0,7);
+  let month = 0, open = 0, unused = 0;
+  for(const pu of db.purchases){ const t = num(pu.ex) + num(pu.vat); if(pu.date.startsWith(ym)) month += t; if(!pu.paid) open += t;
+    for(const l of pu.lines) if(!used[pu.id + ':' + l.id]) unused++; }
+  $('buMonth').textContent = eur(month); $('buOpen').textContent = eur(open); $('buUnused').textContent = unused;
+  if(!db.purchases.length){ $('buyList').innerHTML = '<div class="empty">Henüz alış faturası yok.<br>Parça siparişlerinizin faturalarını buraya ekleyin.</div>'; return; }
+  const list = db.purchases.slice().sort((a, b) => b.date.localeCompare(a.date)).filter(pu => !q ||
+    [pu.supplier, pu.ref, pu.plate, ...pu.lines.map(l => l.desc)].join(' ').toLowerCase().includes(q));
+  $('buyList').innerHTML = list.map(pu => {
+    const un = pu.lines.filter(l => !used[pu.id + ':' + l.id]).length, nf = (pu.files || []).length;
+    return `<div class="it" data-id="${pu.id}"><div class="main"><div class="t">${esc(pu.supplier || '—')}</div>
+      <div class="s">${esc(pu.ref || '')}${pu.ref ? ' · ' : ''}${nlDate(pu.date)}${pu.plate ? ' · ' + esc(pu.plate) : ''}${nf ? ' · 📎' + nf : ' · belge yok'}</div></div>
+      <div><div class="amt">${eur(num(pu.ex) + num(pu.vat))}</div><div style="text-align:right">${un ? `<span class="badge quote">${un} parça</span> ` : ''}${pu.paid ? '<span class="badge paid">Ödendi</span>' : '<span class="badge open">Açık</span>'}</div></div></div>`;
+  }).join('') || '<div class="empty">Sonuç bulunamadı.</div>';
+}
+$('buq').addEventListener('input', renderBuy);
+$('buyList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openBuy(it.dataset.id); });
+$('buNew').addEventListener('click', () => newBuy());
+function newBuy(){ pcur = {id:uid(), supplier:'', ref:'', date:today(), plate:'', files:[], lines:[], ex:'', vat:'', paid:false, notes:''}; pNew = []; pDel = []; fillBuy(); show('bedit'); }
+function openBuy(id){ const pu = db.purchases.find(x => x.id === id); if(!pu) return; pcur = JSON.parse(JSON.stringify(pu)); pNew = []; pDel = []; fillBuy(); show('bedit'); }
+const isSavedBuy = () => db.purchases.some(x => x.id === pcur.id);
+const dstr = v => num(v) ? String(v).replace('.', ',') : '';
+function fillBuy(){
+  $('beTitle').textContent = isSavedBuy() ? 'Alış faturası' : 'Yeni alış faturası';
+  $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate;
+  $('beEx').value = dstr(pcur.ex); $('beVat').value = dstr(pcur.vat); $('beVat').dataset.manual = num(pcur.vat) ? '1' : '';
+  $('bePaid').checked = !!pcur.paid; $('beNotes').value = pcur.notes || '';
+  $('supList').innerHTML = [...new Set(db.purchases.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
+  $('beDel').classList.toggle('hide', !isSavedBuy());
+  renderBLines(); renderBFiles(); calcBTot();
+}
+function readBuy(){
+  pcur.supplier = $('beSup').value.trim(); pcur.ref = $('beRef').value.trim(); pcur.date = $('beDate').value || today();
+  pcur.plate = $('bePlate').value.trim().toUpperCase(); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
+  pcur.paid = $('bePaid').checked; pcur.notes = $('beNotes').value.trim();
+}
+function renderBLines(){
+  const used = usedMap();
+  $('beLines').innerHTML = pcur.lines.length ? pcur.lines.map((l, i) => {
+    const u = used[pcur.id + ':' + l.id];
+    return `<div class="line" data-i="${i}">
+      <button class="x" data-del="${i}" aria-label="Sil">×</button>
+      <label>Parça / açıklama</label><input data-k="desc" value="${esc(l.desc)}" placeholder="Bijv. Remblokken voor">
+      <div class="row">
+        <div><label>Adet</label><input data-k="qty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
+        <div><label>Liste €</label><input data-k="list" inputmode="decimal" value="${dstr(l.list)}"></div>
+        <div><label>İnd. %</label><input data-k="disc" inputmode="decimal" value="${dstr(l.disc)}"></div>
+      </div>
+      <div class="row">
+        <div><label>Net alış €</label><input data-k="net" inputmode="decimal" value="${dstr(l.net)}"></div>
+        <div class="lt" style="flex:2;align-self:flex-end;padding-bottom:10px">${u ? '✔ Faturada: ' + esc(u) : 'Henüz faturalanmadı'}</div>
+      </div></div>`;
+  }).join('') : '<div class="muted" style="padding:4px 0">Parça yok. Sadece muhasebe için kaydediyorsanız boş bırakabilirsiniz.</div>';
+}
+$('beLines').addEventListener('input', e => {
+  const el = e.target.closest('.line'); if(!el) return; const l = pcur.lines[el.dataset.i], k = e.target.dataset.k; if(!k) return;
+  l[k] = e.target.value;
+  if(k === 'list' || k === 'disc'){ l.net = String(r2(num(l.list) * (1 - num(l.disc) / 100))).replace('.', ','); el.querySelector('[data-k=net]').value = l.net; }
+});
+$('beLines').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if(!b) return; const l = pcur.lines[b.dataset.del];
+  if(usedMap()[pcur.id + ':' + l.id] && !confirm('Bu parça bir faturada kullanıldı. Yine de silinsin mi?')) return;
+  pcur.lines.splice(+b.dataset.del, 1); renderBLines();
+});
+$('beAdd').addEventListener('click', () => {
+  const sup = $('beSup').value.trim().toLowerCase();
+  const prev = db.purchases.filter(x => x.supplier.toLowerCase() === sup && x.lines.length).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const own = pcur.lines.filter(l => num(l.disc)).pop();
+  const disc = own ? own.disc : prev ? prev.lines[prev.lines.length - 1].disc : '';
+  pcur.lines.push({id:uid(), desc:'', qty:'1', list:'', disc:dstr(disc), net:''}); renderBLines();
+  const all = document.querySelectorAll('#beLines input[data-k=desc]'); all[all.length - 1].focus();
+});
+function calcBTot(){ $('beTot').textContent = eur(num($('beEx').value) + num($('beVat').value)); }
+$('beEx').addEventListener('input', () => { if(!$('beVat').dataset.manual) $('beVat').value = dstr(r2(num($('beEx').value) * 0.21)); calcBTot(); });
+$('beVat').addEventListener('input', () => { $('beVat').dataset.manual = '1'; calcBTot(); });
+$('beFromLines').addEventListener('click', () => {
+  const ex = r2(pcur.lines.reduce((a, l) => a + num(l.net) * num(l.qty), 0));
+  $('beEx').value = dstr(ex); $('beVat').value = dstr(r2(ex * 0.21)); $('beVat').dataset.manual = ''; calcBTot();
+});
+const fileUrls = {};
+async function renderBFiles(){
+  const box = $('beFiles');
+  box.innerHTML = pcur.files.map(f => `<a class="file" data-id="${f.id}" target="_blank" rel="noopener">${f.type === 'application/pdf' ? 'PDF' : '<img alt="">'}<button class="x" data-fdel="${f.id}" aria-label="Sil">×</button></a>`).join('');
+  for(const f of pcur.files){
+    if(!fileUrls[f.id]){ const b = await idb.get(f.id).catch(() => null); if(b) fileUrls[f.id] = URL.createObjectURL(b); }
+    const a = box.querySelector(`.file[data-id="${f.id}"]`); if(!a || !fileUrls[f.id]) continue;
+    a.href = fileUrls[f.id]; const img = a.querySelector('img'); if(img) img.src = fileUrls[f.id];
+  }
+}
+$('beFiles').addEventListener('click', e => {
+  const x = e.target.closest('[data-fdel]'); if(!x) return; e.preventDefault();
+  if(!confirm('Belge silinsin mi?')) return;
+  const id = x.dataset.fdel; pcur.files = pcur.files.filter(f => f.id !== id);
+  if(pNew.includes(id)){ idb.del(id); pNew = pNew.filter(z => z !== id); } else pDel.push(id);
+  renderBFiles();
+});
+$('beFile').addEventListener('change', async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  for(const f of files){
+    try { const r = await processFile(f), id = uid(); await idb.put(id, r.blob);
+      pcur.files.push({id, name:r.name, type:r.type, size:r.blob.size}); pNew.push(id); }
+    catch(err){ alert('Dosya eklenemedi: ' + err.message); }
+  }
+  renderBFiles(); if(files.length) toast(files.length + ' belge eklendi');
+});
+$('beSave').addEventListener('click', () => {
+  readBuy();
+  if(!pcur.supplier){ alert('Tedarikçi adını girin.'); $('beSup').focus(); return; }
+  pcur.lines = pcur.lines.filter(l => String(l.desc).trim()).map(l => ({id:l.id || uid(), desc:String(l.desc).trim(), qty:num(l.qty) || 1, list:num(l.list), disc:num(l.disc), net:num(l.net)}));
+  const i = db.purchases.findIndex(x => x.id === pcur.id), copy = JSON.parse(JSON.stringify(pcur));
+  if(i >= 0) db.purchases[i] = copy; else db.purchases.push(copy);
+  if(!persist()) return;
+  pDel.forEach(id => idb.del(id)); pNew = []; pDel = [];
+  fillBuy(); toast('Alış faturası kaydedildi');
+});
+$('beDel').addEventListener('click', () => {
+  const un = pcur.lines.filter(l => usedMap()[pcur.id + ':' + l.id]).length;
+  if(!confirm('Bu alış faturası ve belgeleri silinsin mi?' + (un ? `\n\n${un} parça satış faturalarında kullanıldı (faturalar değişmez).` : ''))) return;
+  [...(pcur.files || []).map(f => f.id), ...pDel].forEach(id => idb.del(id));
+  db.purchases = db.purchases.filter(x => x.id !== pcur.id); persist(); pcur = null; toast('Silindi'); show('buy');
+});
+function cleanupBuy(){ pNew.forEach(id => idb.del(id)); pNew = []; pDel = []; }
+$('beBack').addEventListener('click', () => { cleanupBuy(); show('buy'); });
+
+/* ---------- Export boekhouding ---------- */
+function presetRange(p){
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const iso = (Y, M, D) => new Date(Date.UTC(Y, M, D)).toISOString().slice(0,10);
+  const q = Math.floor(m / 3) * 3;
+  return ({tm:[iso(y,m,1), iso(y,m+1,0)], lm:[iso(y,m-1,1), iso(y,m,0)], tq:[iso(y,q,1), iso(y,q+3,0)],
+    lq:[iso(y,q-3,1), iso(y,q,0)], ty:[iso(y,0,1), iso(y,11,31)], ly:[iso(y-1,0,1), iso(y-1,11,31)]})[p];
+}
+function exSel(){
+  const from = $('exFrom').value, to = $('exTo').value;
+  const sales = db.invoices.filter(i => typ(i) !== 'quote' && i.number && i.date >= from && i.date <= to).sort((a, b) => a.number.localeCompare(b.number));
+  const buys = db.purchases.filter(x => x.date >= from && x.date <= to).sort((a, b) => a.date.localeCompare(b.date));
+  return {from, to, sales, buys};
+}
+function renderExp(){
+  if(!$('exFrom').value){ const [a, b] = presetRange($('exPreset').value); $('exFrom').value = a; $('exTo').value = b; }
+  const {sales, buys} = exSel(), docs = buys.reduce((a, x) => a + (x.files || []).length, 0), nofile = buys.filter(x => !(x.files || []).length).length;
+  $('exInfo').innerHTML = `${sales.length} satış faturası · ${buys.length} alış faturası (${docs} belge)` + (nofile ? `<br>⚠ ${nofile} alış faturasında belge yok` : '') +
+    (S().acMail ? '' : '<br>İpucu: Ayarlar\'da muhasebecinin e-posta adresini girin.');
+  $('exStatus').textContent = '';
+}
+$('exPreset').addEventListener('change', () => { const r = presetRange($('exPreset').value); if(r){ $('exFrom').value = r[0]; $('exTo').value = r[1]; } renderExp(); });
+['exFrom','exTo'].forEach(id => $(id).addEventListener('change', () => { $('exPreset').value = 'custom'; renderExp(); }));
+$('toExport').addEventListener('click', () => show('exp'));
+$('toExport2').addEventListener('click', () => show('exp'));
+$('exBack').addEventListener('click', () => show('list'));
+const csvCell = v => { const x = String(v ?? ''); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+const dec = n => r2(n).toFixed(2).replace('.', ',');
+async function purchaseDocs(pu){
+  const base = safeName(`${pu.date} ${pu.supplier} ${pu.ref}`), imgs = [], out = [];
+  for(const f of pu.files || []){ const b = await idb.get(f.id).catch(() => null); if(!b) continue;
+    if(f.type === 'application/pdf') out.push({name:base, blob:b}); else imgs.push(b); }
+  if(imgs.length){
+    const { jsPDF } = window.jspdf, doc = new jsPDF({unit:'mm', format:'a4'});
+    for(let k = 0; k < imgs.length; k++){
+      const du = await blobToDataURL(imgs[k]), pp = doc.getImageProperties(du); if(k) doc.addPage();
+      let w = 194, h = w * pp.height / pp.width; if(h > 281){ h = 281; w = h * pp.width / pp.height; }
+      doc.addImage(du, 'JPEG', (210 - w) / 2, 8, w, h);
+    }
+    out.unshift({name:base, blob:doc.output('blob')});
+  }
+  return out;
+}
+$('exGo').addEventListener('click', async () => {
+  const {from, to, sales, buys} = exSel(), s = S();
+  if(!from || !to || from > to){ alert('Geçerli bir dönem seçin.'); return; }
+  const wS = $('exSales').checked, wB = $('exBuy').checked, wC = $('exCsv').checked;
+  if(!wS && !wB && !wC){ alert('En az bir seçenek işaretleyin.'); return; }
+  if(!sales.length && !buys.length){ alert('Bu dönemde fatura yok.'); return; }
+  const btn = $('exGo'); btn.disabled = true;
+  try {
+    const zip = new JSZip(), used = new Set();
+    const add = (folder, name, blob) => { let n = `${folder}/${name}.pdf`, k = 2; while(used.has(n)) n = `${folder}/${name} (${k++}).pdf`; used.add(n); zip.file(n, blob); };
+    if(wS) for(let k = 0; k < sales.length; k++){ $('exStatus').textContent = `Satış faturaları: ${k + 1}/${sales.length}`;
+      add('Verkoopfacturen', pdfName(sales[k]).replace(/\.pdf$/, ''), makePdf(sales[k]).output('blob')); await new Promise(r => setTimeout(r)); }
+    if(wB) for(let k = 0; k < buys.length; k++){ $('exStatus').textContent = `Alış faturaları: ${k + 1}/${buys.length}`;
+      for(const d of await purchaseDocs(buys[k])) add('Inkoopfacturen', d.name, d.blob); }
+    if(wC){
+      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant','Kenteken','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
+        ...sales.map(i => { const t = totals(i), v = r => (t.rates.find(x => x.rate === r) || {vat:0}).vat;
+          return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, i.vehicle.plate,
+            dec(t.base), dec(v(21)), dec(v(9)), dec(t.vat), dec(t.total), i.paid ? 'ja' : 'nee', METHOD_LBL[i.method] || '', i.paid ? nlDate(i.paidDate) : '', i.ref || '']; })]));
+      zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer','Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
+        ...buys.map(x => [nlDate(x.date), x.supplier, x.ref, x.plate, dec(x.ex), dec(x.vat), dec(num(x.ex) + num(x.vat)), x.paid ? 'ja' : 'nee', (x.files || []).length ? 'ja' : 'ONTBREEKT'])]));
+    }
+    $('exStatus').textContent = 'ZIP oluşturuluyor…';
+    const blob = await zip.generateAsync({type:'blob', compression:'DEFLATE'});
+    const name = safeName(`Administratie ${s.name} ${from} tm ${to}`) + '.zip';
+    const file = new File([blob], name, {type:'application/zip'});
+    const parts = [wS && 'verkoopfacturen', wB && 'inkoopfacturen', wC && 'een overzicht (CSV)'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' en $1');
+    const text = `Beste${s.acName ? ' ' + s.acName : ''},\n\nIn de bijlage vindt u de ${parts} over de periode ${nlDate(from)} t/m ${nlDate(to)}.\n\nMet vriendelijke groet,\n${s.name}`;
+    const mb = blob.size / 1048576;
+    $('exStatus').textContent = `Hazır: ${mb.toFixed(1)} MB`;
+    offerFile({file, title:'ZIP hazır', info:`${name} · ${mb.toFixed(1)} MB` + (mb > 20 ? ' — DİKKAT: e-posta için büyük olabilir (çoğu e-posta en fazla ~20 MB).' : '') + (s.acMail ? ` · Mail'i seçin; muhasebecinin adresi kopyalanır.` : ''),
+      subject:`Administratie ${s.name} ${nlDate(from)} t/m ${nlDate(to)}`, text, mailTo:s.acMail});
+  } catch(e){ alert('ZIP oluşturulamadı: ' + e.message); $('exStatus').textContent = ''; }
+  finally { btn.disabled = false; }
+});
+$('sAcSave').addEventListener('click', () => { S().acName = $('sAcName').value.trim(); S().acMail = $('sAcMail').value.trim(); persist(); toast('Kaydedildi'); });
+
+/* ---------- Start ---------- */
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
+window.newInvoice = newInvoice;
+window.__fatura = {db:() => db, makePdf, totals, margin, idb};
+renderHeader();
+show(db.settings.name ? 'list' : 'set');
+if(!db.settings.name) toast('Hoş geldiniz! Önce firma bilgilerinizi girin.');
+</script>
+</body>
+</html>
