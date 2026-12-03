@@ -127,6 +127,10 @@ textarea{min-height:70px;resize:vertical}
 <main>
   <!-- FATURALAR -->
   <section id="v-list">
+    <div id="demoBar" class="warn hide" style="background:#e0e7ff;color:#312e81">
+      <b>DEMO</b> — Bu veriler örnektir. Gerçek kullanıma başlamadan önce silin.
+      <div class="btns" style="margin-top:8px"><button class="btn sm" id="demoClear">Demo verilerini sil</button></div>
+    </div>
     <div id="setupWarn" class="warn hide">Önce <b>Ayarlar</b> bölümünde firma bilgilerinizi doldurun (isim, adres, KvK, KDV no, IBAN). Bu bilgiler faturada görünür.</div>
     <div class="sum3">
       <div><div class="k">Açık</div><div class="v" id="sOpen">€ 0,00</div></div>
@@ -523,6 +527,11 @@ textarea{min-height:70px;resize:vertical}
         <div><label>KDV</label><select id="kVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
       </div>
       <div class="btns"><button class="btn" id="kSave">Listeye kaydet</button><button class="btn sec hide" id="kCancel">Vazgeç</button></div>
+    </div>
+    <div class="card">
+      <h2>Demo</h2>
+      <div class="muted">Programı denemek veya göstermek için örnek müşteriler, araçlar ve faturalar yükleyin. Sonra tek tuşla silinir.</div>
+      <div class="btns"><button class="btn sec" id="demoLoad">Örnek verileri yükle</button></div>
     </div>
     <div class="card">
       <h2>Yedekleme</h2>
@@ -1086,6 +1095,11 @@ const I18N_NL_EXACT = {
   'Bu telefondaki mevcut veriler DEĞİŞTİRİLİR.':'De huidige gegevens op dit toestel worden VERVANGEN.',
   'Dikkat: Hollanda kurallarına göre fatura numaraları kesintisiz olmalıdır. Yanlış bir faturayı silmek yerine "Kredi faturası" düğmesini kullanın.':'Let op: factuurnummers moeten doorlopend zijn. Gebruik bij een foute factuur liever de knop "Creditfactuur" in plaats van verwijderen.',
   'Tüm kalemler eksi olarak kopyalanır. Kısmi iade için satırları değiştirebilirsiniz.':'Alle regels worden negatief gekopieerd. Voor een gedeeltelijke creditering kunt u regels aanpassen.',
+  'DEMO':'DEMO','— Bu veriler örnektir. Gerçek kullanıma başlamadan önce silin.':'— Dit zijn voorbeeldgegevens. Verwijder ze voordat u echt begint.',
+  'Demo verilerini sil':'Demogegevens verwijderen','Demo':'Demo','Örnek verileri yükle':'Voorbeeldgegevens laden',
+  'Programı denemek veya göstermek için örnek müşteriler, araçlar ve faturalar yükleyin. Sonra tek tuşla silinir.':'Laad voorbeeldklanten, -auto\'s en -facturen om het programma te proberen of te laten zien. Daarna met één knop te verwijderen.',
+  'Örnek veriler yüklendi':'Voorbeeldgegevens geladen','Demo verileri silindi':'Demogegevens verwijderd','Örnek veriler mevcut verilere eklensin mi?':'Voorbeeldgegevens toevoegen aan de bestaande gegevens?',
+  'Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)':'Alle klanten, facturen, inkopen en voertuigen verwijderen? (Bedrijfsinstellingen blijven.)',
   'Resim okunamadı':'Afbeelding kon niet worden gelezen','Satırı sil':'Regel verwijderen',
 };
 const I18N_NL_SUB = [
@@ -1281,6 +1295,7 @@ $('fltSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('q').addEventListener('input', renderList);
 function renderList(){
   const s = S();
+  $('demoBar').classList.toggle('hide', !db.demo);
   $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
   const q = $('q').value.trim().toLowerCase();
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
@@ -2751,12 +2766,79 @@ $('vatCsv').addEventListener('click', () => {
   dl(new Blob([vatCsv(f, t)], {type:'text/csv'}), safeName(`Btw-overzicht ${S().name} ${f} tm ${t}`) + '.csv');
 });
 
+/* ---------- Demo ---------- */
+const SEQ_KEYS = ['seqYear','nextSeq','qSeqYear','qNextSeq','oSeqYear','oNextSeq'];
+function loadDemo(){
+  if(db.invoices.length || db.purchases.length){
+    if(!confirm('Örnek veriler mevcut verilere eklensin mi?')) return;
+  }
+  if(!db.demo){ db.demoSeq = {}; SEQ_KEYS.forEach(k => db.demoSeq[k] = S()[k]); }
+  db.demo = true;
+  const d = n => addDays(today(), n), s = S();
+  const C = [
+    {name:'Ahmet Yılmaz', addr:'Kerkstraat 12', zip:'1012 AB', city:'Amsterdam', phone:'06-12345678', mail:'ahmet@example.com'},
+    {name:'Jan de Vries', addr:'Dorpsweg 4', zip:'1511 KK', city:'Oostzaan', phone:'06-23456789', mail:'jan@example.com'},
+    {name:'Bakkerij Smit B.V.', contact:'Mevr. Smit', addr:'Industrieweg 8', zip:'1505 HX', city:'Zaandam', phone:'075-1234567', mail:'info@bakkerij-smit.example', vat:'NL123456789B01'},
+    {name:'Fatma Kaya', addr:'Bos en Lommerweg 101', zip:'1055 DT', city:'Amsterdam', phone:'06-34567890'},
+    {name:'Peter Jansen', addr:'Molenstraat 22', zip:'1541 AB', city:'Koog aan de Zaan', phone:'06-45678901', mail:'peter@example.com'},
+  ].map(c => Object.assign({id:uid(), contact:'', addr:'', zip:'', city:'', phone:'', mail:'', vat:'', iban:''}, c));
+  db.customers.push(...C);
+  const V = {
+    ahmet:{plate:'GZ-412-K', make:'Volkswagen Golf', year:'2016', fuel:'Benzine', apk:d(19)},
+    jan:{plate:'K-883-RT', make:'Toyota Yaris', year:'2019', fuel:'Benzine/Elektriciteit', apk:d(-5)},
+    smit:{plate:'VR-219-B', make:'Ford Transit Custom', year:'2018', fuel:'Diesel', apk:d(140)},
+    fatma:{plate:'58-HTN-6', make:'Opel Corsa', year:'2012', fuel:'Benzine', apk:d(45)},
+    peter:{plate:'34-KLB-9', make:'Peugeot 308', year:'2014', fuel:'Diesel', apk:d(200)},
+  };
+  const pu = {id:uid(), supplier:'Van Wezel', ref:'VW-778812', date:d(-9), plate:'', files:[], paid:false, notes:'', lines:[
+    {id:uid(), desc:'Remblokken voor', qty:1, list:89.95, disc:35, net:58.47},
+    {id:uid(), desc:'Remschijven voor (set)', qty:1, list:129.00, disc:35, net:83.85},
+    {id:uid(), desc:'Ruitenwisserbladen set', qty:2, list:24.95, disc:30, net:17.47},
+    {id:uid(), desc:'Motorolie 5W-30 (5 liter)', qty:3, list:49.95, disc:40, net:29.97},
+  ]};
+  pu.ex = r2(pu.lines.reduce((a, l) => a + l.net * l.qty, 0)); pu.vat = r2(pu.ex * 0.21);
+  db.purchases.push(pu);
+  db.purchases.push({id:uid(), supplier:'Kroon-Oil', ref:'KO-55120', date:d(-40), plate:'', files:[], paid:true, notes:'', lines:[], ex:212.40, vat:44.60});
+  const cat = [['Distributieriem vervangen', 450], ['Kleine beurt', 129], ['Grote beurt', 249], ['Airco onderhoud', 89]];
+  db.demoCat = db.demoCat || [];
+  cat.forEach(([desc, px]) => { if(!s.catalog.some(c => c.desc === desc)){ const id = uid(); db.demoCat.push(id); s.catalog.push({id, desc, px, vat:21}); } });
+  const rate = num(s.rate) || 65, L = (desc, qty, price, extra) => Object.assign({desc, qty, price, vat:21, disc:0, dt:'pct'}, extra || {});
+  const mk = (type, c, v, date, lines, extra) => {
+    const inv = Object.assign(blankInvoice(), {type, date, customer:(({id, ...x}) => x)(c), vehicle:Object.assign({km:''}, v), lines}, extra || {});
+    if(type === 'quote') inv.due = s.validity; if(type === 'order') inv.due = 0;
+    inv.number = numberFor(inv, true); db.invoices.push(inv); return inv;
+  };
+  mk('invoice', C[4], Object.assign({}, V.peter, {km:'201450'}), d(-370), [L('Grote beurt', 1, 249), L('Luchtfilter', 1, 24.50)], {paid:true, paidDate:d(-370), method:'pin'});
+  mk('invoice', C[2], Object.assign({}, V.smit, {km:'156300'}), d(-62), [L('Kleine beurt', 1, 129), L('Arbeidsloon', 1.5, rate), L('Oliefilter', 1, 18.90)], {paid:true, paidDate:d(-55), method:'overboeking'});
+  mk('invoice', C[3], Object.assign({}, V.fatma, {km:'187020'}), d(-40), [L('Koelvloeistof', 2, 25), L('Slang koelvloeistofsysteem', 1, 26.90), L('Arbeidsloon', 1, rate)], {paid:false, method:'overboeking'});
+  mk('invoice', C[1], Object.assign({}, V.jan, {km:'98450'}), d(-21), [L('APK-keuring', 1, 45), L('Lamp dimlicht', 2, 12.50), L('Arbeidsloon', 0.5, rate)], {paid:true, paidDate:d(-21), method:'pin'});
+  const used = pu.lines[0];
+  mk('invoice', C[0], Object.assign({}, V.ahmet, {km:'143210'}), d(-6),
+    [L(used.desc, 1, used.list, {cost:used.net, src:pu.id + ':' + used.id}), L('Arbeidsloon', 1, rate), L('Klein materiaal', 1, 7.50)], {paid:false, method:'overboeking', due:14});
+  mk('quote', C[0], Object.assign({}, V.ahmet), d(-2), [L('Distributieriem vervangen', 1, 450), L('Waterpomp', 1, 120.50)]);
+  mk('order', C[2], Object.assign({}, V.smit, {km:'163880'}), d(0), [], {complaint:'Rammelend geluid linksvoor bij drempels. Graag controleren (stabilisatorstang?) en kleine beurt uitvoeren.', signer:'Mevr. Smit'});
+  Object.entries(V).forEach(([k, v]) => { db.vehicles[plateKey(v.plate)] = Object.assign(db.vehicles[plateKey(v.plate)] || {}, {plate:v.plate, make:v.make, apk:v.apk, year:v.year, fuel:v.fuel}); });
+  persist(); renderHeader(); show('list'); toast('Örnek veriler yüklendi');
+}
+function clearDemo(){
+  if(!confirm('Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)')) return;
+  for(const x of [...db.purchases, ...db.invoices]) (x.files || []).forEach(f => idb.del(f.id));
+  db.customers = []; db.invoices = []; db.purchases = []; db.vehicles = {};
+  if(db.demoSeq) Object.assign(S(), db.demoSeq);
+  if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
+  delete db.demoCat;
+  delete db.demo; delete db.demoSeq; persist(); show('list'); toast('Demo verileri silindi');
+}
+$('demoLoad').addEventListener('click', loadDemo);
+$('demoClear').addEventListener('click', clearDemo);
+
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 window.newInvoice = newInvoice;
 window.__fatura = {db:() => db, makePdf, totals, margin, idb};
 renderHeader();
-show(db.settings.name ? 'list' : 'set');
+if(/[?&]demo\b/.test(location.search) && !db.invoices.length && !db.purchases.length){ show('list'); loadDemo(); }
+else show(db.settings.name ? 'list' : 'set');
 if(!db.settings.name) toast('Hoş geldiniz! Önce firma bilgilerinizi girin.');
 </script>
 </body>

@@ -121,6 +121,11 @@ const I18N_NL_EXACT = {
   'Bu telefondaki mevcut veriler DEĞİŞTİRİLİR.':'De huidige gegevens op dit toestel worden VERVANGEN.',
   'Dikkat: Hollanda kurallarına göre fatura numaraları kesintisiz olmalıdır. Yanlış bir faturayı silmek yerine "Kredi faturası" düğmesini kullanın.':'Let op: factuurnummers moeten doorlopend zijn. Gebruik bij een foute factuur liever de knop "Creditfactuur" in plaats van verwijderen.',
   'Tüm kalemler eksi olarak kopyalanır. Kısmi iade için satırları değiştirebilirsiniz.':'Alle regels worden negatief gekopieerd. Voor een gedeeltelijke creditering kunt u regels aanpassen.',
+  'DEMO':'DEMO','— Bu veriler örnektir. Gerçek kullanıma başlamadan önce silin.':'— Dit zijn voorbeeldgegevens. Verwijder ze voordat u echt begint.',
+  'Demo verilerini sil':'Demogegevens verwijderen','Demo':'Demo','Örnek verileri yükle':'Voorbeeldgegevens laden',
+  'Programı denemek veya göstermek için örnek müşteriler, araçlar ve faturalar yükleyin. Sonra tek tuşla silinir.':'Laad voorbeeldklanten, -auto\'s en -facturen om het programma te proberen of te laten zien. Daarna met één knop te verwijderen.',
+  'Örnek veriler yüklendi':'Voorbeeldgegevens geladen','Demo verileri silindi':'Demogegevens verwijderd','Örnek veriler mevcut verilere eklensin mi?':'Voorbeeldgegevens toevoegen aan de bestaande gegevens?',
+  'Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)':'Alle klanten, facturen, inkopen en voertuigen verwijderen? (Bedrijfsinstellingen blijven.)',
   'Resim okunamadı':'Afbeelding kon niet worden gelezen','Satırı sil':'Regel verwijderen',
 };
 const I18N_NL_SUB = [
