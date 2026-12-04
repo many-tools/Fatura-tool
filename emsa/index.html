@@ -1405,7 +1405,7 @@ function readEditor(){
   cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
     zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
     mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase() };
-  cur.vehicle = { plate:$('vPlate').value.trim().toUpperCase(), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
+  cur.vehicle = { plate:fmtPlate($('vPlate').value), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
     vin:$('vVin').value.trim().toUpperCase(), apk:$('vApk').value, year:vExtra.year, fuel:vExtra.fuel };
   cur.tdisc = num($('tDisc').value); cur.tdt = $('tDt').value;
   if(typ(cur) === 'order'){ cur.complaint = $('oComplaint').value.trim(); cur.signer = $('oSigner').value.trim(); if(sig.dirty) cur.sig = sig.data(); }
@@ -2161,6 +2161,14 @@ function usedMap(){
   return m;
 }
 const plateKey = p => String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+// Nederlands kenteken in officiële schrijfwijze (alle sidecodes): 68NHX1 -> 68-NHX-1, AB1234 -> AB-12-34
+function fmtPlate(p){
+  const raw = String(p || '').trim().toUpperCase(), k = plateKey(raw);
+  if(k.length !== 6) return raw;
+  let g = k.match(/[A-Z]+|[0-9]+/g);
+  if(g.length === 2){ const i = g.findIndex(x => x.length === 4); if(i < 0) return raw; g.splice(i, 1, g[i].slice(0, 2), g[i].slice(2)); }
+  return g.length === 3 ? g.join('-') : raw;
+}
 function renderBuySel(){
   if(!cur) return;
   const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey($('vPlate').value);
@@ -2220,7 +2228,7 @@ function fillBuy(){
 }
 function readBuy(){
   pcur.supplier = $('beSup').value.trim(); pcur.ref = $('beRef').value.trim(); pcur.date = $('beDate').value || today();
-  pcur.plate = $('bePlate').value.trim().toUpperCase(); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
+  pcur.plate = fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
   pcur.paid = $('bePaid').checked; pcur.notes = $('beNotes').value.trim();
 }
 function renderBLines(){
@@ -2498,7 +2506,7 @@ async function rdwLookup(plate){
     fuel:[...new Set(f.map(z => capW(z.brandstof_omschrijving)).filter(Boolean))].join('/'), color:capW(x.eerste_kleur) };
 }
 function rdwStore(plate, r){
-  const k = plateKey(plate); db.vehicles[k] = Object.assign(db.vehicles[k] || {}, {plate:plate.toUpperCase(), make:r.make, apk:r.apk, year:r.year, fuel:r.fuel, checked:today()});
+  const k = plateKey(plate); db.vehicles[k] = Object.assign(db.vehicles[k] || {}, {plate:fmtPlate(plate), make:r.make, apk:r.apk, year:r.year, fuel:r.fuel, checked:today()});
 }
 function showVInfo(){ $('vInfo').textContent = [vExtra.year && 'Yıl ' + vExtra.year, vExtra.fuel].filter(Boolean).join(' · '); }
 $('vPlate').addEventListener('input', () => { vExtra = {year:'', fuel:''}; showVInfo(); });
@@ -2514,7 +2522,8 @@ async function vRdw(silent){
   finally { b.disabled = false; b.textContent = 'RDW'; }
 }
 $('vRdw').addEventListener('click', () => vRdw(false));
-$('vPlate').addEventListener('change', () => { if(!$('vMake').value.trim()) vRdw(true); });
+$('vPlate').addEventListener('change', () => { $('vPlate').value = fmtPlate($('vPlate').value); if(!$('vMake').value.trim()) vRdw(true); });
+$('bePlate').addEventListener('change', () => { $('bePlate').value = fmtPlate($('bePlate').value); });
 
 /* ---------- Voertuigen ---------- */
 function allVehicles(){
