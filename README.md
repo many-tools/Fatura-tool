@@ -55,7 +55,7 @@ In `presets/<naam>/` staan de voorinstellingen voor een klant (`preset.json`, `l
 
 ## Bouw / zzp-modus
 
-In *Ayarlar → İş kolu* kies je **Oto tamir / garaj** of **İnşaat / ZZP**. In de bouwmodus:
+Het soort account (**garage** of **bouw / zzp**) kies je als beheerder bij *Yönetim → Nieuw account* en kun je daar later wijzigen. De klant ziet die keuze niet. Bij de losse versies (`/emsa/`, `/hid/`, `/bouw/`) ligt het vast in de preset. In de bouwmodus:
 
 - **Tarieven per eenheid**: uur, dag, m², strekkende meter (m¹), m³, stuk, km, en een vaste prijs (post / aanneemsom). Op de PDF staat de eenheid achter het aantal ("40 uur", "12 m²").
 - **Termijnfacturen**: een percentage of bedrag van de aanneemsom ("Termijn 1: 30% van de aanneemsom van € 10.000,00").

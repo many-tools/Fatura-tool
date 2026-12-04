@@ -619,3 +619,10 @@ Object.assign(I18N_EN_EXACT, {
   "Kendi renginiz (ör. logonuzun rengi)":"Your own colour (e.g. your logo colour)",
   "Örnek faturayı gör":"View sample invoice",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Yeni hesap":"New account",
+  "Bu hesap kimin için?":"Who is this account for?",
+  "Firma adı":"Company name",
+  "Hesap oluştur":"Create account",
+});

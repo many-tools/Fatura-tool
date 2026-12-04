@@ -370,3 +370,10 @@ Object.assign(I18N_NL_EXACT, {
   "Kendi renginiz (ör. logonuzun rengi)":"Eigen kleur (bijv. de kleur van uw logo)",
   "Örnek faturayı gör":"Voorbeeldfactuur bekijken",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Yeni hesap":"Nieuw account",
+  "Bu hesap kimin için?":"Voor wie is dit account?",
+  "Firma adı":"Bedrijfsnaam",
+  "Hesap oluştur":"Account aanmaken",
+});
