@@ -15,7 +15,16 @@ src = (root / "src/app.html").read_text(encoding="utf-8")
 b64 = lambda p: base64.b64encode(pathlib.Path(p).read_bytes()).decode()
 safe_js = lambda p: (root / p).read_text(encoding="utf-8").replace("</script", "<\\/script")
 
-base = (src.replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
+LATIN = "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD"
+LATIN_EXT = "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF"
+fonts_css = ""
+for fam, prefix, weights in (("Barlow", "barlow", (400, 500, 600)), ("Barlow Semi Condensed", "barlow-semi-condensed", (600,))):
+    for w in weights:
+        for sub, rng in (("latin", LATIN), ("latin-ext", LATIN_EXT)):
+            data = b64(root / f"vendor/fonts/{prefix}-{sub}-{w}-normal.woff2")
+            fonts_css += f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{rng}}}\n"
+
+base = (src.replace("/*FONTS_CSS*/", fonts_css, 1).replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
            .replace("/*JSZIP*/", safe_js("vendor/jszip.min.js"), 1)
            .replace("/*I18N*/", safe_js("src/nl.js"), 1)
            .replace("/*FONT_REG*/", b64(root / "vendor/DejaVuSans-sub.ttf"), 1)
