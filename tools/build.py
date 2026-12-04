@@ -24,6 +24,8 @@ for fam, prefix, weights in (("Barlow", "barlow", (400, 500, 600)), ("Barlow Sem
             data = b64(root / f"vendor/fonts/{prefix}-{sub}-{w}-normal.woff2")
             fonts_css += f"@font-face{{font-family:'{fam}';font-style:normal;font-weight:{w};font-display:swap;src:url(data:font/woff2;base64,{data}) format('woff2');unicode-range:{rng}}}\n"
 
+_cfg = json.loads((root / "supabase/config.json").read_text(encoding="utf-8"))
+src = src.replace("/*VIES*/null", json.dumps({"url": _cfg["url"] + "/functions/v1/vies", "key": _cfg["key"]}), 1)
 base = (src.replace("/*FONTS_CSS*/", fonts_css, 1).replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
            .replace("/*JSZIP*/", safe_js("vendor/jszip.min.js"), 1)
            .replace("/*I18N*/", safe_js("src/nl.js"), 1)

@@ -106,6 +106,7 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
 body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
 .rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.vatst{font-size:13px;margin-top:5px;line-height:1.35}.vatst:empty{display:none}.vatst.ok{color:var(--ok)}.vatst.bad{color:var(--er)}.vatst.wait,.vatst.warn{color:var(--wa)}
 .pjcards{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .pjc{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;font:inherit;color:var(--ink)}
 .pjc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
@@ -2284,6 +2285,7 @@ const FONT_BOLD = "AAEAAAAOAIAAAwBgR0RFRgWPBrYAAFXgAAAALkdQT1N9ioeDAABWEAAAFCRHU
 /* ---------- Opslag ---------- */
 const PRESET = {"id": "hid", "appName": "HID Allround Fatura", "settings": {"sector": "bouw", "name": "HID Allround", "addr": "Taanmanstraat 5", "zip": "1502 NA", "city": "Zaandam", "phone": "06-12345678", "mail": "info@voorbeeld.example", "kvk": "", "vat": "", "iban": "NL00BANK0123456789", "ibanName": "HID Allround", "color": "#1f2933", "vatMode": "excl", "defVat": 21, "rate": 37.5, "rates": {"dag": 300, "m2": 0, "m1": 0, "m3": 0, "st": 0, "km": 0.23}, "term": 14, "numFmt": "year", "method": "overboeking", "footer": "U wordt vriendelijk verzocht het factuurbedrag binnen 14 dagen op onze rekening te storten."}, "demoClient": {"customer": {"name": "Bouwbedrijf Van Dijk B.V.", "contact": "", "addr": "Industrieweg 40", "zip": "1521 ND", "city": "Den Ilp", "phone": "06-12345678", "mail": "inkoop@voorbeeld.example", "vat": "NL123456789B01", "reverse": true, "gpct": 0}, "project": "Stadhouderskade", "projectAddr": "Stadhouderskade, Amsterdam", "work": "Timmerwerk", "ref": ""}};
 const CLOUD = /*CLOUD*/null;
+const VIES = {"url": "https://rmvmfbnpqkhaohhjdvya.supabase.co/functions/v1/vies", "key": "sb_publishable_k8UReYGsUDQwCyCex6xpYA_0pO9OoNS"};
 let KEY = CLOUD ? 'fatura_cloud_pending' : 'fatura_tool_v1' + (PRESET ? '_' + PRESET.id : '');
 let IDB_NAME = 'fatura_files' + (PRESET ? '_' + PRESET.id : '');
 let cloud = null, sb = null, cloudOn = false;
@@ -2565,7 +2567,7 @@ function fillEditor(){
   $('cCity').value = c.city; $('cPhone').value = c.phone; $('cMail').value = c.mail; $('cVat').value = c.vat; $('cIban').value = c.iban || '';
   $('cRev').checked = !!(c.reverse || cur.reverse); $('cGpct').value = num(cur.gpct || c.gpct) ? String(cur.gpct || c.gpct).replace('.', ',') : '';
   const pj = cur.project || {}; $('pName').value = pj.name || ''; $('pAddr').value = pj.addr || ''; $('pRef').value = pj.ref || ''; $('pFrom').value = pj.from || ''; $('pTo').value = pj.to || '';
-  revState(); renderPChips(); renderProjList();
+  revState(); renderPChips(); renderProjList(); setTimeout(() => vatRecheck('cVat'), 0);
   $('vPlate').value = cur.vehicle.plate; $('vMake').value = cur.vehicle.make; $('vKm').value = cur.vehicle.km;
   $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
   $('paidBox').classList.toggle('hide', !cur.paid);
@@ -2584,7 +2586,7 @@ function readEditor(){
     zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
     mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase(),
     reverse:BOUW() && $('cRev').checked, gpct:BOUW() ? num($('cGpct').value) : 0 };
-  cur.reverse = cur.customer.reverse; cur.gpct = cur.customer.gpct;
+  cur.customer.vat = vatNorm(cur.customer.vat); cur.reverse = cur.customer.reverse; cur.gpct = cur.customer.gpct;
   cur.project = BOUW() ? {name:$('pName').value.trim(), addr:$('pAddr').value.trim(), ref:$('pRef').value.trim(), from:$('pFrom').value, to:$('pTo').value}
     : (cur.project || {name:'',addr:'',ref:'',from:'',to:''});
   cur.vehicle = { plate:fmtPlate($('vPlate').value), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
@@ -2641,6 +2643,7 @@ $('vChips').addEventListener('click', e => {
 function applyCustomer(c){
   $('cName').value = c ? c.name : ''; $('cContact').value = c && c.contact || ''; $('cAddr').value = c && c.addr || ''; $('cZip').value = c && c.zip || '';
   $('cCity').value = c && c.city || ''; $('cPhone').value = c && c.phone || ''; $('cMail').value = c && c.mail || ''; $('cVat').value = c && c.vat || ''; $('cIban').value = c && c.iban || '';
+  setTimeout(() => vatRecheck('cVat'), 0);
   $('cRev').checked = !!(c && c.reverse); $('cGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : ''; revState();
   if(BOUW()){ const pr = c ? custProjects(c.name) : []; if(!$('pName').value && pr.length === 1){ $('pName').value = pr[0].name; $('pAddr').value = pr[0].addr || ''; } renderPChips(); }
   const cars = c ? custVehicles(c.name) : [];
@@ -2852,6 +2855,7 @@ function validate(){
   if(!cur.customer.name){ alert('Müşteri adını girin.'); $('cName').focus(); return false; }
   if(!cur.lines.length && typ(cur) !== 'order'){ alert('En az bir kalem ekleyin.'); return false; }
   for(const l of cur.lines){ if(!l.desc){ alert('Her satıra bir açıklama yazın.'); return false; } }
+  if(cur.customer.vat && vatIsBad('cVat') && !confirm(L3(`Müşterinin KDV numarası (${cur.customer.vat}) geçersiz görünüyor. Yine de kaydedilsin mi?`, `Het btw-nummer van de klant (${cur.customer.vat}) lijkt niet te kloppen. Toch opslaan?`, `The customer's VAT number (${cur.customer.vat}) looks invalid. Save anyway?`))){ custOpen = true; renderCustSum(); $('custMore').classList.remove('hide'); $('cVat').focus(); return false; }
   if(cur.reverse && !cur.customer.vat && !isDocOnly(cur)){ alert('KDV devri için müşterinin KDV numarasını girin.'); custOpen = true; renderCustSum(); $('custMore').classList.remove('hide'); $('cVat').focus(); return false; }
   return true;
 }
@@ -2940,6 +2944,7 @@ function custForm(c){
   $('ceTitle').textContent = c ? 'Müşteri düzenle' : 'Yeni müşteri';
   $('ceName').value = c ? c.name : ''; $('ceContact').value = c && c.contact || ''; $('ceAddr').value = c && c.addr || ''; $('ceZip').value = c && c.zip || '';
   $('ceCity').value = c && c.city || ''; $('cePhone').value = c && c.phone || ''; $('ceMail').value = c && c.mail || ''; $('ceVat').value = c && c.vat || ''; $('ceIban').value = c && c.iban || '';
+  setTimeout(() => vatRecheck('ceVat'), 0);
   $('ceRev').checked = !!(c && c.reverse); $('ceGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : '';
   const n = c ? db.invoices.filter(i => sameName(i.customer.name, c.name)).length : 0;
   $('ceInfo').textContent = n ? `${n} fatura/teklif.` : '';
@@ -2956,7 +2961,7 @@ $('ceSave').addEventListener('click', () => {
     curCust = {id:uid(), name}; db.customers.push(curCust);
   } else if(db.customers.some(c => c !== curCust && sameName(c.name, name))){ alert('Bu isimde bir müşteri zaten var.'); return; }
   Object.assign(curCust, {name, contact:$('ceContact').value.trim(), addr:$('ceAddr').value.trim(), zip:$('ceZip').value.trim().toUpperCase(),
-    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase(), reverse:$('ceRev').checked, gpct:num($('ceGpct').value)});
+    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:vatNorm($('ceVat').value), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase(), reverse:$('ceRev').checked, gpct:num($('ceGpct').value)});
   if(curCust.reverse && !curCust.vat) alert('KDV devri için müşterinin KDV numarasını girin.');
   persist(); toast('Müşteri kaydedildi'); const keep = curCust; renderCust(); custForm(keep);
 });
@@ -3009,7 +3014,7 @@ $('sSave').addEventListener('click', () => {
   const s = S();
   Object.assign(s, { name:$('sName').value.trim(), addr:$('sAddr').value.trim(), zip:$('sZip').value.trim().toUpperCase(), city:$('sCity').value.trim(),
     phone:$('sPhone').value.trim(), mail:$('sMail').value.trim(), web:$('sWeb').value.trim(), kvk:$('sKvk').value.trim(),
-    vat:$('sVat').value.trim().toUpperCase(), iban:$('sIban').value.trim().toUpperCase(), ibanName:$('sIbanName').value.trim(),
+    vat:vatNorm($('sVat').value), iban:$('sIban').value.trim().toUpperCase(), ibanName:$('sIbanName').value.trim(),
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
   s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value;
@@ -4121,15 +4126,17 @@ function pjForm(x){
   $('pjName').value = x ? x.name : ''; $('pjDesc').value = x ? x.desc || '' : ''; $('pjUnit').value = x ? x.unit : 'uur';
   $('pjRate').value = x ? String(x.rate).replace('.', ',') : (num(S().rate) ? String(S().rate).replace('.', ',') : '');
   $('pjAddr').value = x ? x.addr || '' : ''; $('pjRef').value = x ? x.ref || '' : '';
+  setTimeout(() => vatRecheck('pjVat'), 0);
   $('pjDel').classList.toggle('hide', !x); $('pjEdit').scrollIntoView({behavior:'smooth'}); if(!x) $('pjCust').focus();
 }
 $('pjNew').addEventListener('click', () => pjForm(null));
 $('pjCancel').addEventListener('click', () => { pjCur = null; $('pjEdit').classList.add('hide'); });
 $('pjList').addEventListener('click', e => { const it = e.target.closest('[data-pid]'); if(it) pjForm(PJ().find(x => x.id === it.dataset.pid)); });
-$('pjCust').addEventListener('change', () => { const c = db.customers.find(k => sameName(k.name, $('pjCust').value)); if(c){ $('pjVat').value = c.vat || ''; $('pjRev').checked = !!c.reverse || $('pjRev').checked; } });
+$('pjCust').addEventListener('change', () => { const c = db.customers.find(k => sameName(k.name, $('pjCust').value)); if(c){ $('pjVat').value = c.vat || ''; vatRecheck('pjVat'); $('pjRev').checked = !!c.reverse || $('pjRev').checked; } });
 $('pjUnit').addEventListener('change', () => { const r = rateOf($('pjUnit').value); if(r) $('pjRate').value = String(r).replace('.', ','); });
 $('pjSave').addEventListener('click', () => {
-  const cust = $('pjCust').value.trim(), name = $('pjName').value.trim() || $('pjDesc').value.trim(), vat = $('pjVat').value.replace(/\s/g, '').toUpperCase(), rev = $('pjRev').checked;
+  const cust = $('pjCust').value.trim(), name = $('pjName').value.trim() || $('pjDesc').value.trim(), vat = vatNorm($('pjVat').value), rev = $('pjRev').checked;
+  if(vat && vatIsBad('pjVat') && !confirm(L3(`KDV numarası (${vat}) geçersiz görünüyor. Yine de kaydedilsin mi?`, `Het btw-nummer (${vat}) lijkt niet te kloppen. Toch opslaan?`, `The VAT number (${vat}) looks invalid. Save anyway?`))) return;
   if(!cust){ alert('Müşteriyi girin.'); $('pjCust').focus(); return; }
   if(!name){ alert('Proje adını girin.'); $('pjName').focus(); return; }
   if(!num($('pjRate').value)){ alert('Fiyatı girin.'); $('pjRate').focus(); return; }
@@ -4228,6 +4235,80 @@ $('hPj').addEventListener('click', e => {
   if(!$('hDesc').value && x.desc) $('hDesc').value = x.desc;
   [...$('hPj').children].forEach(c => c.classList.toggle('on', c === b));
 });
+
+
+/* ---------- Btw-nummer controle (formaat + VIES) ---------- */
+const vatNorm = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const VAT_RE = {AT:/^ATU\d{8}$/, BE:/^BE[01]\d{9}$/, BG:/^BG\d{9,10}$/, CY:/^CY\d{8}[A-Z]$/, CZ:/^CZ\d{8,10}$/, DE:/^DE\d{9}$/, DK:/^DK\d{8}$/, EE:/^EE\d{9}$/,
+  EL:/^EL\d{9}$/, GR:/^GR\d{9}$/, ES:/^ES[A-Z0-9]\d{7}[A-Z0-9]$/, FI:/^FI\d{8}$/, FR:/^FR[A-Z0-9]{2}\d{9}$/, HR:/^HR\d{11}$/, HU:/^HU\d{8}$/, IE:/^IE[0-9A-Z+*]{8,9}$/,
+  IT:/^IT\d{11}$/, LT:/^LT(\d{9}|\d{12})$/, LU:/^LU\d{8}$/, LV:/^LV\d{11}$/, MT:/^MT\d{8}$/, NL:/^NL\d{9}B\d{2}$/, PL:/^PL\d{10}$/, PT:/^PT\d{9}$/, RO:/^RO\d{2,10}$/,
+  SE:/^SE\d{12}$/, SI:/^SI\d{8}$/, SK:/^SK\d{10}$/, XI:/^XI(\d{9}|\d{12}|GD\d{3}|HA\d{3})$/};
+function vatLocal(v){
+  const cc = v.slice(0, 2), re = VAT_RE[cc];
+  if(!re) return 'country';
+  if(!re.test(v)) return 'format';
+  if(cc === 'NL'){
+    const d = v.slice(2, 11); let s = 0; for(let i = 0; i < 8; i++) s += +d[i] * (9 - i);
+    const elf = (s - +d[8]) % 11 === 0;
+    let m = 0; for(const ch of v.replace(/[A-Z]/g, c => String(c.charCodeAt(0) - 55))) m = (m * 10 + +ch) % 97;
+    if(!elf && m !== 1) return 'check';
+  }
+  return 'ok';
+}
+const VATC = {};
+async function vatVies(v){
+  if(VATC[v] && Date.now() - VATC[v].t < 6 * 3600e3) return VATC[v].r;
+  const tm = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
+  const tries = [];
+  if(VIES) tries.push(() => fetch(VIES.url + '?vat=' + encodeURIComponent(v), {headers:{apikey:VIES.key}}).then(r => { if(!r.ok) throw new Error('http ' + r.status); return r.json(); }));
+  tries.push(() => fetch(`https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${v.slice(0, 2) === 'GR' ? 'EL' : v.slice(0, 2)}/vat/${v.slice(2)}`).then(r => r.json())
+    .then(d => d.userError && !['VALID','INVALID'].includes(d.userError) ? {error:d.userError} : {valid:!!d.isValid, name:d.name && d.name !== '---' ? d.name : '', address:d.address && d.address !== '---' ? d.address : ''}));
+  let err = null;
+  for(const t of tries){
+    try { const r = await tm(t());
+      if(r && r.valid !== undefined){ VATC[v] = {t:Date.now(), r}; return r; }
+      if(r && r.error) err = r;
+    } catch(e){}
+  }
+  return err || {error:'UNAVAILABLE'};
+}
+const VATMSG = {
+  format:() => L3('Biçim yanlış. Örnek: NL123456789B01', 'Onjuist formaat. Voorbeeld: NL123456789B01', 'Wrong format. Example: NL123456789B01'),
+  check:() => L3('Bu numara geçersiz (kontrol rakamı tutmuyor). Rakamları kontrol edin.', 'Dit nummer klopt niet (controlecijfer). Controleer de cijfers.', 'This number is invalid (check digit). Please check the digits.'),
+  country:() => L3('Ülke kodu tanınmadı (ör. NL, BE, DE).', 'Landcode niet herkend (bijv. NL, BE, DE).', 'Country code not recognised (e.g. NL, BE, DE).'),
+};
+async function checkVatInput(inp){
+  const st = inp._vst; if(!st) return;
+  const v = vatNorm(inp.value);
+  if(inp.value && inp.value !== v) inp.value = v;
+  inp.dataset.vies = '';
+  if(!v){ st.className = 'vatst'; st.textContent = ''; return; }
+  if(['NL812345678B01','NL856781234B01','NL000000000B01'].includes(v)){ st.className = 'vatst warn'; st.textContent = '• ' + L3('Demo numarası (kontrol edilmedi)', 'Demonummer (niet gecontroleerd)', 'Demo number (not checked)'); return; }
+  const loc = vatLocal(v);
+  if(loc !== 'ok'){ st.className = 'vatst bad'; st.textContent = '✗ ' + VATMSG[loc](); inp.dataset.vies = 'bad'; return; }
+  st.className = 'vatst wait'; st.textContent = L3('VIES\'te kontrol ediliyor…', 'Controleren bij VIES…', 'Checking with VIES…');
+  const r = await vatVies(v);
+  if(vatNorm(inp.value) !== v) return;
+  if(r.valid === true){
+    st.className = 'vatst ok'; inp.dataset.vies = 'ok';
+    st.textContent = '✓ ' + L3('VIES: geçerli', 'VIES: geldig', 'VIES: valid') + (r.name ? ' · ' + r.name : '') + (r.address ? ' · ' + r.address.replace(/\n/g, ', ') : '') + ' (' + nlDate(today()) + ')';
+  } else if(r.valid === false){
+    st.className = 'vatst bad'; inp.dataset.vies = 'bad';
+    st.textContent = '✗ ' + L3('VIES: bu KDV numarası geçerli değil veya aktif değil.', 'VIES: dit btw-nummer is niet geldig of niet actief.', 'VIES: this VAT number is not valid or not active.');
+  } else {
+    st.className = 'vatst warn';
+    st.textContent = '• ' + L3('Biçim doğru. VIES şu an cevap vermiyor, daha sonra tekrar deneyin.', 'Formaat klopt. VIES reageert nu niet; probeer het later opnieuw.', 'Format is correct. VIES is not responding right now; try again later.');
+  }
+}
+function attachVat(id){
+  const inp = $(id); if(!inp || inp._vst) return;
+  const st = document.createElement('div'); st.className = 'vatst'; inp.after(st); inp._vst = st;
+  inp.addEventListener('change', () => checkVatInput(inp));
+  inp.addEventListener('input', () => { inp.dataset.vies = ''; if(!inp.value){ st.textContent = ''; st.className = 'vatst'; } });
+}
+['cVat','ceVat','pjVat','sVat'].forEach(attachVat);
+function vatRecheck(id){ const i = $(id); if(i && i._vst){ i._vst.textContent = ''; i._vst.className = 'vatst'; i.dataset.vies = ''; if(i.value.trim()) checkVatInput(i); } }
+const vatIsBad = id => $(id) && $(id).dataset.vies === 'bad';
 
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){

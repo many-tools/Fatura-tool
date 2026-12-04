@@ -69,3 +69,12 @@ In *Ayarlar → İş kolu* kies je **Oto tamir / garaj** of **İnşaat / ZZP**. 
 Demo's: `/bouw/?demo` (fictief bedrijf) en `/hid/?demo`.
 
 Na deze versie moet `supabase/schema.sql` opnieuw worden uitgevoerd (urenregistratie, pakket *Gratis*, branche per account).
+
+## Btw-nummer controle (VIES)
+
+Bij elk btw-nummerveld (klant, project, eigen bedrijf) controleert de app:
+
+1. direct en offline: het formaat per EU-land en voor NL het controlecijfer (oude elfproef en het nieuwe btw-id). Spaties en puntjes worden weggehaald.
+2. online bij VIES van de Europese Commissie, via de Supabase Edge Function `vies` (`supabase/functions/vies/index.ts`). De browser mag VIES niet rechtstreeks aanroepen.
+
+Eenmalig instellen in Supabase: *Edge Functions → Deploy a new function → Via Editor*, naam `vies`, de code uit `supabase/functions/vies/index.ts` plakken, *Deploy*. Daarna bij de functie *Enforce JWT verification* uitzetten (de app gebruikt de publishable key).
