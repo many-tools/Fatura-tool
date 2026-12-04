@@ -27,6 +27,7 @@ for fam, prefix, weights in (("Barlow", "barlow", (400, 500, 600)), ("Barlow Sem
 base = (src.replace("/*FONTS_CSS*/", fonts_css, 1).replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
            .replace("/*JSZIP*/", safe_js("vendor/jszip.min.js"), 1)
            .replace("/*I18N*/", safe_js("src/nl.js"), 1)
+           .replace("/*I18N_EN*/", safe_js("src/en.js"), 1)
            .replace("/*FONT_REG*/", b64(root / "vendor/DejaVuSans-sub.ttf"), 1)
            .replace("/*FONT_BOLD*/", b64(root / "vendor/DejaVuSans-Bold-sub.ttf"), 1))
 

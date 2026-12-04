@@ -666,7 +666,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     </div>
     <div class="card">
       <h2>Dil / Taal</h2>
-      <select id="sLang"><option value="tr">Türkçe</option><option value="nl">Nederlands</option></select>
+      <select id="sLang"><option value="tr">Türkçe</option><option value="nl">Nederlands</option><option value="en">English</option></select>
     </div>
     <div class="card">
       <h2>Firma bilgileri</h2>
@@ -807,7 +807,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <button class="btn sec" data-logout style="width:100%;margin-top:16px">Çıkış yap</button>
     </div>
     <div class="muted" id="authMsg" style="margin-top:12px;min-height:20px"></div>
-    <div class="langsw" data-notr><button data-lang="tr">Türkçe</button><span>|</span><button data-lang="nl">Nederlands</button></div>
+    <div class="langsw"><button data-lang="tr">Türkçe</button><span>|</span><button data-lang="nl">Nederlands</button><span>|</span><button data-lang="en">English</button></div>
   </div>
 </div>
 <div class="sheet hide" id="sheet"><div class="sheet-bg" id="sheetBg"></div><div class="sheet-box" id="sheetBox"></div></div>
@@ -815,6 +815,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 <script>/*JSPDF*/</script>
 <script>/*JSZIP*/</script>
 <script>/*I18N*/</script>
+<script>/*I18N_EN*/</script>
 <script>/*SUPABASE*/</script>
 <script>
 const FONT_REG = "/*FONT_REG*/";
@@ -854,12 +855,18 @@ function persist(){
 const S = () => db.settings;
 
 /* ---------- Taal (TR/NL) ---------- */
-const LANG = (CLOUD ? (localStorage.getItem('mt_lang') || (/^nl/i.test(navigator.language || '') ? 'nl' : 'tr')) : S().lang) === 'nl' ? 'nl' : 'tr';
+const LANGS = ['tr','nl','en'];
+const normLang = l => LANGS.includes(l) ? l : 'tr';
+const devLang = () => { const n = (navigator.language || '').toLowerCase(); return n.startsWith('nl') ? 'nl' : n.startsWith('tr') ? 'tr' : n ? 'en' : 'tr'; };
+const LANG = normLang(CLOUD ? (localStorage.getItem('mt_lang') || devLang()) : S().lang);
+const I18N = {nl:{x:I18N_NL_EXACT, s:I18N_NL_SUB}, en:{x:I18N_EN_EXACT, s:I18N_EN_SUB}};
+const LOCALE = {tr:'tr-TR', nl:'nl-NL', en:'en-GB'}[LANG];
 function trs(str){
-  if(LANG !== 'nl' || !str || !/\S/.test(str)) return str;
+  const D = I18N[LANG];
+  if(!D || !str || !/\S/.test(str)) return str;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str), core = m[2];
-  let out = I18N_NL_EXACT[core];
-  if(out === undefined){ out = core; for(const [re, rp] of I18N_NL_SUB) out = out.replace(re, rp); }
+  let out = D.x[core];
+  if(out === undefined){ out = core; for(const [re, rp] of D.s) out = out.replace(re, rp); }
   return m[1] + out + m[3];
 }
 const trMsg = msg => String(msg ?? '').split('\n').map(trs).join('\n');
@@ -876,8 +883,8 @@ function trNode(n){
   trAttrs(n); if(TR_SKIP[n.nodeName]) return;
   for(const c of n.childNodes) trNode(c);
 }
-if(LANG === 'nl'){
-  document.documentElement.lang = 'nl';
+if(LANG !== 'tr'){
+  document.documentElement.lang = LANG;
   trNode(document.body);
   new MutationObserver(ms => { for(const m of ms){
     if(m.type === 'characterData') trNode(m.target);
@@ -2533,7 +2540,7 @@ function renderHome(){
   const s = S();
   $('demoBar').classList.toggle('hide', !db.demo);
   $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
-  let dt = new Date().toLocaleDateString(LANG === 'nl' ? 'nl-NL' : 'tr-TR', {weekday:'long', day:'numeric', month:'long'});
+  let dt = new Date().toLocaleDateString(LOCALE, {weekday:'long', day:'numeric', month:'long'});
   $('homeDate').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
   let open = 0, month = 0, year = 0;
@@ -2638,7 +2645,7 @@ function openPicker(title, items, onPick, emptyMsg){
 }
 $('addCat').addEventListener('click', () => {
   const cat = S().catalog.slice().sort((a, b) => a.desc.localeCompare(b.desc)).map(c => ({kind:'cat', id:c.id, label:c.desc, right:eur(toMode(c.px, c.vat, cur.vatMode))}));
-  const quick = QUICK.map((q, k) => ({kind:'quick', k, label:q[1], sub:LANG === 'nl' ? '' : q[0], right:q[2] === 'rate' ? eur(num(S().rate)) + ' / saat' : ''}));
+  const quick = QUICK.map((q, k) => ({kind:'quick', k, label:q[1], sub:LANG === 'tr' ? q[0] : '', right:q[2] === 'rate' ? eur(num(S().rate)) + ' / saat' : ''}));
   openPicker('Listeden ekle', [...cat, ...quick], x => {
     if(x.kind === 'cat'){ $('catSel').value = x.id; $('catSel').dispatchEvent(new Event('change')); }
     else { const b = $('quick').querySelector(`[data-i="${x.k}"]`); if(b) b.click(); }
@@ -2868,7 +2875,7 @@ async function enterApp(session){
     try { await pull(); lastSyncAt = new Date(); } catch(e){ syncErr = e; }
     if(!db.settings.name && cloud.garage_name){ db.settings.name = cloud.garage_name; }
     if(!db.settings.lang) db.settings.lang = LANG;
-    const lang = db.settings.lang === 'nl' ? 'nl' : 'tr';
+    const lang = normLang(db.settings.lang);
     if(lang !== LANG){ localStorage.setItem('mt_lang', lang); location.reload(); return; }
     renderHeader(); setSyncState(syncErr ? 'error' : 'ok');
     show(db.settings.iban ? 'home' : 'set');
