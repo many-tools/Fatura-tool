@@ -277,6 +277,9 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 .auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
 .auth-logo .kt{font-size:24px;padding:4px 12px 4px 22px;background:linear-gradient(90deg,var(--eu) 0 12px,var(--kt) 12px)}
 .auth-logo .by{color:var(--steel);font-weight:500}
+.langsw{display:flex;gap:10px;justify-content:center;margin-top:28px;color:var(--mute)}
+.langsw button{border:0;background:none;font:inherit;font-size:15px;color:var(--steel);cursor:pointer;padding:4px}
+.langsw button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .auth h1{font-size:28px;font-weight:600;margin:0 0 6px;letter-spacing:-.015em}
 .adm .it{cursor:pointer}
 </style>
@@ -804,6 +807,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <button class="btn sec" data-logout style="width:100%;margin-top:16px">Çıkış yap</button>
     </div>
     <div class="muted" id="authMsg" style="margin-top:12px;min-height:20px"></div>
+    <div class="langsw" data-notr><button data-lang="tr">Türkçe</button><span>|</span><button data-lang="nl">Nederlands</button></div>
   </div>
 </div>
 <div class="sheet hide" id="sheet"><div class="sheet-bg" id="sheetBg"></div><div class="sheet-box" id="sheetBox"></div></div>
@@ -850,7 +854,7 @@ function persist(){
 const S = () => db.settings;
 
 /* ---------- Taal (TR/NL) ---------- */
-const LANG = (CLOUD ? (localStorage.getItem('mt_lang') || 'tr') : S().lang) === 'nl' ? 'nl' : 'tr';
+const LANG = (CLOUD ? (localStorage.getItem('mt_lang') || (/^nl/i.test(navigator.language || '') ? 'nl' : 'tr')) : S().lang) === 'nl' ? 'nl' : 'tr';
 function trs(str){
   if(LANG !== 'nl' || !str || !/\S/.test(str)) return str;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str), core = m[2];
@@ -2833,6 +2837,10 @@ async function migrateLocal(ask){
 }
 
 /* inloggen */
+document.querySelectorAll('.langsw [data-lang]').forEach(b => {
+  b.classList.toggle('on', b.dataset.lang === LANG);
+  b.addEventListener('click', () => { if(b.dataset.lang === LANG) return; try { localStorage.setItem('mt_lang', b.dataset.lang); } catch(e){} location.reload(); });
+});
 async function cloudStart(){
   $auth('authLogin'); authMsg('');
   try { sb = supabase.createClient(CLOUD.url, CLOUD.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:'mt-auth', flowType:'implicit'}}); }
@@ -2859,8 +2867,9 @@ async function enterApp(session){
   if(cloudOn){
     try { await pull(); lastSyncAt = new Date(); } catch(e){ syncErr = e; }
     if(!db.settings.name && cloud.garage_name){ db.settings.name = cloud.garage_name; }
+    if(!db.settings.lang) db.settings.lang = LANG;
     const lang = db.settings.lang === 'nl' ? 'nl' : 'tr';
-    if(db.settings.lang && lang !== LANG){ localStorage.setItem('mt_lang', lang); location.reload(); return; }
+    if(lang !== LANG){ localStorage.setItem('mt_lang', lang); location.reload(); return; }
     renderHeader(); setSyncState(syncErr ? 'error' : 'ok');
     show(db.settings.iban ? 'home' : 'set');
     if(!db.invoices.length && !db.customers.length && localSources().length) setTimeout(() => migrateLocal(true), 400);
