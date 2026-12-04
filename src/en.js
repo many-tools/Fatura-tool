@@ -567,3 +567,28 @@ Object.assign(I18N_EN_EXACT, {
   "Her gün ayrı satır":"One line per day",
   "Tek satır (toplam)":"One line (total)",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Hızlı fatura":"Quick invoice",
+  "Projeler":"Projects",
+  "Sık yaptığınız işleri bir kere kaydedin. Sonra faturada sadece projeyi seçip saat veya gün girersiniz.":"Save your regular jobs once. When invoicing you just pick the project and enter the hours or days.",
+  "Henüz proje yok.":"No projects yet.",
+  "+ Yeni proje":"+ New project",
+  "Yeni proje":"New project",
+  "Projeyi düzenle":"Edit project",
+  "Yapılan iş (faturada görünür, Hollandaca)":"Work done (on the invoice, in Dutch)",
+  "Fiyat € (KDV hariç)":"Price € (excl. VAT)",
+  "Müşterinin KDV numarası":"Customer VAT number",
+  "Proje adını girin.":"Enter the project name.",
+  "Fiyatı girin.":"Enter the price.",
+  "Proje kaydedildi":"Project saved",
+  "Hızlı fatura (proje)":"Quick invoice (project)",
+  "Önce sık yaptığınız işi bir proje olarak kaydedin: müşteri, iş, saat veya gün fiyatı. Sonra her hafta sadece saatleri girersiniz.":"First save your regular job as a project: customer, work, hourly or daily rate. After that you only enter the hours each week.",
+  "+ Proje oluştur":"+ Create project",
+  "Ne kadar?":"How much?",
+  "Hangi dönem?":"Which period?",
+  "Geçen hafta":"Last week",
+  "Bu hafta":"This week",
+  "Oluştur ve gönder":"Create and send",
+  "Önce kontrol et":"Check first",
+});

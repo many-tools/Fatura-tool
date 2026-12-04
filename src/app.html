@@ -98,6 +98,14 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
 body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
 .rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.pjcards{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.pjc{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;font:inherit;color:var(--ink)}
+.pjc.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.pjc .m{flex:1;min-width:0}.pjc .n{font-weight:600}.pjc .s{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pjc .r{font-weight:600;white-space:nowrap}
+.bigqty{display:flex;gap:8px;align-items:stretch}.bigqty input{font-size:28px;font-weight:600;text-align:center;flex:1}.bigqty select{flex:0 0 38%}
+.qtot{font-size:15px;margin:12px 0 4px;color:var(--mute)}.qtot b{font-size:24px;color:var(--ink)}
+.chips.pjchips{margin-bottom:6px}
 .hrow .main .t small{font-weight:400;color:var(--mut)}
 .plate-row{display:flex;gap:6px}.plate-row input{flex:1;min-width:0}
 
@@ -304,9 +312,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="split"><div><div class="lbl">Bu ay</div><div class="v num" id="sMonth">€ 0,00</div></div><div><div class="lbl">Bu yıl</div><div class="v num" id="sYear">€ 0,00</div></div></div>
     </div>
     <div class="actions">
+      <button class="act bouw-only" id="qInvBtn"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6z"/></svg></span>Hızlı fatura</button>
       <button class="act" data-new="invoice"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span>Fatura</button>
       <button class="act garage-only" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
-      <button class="act" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
+      <button class="act garage-only" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
       <button class="act bouw-only" data-go="hours"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Saat gir</button>
     </div>
     <div class="h3row"><h3>Bugün bakılacaklar</h3></div>
@@ -609,6 +618,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
   <section id="v-hours" class="hide">
     <div class="card">
       <h2 id="hTitle">Saat / gün gir</h2>
+      <div class="chips pjchips" id="hPj"></div>
       <div class="row">
         <div><label>Tarih</label><input type="date" id="hDate"></div>
         <div><label>Süre</label><input id="hQty" inputmode="decimal" placeholder="8"></div>
@@ -624,6 +634,29 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card list" id="hOpen"></div>
     <div class="sec-h">Son kayıtlar</div>
     <div class="card list" id="hList"></div>
+  </section>
+
+  <!-- PROJELER -->
+  <section id="v-projs" class="hide">
+    <div class="muted" style="margin:0 2px 10px">Sık yaptığınız işleri bir kere kaydedin. Sonra faturada sadece projeyi seçip saat veya gün girersiniz.</div>
+    <div class="card list" id="pjList"></div>
+    <div class="btns" style="margin-top:0"><button class="btn" id="pjNew">+ Yeni proje</button></div>
+    <div class="card hide" id="pjEdit">
+      <h2 id="pjTitle">Yeni proje</h2>
+      <label>Müşteri (yüklenici / işveren)</label>
+      <input id="pjCust" list="custList3" autocomplete="off" placeholder="Bijv. Bouwbedrijf Van Dijk B.V."><datalist id="custList3"></datalist>
+      <label class="check"><input type="checkbox" id="pjRev" checked><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
+      <div id="pjVatW"><label>Müşterinin KDV numarası</label><input id="pjVat" autocomplete="off" placeholder="NL…B01" style="text-transform:uppercase"></div>
+      <label>Proje adı</label><input id="pjName" autocomplete="off" placeholder="Bijv. Stadhouderskade">
+      <label>Yapılan iş (faturada görünür, Hollandaca)</label><input id="pjDesc" autocomplete="off" placeholder="Bijv. Timmerwerk">
+      <div class="row">
+        <div><label>Birim</label><select id="pjUnit"></select></div>
+        <div><label>Fiyat € (KDV hariç)</label><input id="pjRate" inputmode="decimal" placeholder="37,50"></div>
+      </div>
+      <label>İş adresi (werkadres)</label><input id="pjAddr" autocomplete="off" placeholder="Straat + huisnummer, plaats">
+      <label>Müşterinin referansı / sipariş no</label><input id="pjRef" autocomplete="off">
+      <div class="btns"><button class="btn" id="pjSave">Kaydet</button><button class="btn sec" id="pjCancel">Vazgeç</button><button class="btn del hide" id="pjDel">Sil</button></div>
+    </div>
   </section>
 
   <!-- ARAÇLAR -->
@@ -901,7 +934,7 @@ const DEF = {
   name:'', addr:'', zip:'', city:'', phone:'', mail:'', web:'', kvk:'', vat:'', iban:'', ibanName:'',
   logo:'', color:'#1f3a5f', vatMode:'excl', defVat:21, rate:65, term:14, footer:'',
   seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:'',
-  sector:'garage', rates:{dag:0, m2:0, m1:0, m3:0, st:0, km:0.23}, gIban:''
+  sector:'garage', projects:[], rates:{dag:0, m2:0, m1:0, m3:0, st:0, km:0.23}, gIban:''
 };
 let db = CLOUD ? migrateShape({}) : load();
 function load(){
@@ -917,6 +950,7 @@ function migrateShape(d){
   d.vehicles = d.vehicles || {};
   d.hours = d.hours || [];
   d.settings.rates = Object.assign({}, DEF.rates, d.settings.rates || {});
+  d.settings.projects = d.settings.projects || [];
   return d;
 }
 function persist(){
@@ -1024,10 +1058,10 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours'];
-const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
+const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours','projs'];
+const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit','projs'];
 const TITLES = {admin:'Yönetim', list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
-  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler'};
+  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler', projs:'Projeler'};
 let backView = 'home';
 function show(v){
   if(v !== 'edit') backView = v;
@@ -1042,6 +1076,7 @@ function show(v){
   if(v === 'home') renderHome();
   if(v === 'admin') renderAdmin();
   if(v === 'hours') renderHours();
+  if(v === 'projs') renderProjs();
   if(v === 'list') renderList();
   if(v === 'cust') renderCust();
   if(v === 'set') renderSet();
@@ -2249,7 +2284,7 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"projs":"<path d=\"M3 7h7l2 2h9v10H3z\"/>","hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('');
 }
 $('menuList').addEventListener('click', e => {
@@ -2346,6 +2381,7 @@ function menuItems(){
   const stVal = st.reduce((a, x) => a + x.l.net * x.l.qty, 0);
   if(BOUW()){ const oh = db.hours.filter(h => !h.inv);
     return [
+    ['projs', '', 'Projeler', L3(`${(S().projects || []).length} proje`, `${(S().projects || []).length} projecten`, `${(S().projects || []).length} projects`)],
     ['hours', '', 'Saatler', L3(`${oh.length} faturalanmamış kayıt`, `${oh.length} nog niet gefactureerd`, `${oh.length} not invoiced yet`)],
     ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
     ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
@@ -2634,11 +2670,11 @@ function renderHours(){
   $('hUnit').innerHTML = ['uur','dag'].map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); if(uv) $('hUnit').value = uv;
   if(!hEdit && !$('hDate').value) hReset(false);
   $('custList2').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
-  renderProjList();
+  renderProjList(); renderHPj();
   const groups = new Map();
   db.hours.filter(h => !h.inv).forEach(h => { const k = hKey(h); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(h); });
   $('hOpen').innerHTML = [...groups.entries()].map(([k, hs]) => {
-    const ds = hs.map(h => h.date).sort(), est = hs.reduce((a, h) => a + num(h.qty) * rateOf(h.unit), 0);
+    const ds = hs.map(h => h.date).sort(), pj = findPj(hs[0].cust, hs[0].proj || ''), est = hs.reduce((a, h) => a + num(h.qty) * (pj && pj.unit === h.unit ? num(pj.rate) : rateOf(h.unit)), 0);
     return `<div class="it hrow"><div class="main"><div class="t">${esc(hs[0].cust)}${hs[0].proj ? ` <small>· ${esc(hs[0].proj)}</small>` : ''}</div>
       <div class="s">${esc(hoursSum(hs))} · ${nlDate(ds[0])}${ds.length > 1 && ds[ds.length - 1] !== ds[0] ? ' – ' + nlDate(ds[ds.length - 1]) : ''}</div></div>
       <div class="acts"><div class="amt">${eur(est)}</div><button class="mini" data-hinv="${esc(k)}">Faturala</button></div></div>`;
@@ -2687,15 +2723,17 @@ function invoiceHours(k, mode){
   cur = blankInvoice();
   if(c){ const {id, ...x} = c; Object.assign(cur.customer, x); cur.reverse = !!c.reverse; cur.gpct = num(c.gpct); } else cur.customer.name = hs[0].cust;
   const from = hs[0].date, to = hs[hs.length - 1].date, pa = hs[0].proj ? (custProjects(hs[0].cust).find(p => sameName(p.name, hs[0].proj)) || {}).addr || '' : '';
-  cur.project = {name:hs[0].proj || '', addr:pa, ref:'', from, to};
-  const px = u => { const r = rateOf(u); return r ? String(cur.vatMode === 'incl' && !cur.reverse ? r2(r * (1 + S().defVat/100)) : r).replace('.', ',') : ''; };
+  const pj = findPj(hs[0].cust, hs[0].proj || '');
+  if(pj){ cur.reverse = cur.customer.reverse = !!pj.rev || cur.reverse; }
+  cur.project = {name:hs[0].proj || '', addr:pj && pj.addr || pa, ref:pj && pj.ref || '', from, to};
+  const px = u => { const r = pj && pj.unit === u ? num(pj.rate) : rateOf(u); return r ? String(cur.vatMode === 'incl' && !cur.reverse ? r2(r * (1 + S().defVat/100)) : r).replace('.', ',') : ''; };
   const L = (desc, qty, unit) => ({desc, qty:String(r2(qty)).replace('.', ','), unit, price:px(unit), vat:S().defVat, disc:'', dt:'pct'});
   const uniq = arr => [...new Set(arr.filter(Boolean))];
   if(mode === 'day') cur.lines = hs.map(h => L(`${nlDate(h.date)}${h.desc ? ' – ' + h.desc : ''}`, num(h.qty), h.unit));
   else if(mode === 'week'){
     const g = new Map();
     hs.forEach(h => { const key = h.date.slice(0, 4) + '-' + isoWeek(h.date) + '|' + h.unit; if(!g.has(key)) g.set(key, []); g.get(key).push(h); });
-    cur.lines = [...g.values()].map(w => { const ds = uniq(w.map(h => h.desc)).slice(0, 3);
+    cur.lines = [...g.values()].map(w => { const ds = uniq(w.map(h => h.desc)).slice(0, 3); if(!ds.length && pj && pj.desc) ds.push(pj.desc);
       return L(`Week ${isoWeek(w[0].date)}${ds.length ? ' – ' + ds.join(', ') : ''}`, w.reduce((a, h) => a + num(h.qty), 0), w[0].unit); });
   } else {
     const units = uniq(hs.map(h => h.unit)), ds = uniq(hs.map(h => h.desc)).slice(0, 3);
@@ -2704,6 +2742,135 @@ function invoiceHours(k, mode){
   cur.hourIds = hs.map(h => h.id);
   fillEditor(); show('edit'); toast(L3('Fatura hazır: kontrol edip kaydedin', 'Factuur klaar: controleer en sla op', 'Invoice ready: check and save'));
 }
+
+
+/* ---------- Vaste projecten (bouw) ---------- */
+const PJ = () => S().projects || (S().projects = []);
+const pjRateTxt = x => `${eur(num(x.rate))} / ${unitUi(x.unit).replace(/^saat$/, 'saat').replace(/^hours$/, 'hour').replace(/^days$/, 'day').replace(/^gün$/, 'gün')}`;
+const findPj = (cust, name) => PJ().find(x => sameName(x.cust, cust) && sameName(x.name, name));
+function pjCard(x, on){ return `<button class="pjc ${on ? 'on' : ''}" data-pid="${x.id}"><div class="m"><div class="n">${esc(x.name)}${x.desc ? ` · <span style="font-weight:400">${esc(x.desc)}</span>` : ''}</div><div class="s">${esc(x.cust)}${x.rev ? ' · btw verlegd' : ''}</div></div><div class="r">${pjRateTxt(x)}</div></button>`; }
+let pjCur = null;
+function renderProjs(){
+  $('pjList').innerHTML = PJ().length ? PJ().map(x => `<div class="it" data-pid="${x.id}"><div class="main"><div class="t">${esc(x.name)}${x.desc ? ' · ' + esc(x.desc) : ''}</div><div class="s">${esc(x.cust)}${x.rev ? ' · btw verlegd' : ''}</div></div><div class="amt">${pjRateTxt(x)}</div></div>`).join('')
+    : '<div class="empty">Henüz proje yok.</div>';
+  $('custList3').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
+  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr; $('pjUnit').innerHTML = UNITS.map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('');
+  if(!pjCur) $('pjEdit').classList.add('hide');
+}
+function pjForm(x){
+  pjCur = x || {}; $('pjEdit').classList.remove('hide'); $('pjTitle').textContent = x ? 'Projeyi düzenle' : 'Yeni proje';
+  const c = x ? db.customers.find(k => sameName(k.name, x.cust)) : null;
+  $('pjCust').value = x ? x.cust : ''; $('pjRev').checked = x ? !!x.rev : true; $('pjVat').value = c ? c.vat || '' : '';
+  $('pjName').value = x ? x.name : ''; $('pjDesc').value = x ? x.desc || '' : ''; $('pjUnit').value = x ? x.unit : 'uur';
+  $('pjRate').value = x ? String(x.rate).replace('.', ',') : (num(S().rate) ? String(S().rate).replace('.', ',') : '');
+  $('pjAddr').value = x ? x.addr || '' : ''; $('pjRef').value = x ? x.ref || '' : '';
+  $('pjDel').classList.toggle('hide', !x); $('pjEdit').scrollIntoView({behavior:'smooth'}); if(!x) $('pjCust').focus();
+}
+$('pjNew').addEventListener('click', () => pjForm(null));
+$('pjCancel').addEventListener('click', () => { pjCur = null; $('pjEdit').classList.add('hide'); });
+$('pjList').addEventListener('click', e => { const it = e.target.closest('[data-pid]'); if(it) pjForm(PJ().find(x => x.id === it.dataset.pid)); });
+$('pjCust').addEventListener('change', () => { const c = db.customers.find(k => sameName(k.name, $('pjCust').value)); if(c){ $('pjVat').value = c.vat || ''; $('pjRev').checked = !!c.reverse || $('pjRev').checked; } });
+$('pjUnit').addEventListener('change', () => { const r = rateOf($('pjUnit').value); if(r) $('pjRate').value = String(r).replace('.', ','); });
+$('pjSave').addEventListener('click', () => {
+  const cust = $('pjCust').value.trim(), name = $('pjName').value.trim() || $('pjDesc').value.trim(), vat = $('pjVat').value.replace(/\s/g, '').toUpperCase(), rev = $('pjRev').checked;
+  if(!cust){ alert('Müşteriyi girin.'); $('pjCust').focus(); return; }
+  if(!name){ alert('Proje adını girin.'); $('pjName').focus(); return; }
+  if(!num($('pjRate').value)){ alert('Fiyatı girin.'); $('pjRate').focus(); return; }
+  if(rev && !vat){ alert('KDV devri için müşterinin KDV numarasını girin.'); $('pjVat').focus(); return; }
+  let c = db.customers.find(k => sameName(k.name, cust));
+  if(!c){ c = {id:uid(), name:cust, contact:'', addr:'', zip:'', city:'', phone:'', mail:'', vat:'', iban:'', reverse:false, gpct:0}; db.customers.push(c); }
+  if(vat) c.vat = vat; if(rev) c.reverse = true;
+  const rec = {cust:c.name, rev, name, desc:$('pjDesc').value.trim(), unit:$('pjUnit').value, rate:num($('pjRate').value), addr:$('pjAddr').value.trim(), ref:$('pjRef').value.trim()};
+  if(pjCur && pjCur.id) Object.assign(pjCur, rec); else PJ().push(Object.assign({id:uid()}, rec));
+  if(!persist()) return;
+  pjCur = null; $('pjEdit').classList.add('hide'); renderProjs(); toast('Proje kaydedildi');
+  if(!c.addr) setTimeout(() => toast(L3('İpucu: Müşteriler\'de adresi tamamlayın', 'Tip: vul het adres aan bij Klanten', 'Tip: complete the address under Customers')), 2300);
+});
+$('pjDel').addEventListener('click', () => {
+  if(!pjCur || !pjCur.id || !confirm(`"${pjCur.name}" silinsin mi? (Faturalar silinmez.)`)) return;
+  S().projects = PJ().filter(x => x !== pjCur); persist(); pjCur = null; renderProjs();
+});
+
+/* Hızlı fatura: proje seç → saat/gün gir → klaar */
+function weekRange(k){ const t = today(), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, mon = addDays(t, -dow - 7 * k); return [mon, addDays(mon, 4)]; }
+function quickInvoice(pid){
+  if(!PJ().length){
+    showSheet(`<h2>Hızlı fatura</h2><div class="muted">Önce sık yaptığınız işi bir proje olarak kaydedin: müşteri, iş, saat veya gün fiyatı. Sonra her hafta sadece saatleri girersiniz.</div>
+      <button class="btn" id="qpNew">+ Proje oluştur</button><button class="btn ghost" id="qpClose">Kapat</button>`);
+    $('qpNew').addEventListener('click', () => { closeSheet(); show('projs'); pjForm(null); });
+    $('qpClose').addEventListener('click', closeSheet); return;
+  }
+  let sel = PJ().find(x => x.id === pid) || (PJ().length === 1 ? PJ()[0] : null), per = 1, useH = null;
+  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr;
+  showSheet(`<h2>Hızlı fatura</h2>
+    <div class="pjcards" id="qpCards"></div>
+    <div id="qpBody" class="hide">
+      <div class="info hide" id="qpHours"></div>
+      <label>Ne kadar?</label>
+      <div class="bigqty"><input id="qpQty" inputmode="decimal" placeholder="40"><select id="qpUnit">${UNITS.map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('')}</select></div>
+      <label>Hangi dönem?</label>
+      <div class="seg" id="qpPer"><button data-p="1">Geçen hafta</button><button data-p="0">Bu hafta</button><button data-p="x">Tarih</button></div>
+      <div class="row hide" id="qpDates"><div><input type="date" id="qpFrom"></div><div><input type="date" id="qpTo"></div></div>
+      <div class="qtot" id="qpTot"></div>
+      <button class="btn" id="qpSend">Oluştur ve gönder</button>
+      <button class="btn sec" id="qpCheck">Önce kontrol et</button>
+    </div>
+    <button class="btn ghost" id="qpClose">Kapat</button>`);
+  const drawCards = () => { $('qpCards').innerHTML = (sel ? [sel] : PJ()).map(x => pjCard(x, x === sel)).join('') + (sel && PJ().length > 1 ? `<button class="link" id="qpOther" style="align-self:flex-start">${esc(L3('Başka proje seç', 'Ander project kiezen', 'Choose another project'))}</button>` : ''); };
+  const range = () => per === 'x' ? [$('qpFrom').value || today(), $('qpTo').value || $('qpFrom').value || today()] : weekRange(per);
+  const calc = () => { const q = num($('qpQty').value), u = $('qpUnit').value, pr = u === sel.unit ? num(sel.rate) : rateOf(u); return {q, u, pr, tot:r2(q * pr)}; };
+  const upd = () => { if(!sel) return; const c = calc(), [a, b] = range();
+    $('qpTot').innerHTML = c.q ? `${nnum(c.q)} ${esc(unitUi(c.u))} × ${eur(c.pr)} = <b>${eur(c.tot)}</b>${sel.rev ? ' · btw verlegd' : ' + ' + L3('KDV', 'btw', 'VAT')}` : `${esc(L3('Dönem', 'Periode', 'Period'))}: ${nlDate(a)} – ${nlDate(b)}`; };
+  const pick = x => {
+    sel = x; drawCards(); $('qpBody').classList.remove('hide'); $('qpUnit').value = x.unit;
+    const open = db.hours.filter(h => !h.inv && sameName(h.cust, x.cust) && sameName(h.proj, x.name)); useH = null;
+    $('qpHours').classList.toggle('hide', !open.length);
+    if(open.length){ const tot = open.filter(h => h.unit === x.unit).reduce((a, h) => a + num(h.qty), 0), ds = open.map(h => h.date).sort();
+      $('qpHours').innerHTML = `${esc(L3('Kayıtlı, faturalanmamış', 'Geregistreerd, nog niet gefactureerd', 'Logged, not invoiced'))}: <b>${esc(hoursSum(open))}</b> (${nlDate(ds[0])} – ${nlDate(ds[ds.length - 1])}) <button class="mini" id="qpUse">${esc(L3('Bunları kullan', 'Deze gebruiken', 'Use these'))}</button>`;
+      $('qpUse').addEventListener('click', () => { useH = open; $('qpQty').value = String(tot).replace('.', ','); per = 'x'; $('qpFrom').value = ds[0]; $('qpTo').value = ds[ds.length - 1]; segPer(); upd(); }); }
+    upd(); setTimeout(() => $('qpQty').focus(), 60);
+  };
+  const segPer = () => { [...$('qpPer').children].forEach(b => b.classList.toggle('on', b.dataset.p === String(per))); $('qpDates').classList.toggle('hide', per !== 'x'); };
+  $('qpCards').addEventListener('click', e => { if(e.target.closest('#qpOther')){ sel = null; drawCards(); $('qpBody').classList.add('hide'); return; }
+    const b = e.target.closest('[data-pid]'); if(b) pick(PJ().find(x => x.id === b.dataset.pid)); });
+  $('qpPer').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; per = b.dataset.p === 'x' ? 'x' : +b.dataset.p;
+    if(per === 'x' && !$('qpFrom').value){ const [a, c] = weekRange(1); $('qpFrom').value = a; $('qpTo').value = c; } useH = null; segPer(); upd(); });
+  $('sheetBox').addEventListener('input', upd);
+  $('qpClose').addEventListener('click', closeSheet);
+  const build = () => {
+    const c = calc(); if(!c.q){ alert(L3('Saat veya gün sayısını girin.', 'Vul het aantal uren of dagen in.', 'Enter the number of hours or days.')); $('qpQty').focus(); return false; }
+    if(!c.pr){ alert('Fiyatı girin.'); return false; }
+    const [a, b] = range(), cu = db.customers.find(k => sameName(k.name, sel.cust));
+    cur = blankInvoice();
+    if(cu){ const {id, ...x} = cu; Object.assign(cur.customer, x); cur.gpct = num(cu.gpct); } else cur.customer.name = sel.cust;
+    cur.customer.reverse = cur.reverse = !!sel.rev;
+    cur.project = {name:sel.name, addr:sel.addr || '', ref:sel.ref || '', from:a, to:b};
+    const wa = isoWeek(a), wb = isoWeek(b), what = sel.desc || 'Werkzaamheden';
+    const desc = wa === wb && a.slice(0, 4) === b.slice(0, 4) ? `Week ${wa} – ${what}` : `${what} (week ${wa}–${wb})`;
+    const price = cur.vatMode === 'incl' && !cur.reverse ? r2(c.pr * (1 + S().defVat/100)) : c.pr;
+    cur.lines = [{desc, qty:String(c.q).replace('.', ','), unit:c.u, price:String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'}];
+    if(useH) cur.hourIds = useH.map(h => h.id);
+    sheetOnClose = null; _closeSheet(); fillEditor(); custOpen = false; renderCustSum(); show('edit'); return true;
+  };
+  $('qpCheck').addEventListener('click', () => { if(build()) toast(L3('Fatura hazır: kontrol edip kaydedin', 'Factuur klaar: controleer en sla op', 'Invoice ready: check and save')); });
+  $('qpSend').addEventListener('click', () => { if(build() && saveCurrent()) openShare(cur); });
+  drawCards(); segPer(); if(sel) pick(sel);
+}
+$('qInvBtn').addEventListener('click', () => quickInvoice());
+
+/* project-chips bij uren invoeren */
+function renderHPj(){
+  $('hPj').innerHTML = PJ().map(x => `<button class="chip" data-hp="${x.id}">${esc(x.name)}</button>`).join('') + `<button class="chip" data-hp="new">+ ${esc(L3('Proje', 'Project', 'Project'))}</button>`;
+}
+$('hPj').addEventListener('click', e => {
+  const b = e.target.closest('[data-hp]'); if(!b) return;
+  if(b.dataset.hp === 'new'){ show('projs'); pjForm(null); return; }
+  const x = PJ().find(k => k.id === b.dataset.hp); if(!x) return;
+  $('hCust').value = x.cust; $('hProj').value = x.name; if(['uur','dag'].includes(x.unit)) $('hUnit').value = x.unit;
+  if(!$('hQty').value) $('hQty').value = x.unit === 'dag' ? '1' : '8';
+  if(!$('hDesc').value && x.desc) $('hDesc').value = x.desc;
+  [...$('hPj').children].forEach(c => c.classList.toggle('on', c === b));
+});
 
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){
@@ -2820,6 +2987,10 @@ function demoBouw(d, s){
     inv.number = numberFor(inv, true); db.invoices.push(inv); return inv;
   };
   const L = (desc, qty, unit, price, extra) => Object.assign({desc, qty, unit, price, vat:21, disc:0, dt:'pct'}, extra || {});
+  db.demoPj = [];
+  const addPj = x => { const id = uid(); db.demoPj.push(id); PJ().push(Object.assign({id}, x)); };
+  addPj({cust:main.name, rev:true, name:proj, desc:work, unit:'uur', rate, addr:paddr, ref});
+  addPj({cust:'Aannemersbedrijf De Ruiter', rev:true, name:'Renovatie Westzijde', desc:'Timmerwerk', unit:'dag', rate:s.rates.dag || 300, addr:'Westzijde 88, Zaandam', ref:'PO-5531'});
   // hele werkweken: 3 weken terug t/m gisteren
   const t = today(), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, mon0 = addDays(t, -dow);
   const week = k => [0, 1, 2, 3, 4].map(i => addDays(mon0, -7 * k + i));
@@ -2859,6 +3030,7 @@ function clearDemo(){
   if(db.demoSeq) Object.assign(S(), db.demoSeq);
   if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
   delete db.demoCat;
+  if(db.demoPj) S().projects = PJ().filter(x => !db.demoPj.includes(x.id)); delete db.demoPj;
   delete db.demo; delete db.demoSeq; persist(); show('home'); toast('Demo verileri silindi');
 }
 $('demoLoad').addEventListener('click', loadDemo);
@@ -2903,7 +3075,7 @@ function openPlus(){
     {label:'Fatura', fn:() => { closeSheet(); newDoc('invoice'); }},
     {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
     {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
-    ...(BOUW() ? [{label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : []),
+    ...(BOUW() ? [{label:'Hızlı fatura (proje)', fn:() => { closeSheet(); quickInvoice(); }}, {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }}, {label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : []),
     {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
     {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
   ]);
@@ -3093,7 +3265,7 @@ function entityKeys(){
 function applyEntity(k, data){
   const [kind, ...r] = k.split(':'), id = r.join(':');
   const put = (arr) => { const i = arr.findIndex(x => x.id === id); if(data === null){ if(i >= 0) arr.splice(i, 1); } else if(i >= 0) arr[i] = data; else arr.push(data); };
-  if(kind === 'settings'){ if(data){ db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); db.settings.rates = Object.assign({}, DEF.rates, data.rates || {}); document.body.classList.toggle('bouw', db.settings.sector === 'bouw'); } }
+  if(kind === 'settings'){ if(data){ db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); db.settings.rates = Object.assign({}, DEF.rates, data.rates || {}); db.settings.projects = data.projects || []; document.body.classList.toggle('bouw', db.settings.sector === 'bouw'); } }
   else if(kind === 'hour') put(db.hours);
   else if(kind === 'customer') put(db.customers);
   else if(kind === 'invoice') put(db.invoices);

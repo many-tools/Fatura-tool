@@ -318,3 +318,28 @@ Object.assign(I18N_NL_EXACT, {
   "Her gün ayrı satır":"Regel per dag",
   "Tek satır (toplam)":"Eén regel (totaal)",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Hızlı fatura":"Snel factureren",
+  "Projeler":"Projecten",
+  "Sık yaptığınız işleri bir kere kaydedin. Sonra faturada sadece projeyi seçip saat veya gün girersiniz.":"Leg uw vaste werk één keer vast. Daarna kiest u bij het factureren alleen het project en vult u de uren of dagen in.",
+  "Henüz proje yok.":"Nog geen projecten.",
+  "+ Yeni proje":"+ Nieuw project",
+  "Yeni proje":"Nieuw project",
+  "Projeyi düzenle":"Project wijzigen",
+  "Yapılan iş (faturada görünür, Hollandaca)":"Werkzaamheden (op de factuur, in het Nederlands)",
+  "Fiyat € (KDV hariç)":"Prijs € (excl. btw)",
+  "Müşterinin KDV numarası":"Btw-nummer van de klant",
+  "Proje adını girin.":"Vul de projectnaam in.",
+  "Fiyatı girin.":"Vul de prijs in.",
+  "Proje kaydedildi":"Project opgeslagen",
+  "Hızlı fatura (proje)":"Snel factureren (project)",
+  "Önce sık yaptığınız işi bir proje olarak kaydedin: müşteri, iş, saat veya gün fiyatı. Sonra her hafta sadece saatleri girersiniz.":"Leg eerst uw vaste werk vast als project: klant, werkzaamheden, uur- of dagprijs. Daarna vult u elke week alleen de uren in.",
+  "+ Proje oluştur":"+ Project aanmaken",
+  "Ne kadar?":"Hoeveel?",
+  "Hangi dönem?":"Welke periode?",
+  "Geçen hafta":"Vorige week",
+  "Bu hafta":"Deze week",
+  "Oluştur ve gönder":"Maken en versturen",
+  "Önce kontrol et":"Eerst controleren",
+});

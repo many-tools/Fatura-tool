@@ -63,6 +63,7 @@ In *Ayarlar → İş kolu* kies je **Oto tamir / garaj** of **İnşaat / ZZP**. 
 - **Btw verlegd** per klant (aannemer): geen btw op de factuur, de tekst "Btw verlegd naar … btw-nummer …", in het btw-overzicht bij rubriek 1e.
 - **G-rekening**: percentage per klant; de factuur splitst het bedrag over de G-rekening en de gewone rekening.
 - **Project**: projectnaam, werkadres, referentie/ordernummer van de aannemer en de periode (met weeknummers).
+- **Vaste projecten + snel factureren**: klant, werkzaamheden, uur- of dagprijs en btw verlegd één keer vastleggen (*Menü → Projeler*). Op het startscherm *Hızlı fatura*: project kiezen, aantal uren/dagen invullen, vorige week / deze week, en *Oluştur ve gönder* maakt de factuur en opent WhatsApp/e-mail.
 - **Urenregistratie** (tab *Saatler*): per dag uren of dagen per klant/project invoeren en daarna in één keer factureren: per week, per dag of als één regel.
 
 Demo's: `/bouw/?demo` (fictief bedrijf) en `/hid/?demo`.
