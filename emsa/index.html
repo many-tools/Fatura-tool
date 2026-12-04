@@ -106,6 +106,9 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
 body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
 .rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.chips .chip.tg{display:inline-flex;align-items:center;gap:6px}.chips .chip.tg::before{content:'';width:14px;height:14px;border-radius:4px;border:1.5px solid var(--rule);flex:none}
+.chips .chip.tg.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.chips .chip.tg.on::before{border-color:var(--surface);background:var(--accent)}
+body.nof-hours .f-hours{display:none!important}body.nof-gacc .f-gacc{display:none!important}
 .vatst{font-size:13px;margin-top:5px;line-height:1.35}.vatst:empty{display:none}.vatst.ok{color:var(--ok)}.vatst.bad{color:var(--er)}.vatst.wait,.vatst.warn{color:var(--wa)}
 .pjcards{display:flex;flex-direction:column;gap:8px;margin:10px 0}
 .pjc{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:12px 14px;cursor:pointer;width:100%;font:inherit;color:var(--ink)}
@@ -325,7 +328,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <button class="act" data-new="invoice"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span>Fatura</button>
       <button class="act garage-only" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
       <button class="act garage-only" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
-      <button class="act bouw-only" data-go="hours"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Saat gir</button>
+      <button class="act bouw-only f-hours" data-go="hours"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Saat gir</button>
     </div>
     <div class="h3row"><h3>Bugün bakılacaklar</h3></div>
     <div class="todo" id="todo"></div>
@@ -390,7 +393,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="bouw-only" id="custBouw">
         <label class="check"><input type="checkbox" id="cRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
         <div class="rev-note hide" id="cRevNote">Faturada KDV gösterilmez, "btw verlegd" yazılır. Müşterinin KDV numarası gerekli.</div>
-        <label>G-hesabına (G-rekening) ödenecek %</label><input id="cGpct" inputmode="decimal" placeholder="0">
+        <div class="f-gacc"><label>G-hesabına (G-rekening) ödenecek %</label><input id="cGpct" inputmode="decimal" placeholder="0"></div>
       </div>
       <label class="check"><input type="checkbox" id="cKeep" checked><span>Müşteriyi adres listesine kaydet</span></label>
       <button class="btn sec sm" id="cSaveOnly">Şimdi listeye kaydet</button>
@@ -653,11 +656,11 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card hide" id="pjEdit">
       <h2 id="pjTitle">Yeni proje</h2>
       <label>Müşteri (yüklenici / işveren)</label>
-      <input id="pjCust" list="custList3" autocomplete="off" placeholder="Bijv. Bouwbedrijf Van Dijk B.V."><datalist id="custList3"></datalist>
+      <input id="pjCust" list="custList3" autocomplete="off" placeholder="Bijv. Bouwbedrijf Van Dijk B.V."><datalist id="custList3"></datalist><datalist id="tradeList"></datalist>
       <label class="check"><input type="checkbox" id="pjRev" checked><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
       <div id="pjVatW"><label>Müşterinin KDV numarası</label><input id="pjVat" autocomplete="off" placeholder="NL…B01" style="text-transform:uppercase"></div>
       <label>Proje adı</label><input id="pjName" autocomplete="off" placeholder="Bijv. Stadhouderskade">
-      <label>Yapılan iş (faturada görünür, Hollandaca)</label><input id="pjDesc" autocomplete="off" placeholder="Bijv. Timmerwerk">
+      <label>Yapılan iş (faturada görünür, Hollandaca)</label><input id="pjDesc" list="tradeList" autocomplete="off" placeholder="Bijv. Timmerwerk">
       <div class="row">
         <div><label>Birim</label><select id="pjUnit"></select></div>
         <div><label>Fiyat € (KDV hariç)</label><input id="pjRate" inputmode="decimal" placeholder="37,50"></div>
@@ -729,7 +732,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <label>IBAN (otomatik tahsilat)</label><input id="ceIban" style="text-transform:uppercase">
       <div class="bouw-only">
         <label class="check"><input type="checkbox" id="ceRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
-        <label>G-hesabına (G-rekening) ödenecek %</label><input id="ceGpct" inputmode="decimal" placeholder="0">
+        <div class="f-gacc"><label>G-hesabına (G-rekening) ödenecek %</label><input id="ceGpct" inputmode="decimal" placeholder="0"></div>
       </div>
       <div class="btns">
         <button class="btn" id="ceSave">Kaydet</button>
@@ -758,6 +761,13 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <h2>İş kolu</h2>
       <div class="seg" id="sectorSeg"><button data-s="garage">Oto tamir / garaj</button><button data-s="bouw">İnşaat / ZZP</button></div>
       <div class="muted" style="margin-top:6px">İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.</div>
+    </div>
+    <div class="card bouw-only">
+      <h2>Mesleğim ve fiyat türleri</h2>
+      <div class="muted">Sadece kullandıklarınızı açın. Faturada ve listelerde yalnızca bunlar görünür.</div>
+      <label>Meslek (birden fazla seçilebilir)</label><div class="chips" id="optTrades"></div>
+      <label>Fiyat türleri</label><div class="chips" id="optUnits"></div>
+      <label>Ek seçenekler</label><div class="chips" id="optFeat"></div>
     </div>
     <div class="card">
       <h2>Dil / Taal</h2>
@@ -791,21 +801,21 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="row">
         <div><label>Standart KDV %</label>
           <select id="sDefVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
-        <div><label>Saat ücreti (€)</label><input id="sRate" inputmode="decimal"></div>
+        <div data-u="uur"><label>Saat ücreti (€)</label><input id="sRate" inputmode="decimal"></div>
       </div>
       <div class="bouw-only">
         <label>Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.</label>
         <div class="row">
-          <div><label>Günlük ücret (€)</label><input id="sRdag" inputmode="decimal"></div>
-          <div><label>m² fiyatı (€)</label><input id="sRm2" inputmode="decimal"></div>
-          <div><label>Metre fiyatı (€)</label><input id="sRm1" inputmode="decimal"></div>
+          <div data-u="dag"><label>Günlük ücret (€)</label><input id="sRdag" inputmode="decimal"></div>
+          <div data-u="m2"><label>m² fiyatı (€)</label><input id="sRm2" inputmode="decimal"></div>
+          <div data-u="m1"><label>Metre fiyatı (€)</label><input id="sRm1" inputmode="decimal"></div>
         </div>
         <div class="row">
-          <div><label>m³ fiyatı (€)</label><input id="sRm3" inputmode="decimal"></div>
-          <div><label>Adet fiyatı (€)</label><input id="sRst" inputmode="decimal"></div>
-          <div><label>Km ücreti (€)</label><input id="sRkm" inputmode="decimal"></div>
+          <div data-u="m3"><label>m³ fiyatı (€)</label><input id="sRm3" inputmode="decimal"></div>
+          <div data-u="st"><label>Adet fiyatı (€)</label><input id="sRst" inputmode="decimal"></div>
+          <div data-u="km"><label>Km ücreti (€)</label><input id="sRkm" inputmode="decimal"></div>
         </div>
-        <label>G-hesabı IBAN (G-rekening, isteğe bağlı)</label><input id="sGIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
+        <div class="f-gacc"><label>G-hesabı IBAN (G-rekening, isteğe bağlı)</label><input id="sGIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase"></div>
       </div>
       <div class="row">
         <div><label>Vade (gün)</label><input id="sTerm" type="number" inputmode="numeric" min="0"></div>
@@ -873,7 +883,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ana sayfa</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg>Belgeler</button>
   <button data-v="plus" class="plus" aria-label="Yeni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="hours" class="bouw-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Saatler</button>
+  <button data-v="hours" class="bouw-only f-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Saatler</button>
   <button data-v="cars" class="garage-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
   <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
 </nav>
@@ -1679,6 +1689,14 @@ Object.assign(I18N_NL_EXACT, {
   "Oluştur ve gönder":"Maken en versturen",
   "Önce kontrol et":"Eerst controleren",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Mesleğim ve fiyat türleri":"Mijn vak en tarieven",
+  "Sadece kullandıklarınızı açın. Faturada ve listelerde yalnızca bunlar görünür.":"Zet alleen aan wat u gebruikt. Alleen dat verschijnt op de factuur en in de lijsten.",
+  "Meslek (birden fazla seçilebilir)":"Vak (meerdere mogelijk)",
+  "Fiyat türleri":"Tariefsoorten",
+  "Ek seçenekler":"Extra opties",
+});
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
 const I18N_EN_EXACT = {
@@ -2274,6 +2292,14 @@ Object.assign(I18N_EN_EXACT, {
   "Oluştur ve gönder":"Create and send",
   "Önce kontrol et":"Check first",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Mesleğim ve fiyat türleri":"My trade and rates",
+  "Sadece kullandıklarınızı açın. Faturada ve listelerde yalnızca bunlar görünür.":"Only switch on what you use. Only those appear on invoices and in lists.",
+  "Meslek (birden fazla seçilebilir)":"Trade (several allowed)",
+  "Fiyat türleri":"Rate types",
+  "Ek seçenekler":"Extra options",
+});
 </script>
 <script></script>
 <script>
@@ -2462,6 +2488,7 @@ function renderHeader(){
   $('homeAv').textContent = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   document.documentElement.style.setProperty('--c', s.color || '#1f3a5f');
   document.body.classList.toggle('bouw', s.sector === 'bouw');
+  if(typeof applyOpts === 'function') applyOpts();
 }
 
 /* ---------- Lijst ---------- */
@@ -2585,7 +2612,7 @@ function readEditor(){
   cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
     zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
     mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase(),
-    reverse:BOUW() && $('cRev').checked, gpct:BOUW() ? num($('cGpct').value) : 0 };
+    reverse:BOUW() && $('cRev').checked, gpct:BOUW() && featOn('gacc') ? num($('cGpct').value) : 0 };
   cur.customer.vat = vatNorm(cur.customer.vat); cur.reverse = cur.customer.reverse; cur.gpct = cur.customer.gpct;
   cur.project = BOUW() ? {name:$('pName').value.trim(), addr:$('pAddr').value.trim(), ref:$('pRef').value.trim(), from:$('pFrom').value, to:$('pTo').value}
     : (cur.project || {name:'',addr:'',ref:'',from:'',to:''});
@@ -2723,25 +2750,62 @@ const QUICK_G = [
   ['Ufak malzeme', 'Klein materiaal'],
   ['Milieu', 'Milieutoeslag'],
 ];
-/* bouw: [label TR, omschrijving NL, tarief-eenheid, eenheid op de regel, aantal] */
-const QUICK_B = [
-  ['İşçilik (saat)', 'Arbeidsloon', 'uur', 'uur'],
-  ['Günlük ücret', 'Dagloon', 'dag', 'dag'],
-  ['m² iş', 'Werkzaamheden per m²', 'm2', 'm2'],
-  ['Metre iş (m¹)', 'Werkzaamheden per strekkende meter', 'm1', 'm1'],
-  ['m³ iş', 'Werkzaamheden per m³', 'm3', 'm3'],
-  ['Adet işi', 'Werkzaamheden per stuk', 'st', 'st'],
-  ['Götürü (sabit fiyat)', 'Aanneemsom', null, 'post'],
-  ['Hakediş (taksit)', '*termijn'],
-  ['Ek iş (meerwerk)', 'Meerwerk', null, 'post'],
-  ['Eksik iş (minderwerk)', 'Minderwerk', null, 'post', -1],
-  ['Malzeme', 'Materiaal', null, 'post'],
-  ['Küçük malzeme', 'Klein materiaal', null, 'post'],
-  ['Yol masrafı (km)', 'Reiskosten', 'km', 'km'],
-  ['Alet / makine kirası', 'Huur materieel', null, 'dag'],
-  ['Moloz / konteyner', 'Afvoer bouwafval / container', null, 'post'],
-];
-const QUICK = () => BOUW() ? QUICK_B : QUICK_G;
+/* bouw: vakken, tariefsoorten en extra's (aan/uit in Ayarlar) */
+const TRADES = {
+  timmer:{l:['Marangoz','Timmerman','Carpenter'], it:[['Marangozluk','Timmerwerk','uur'], ['Kapı kasası / pencere','Kozijnen plaatsen','st'], ['İç kapı takma','Binnendeur afhangen incl. beslag','st'], ['Süpürgelik','Plinten plaatsen','m1'], ['Asma tavan','Systeemplafond plaatsen','m2'], ['Metal stud duvar','Metal stud wand plaatsen','m2'], ['Parke / laminat','Vloer leggen (laminaat / PVC)','m2'], ['Merdiven','Trap plaatsen','st'], ['Çatı ahşap işi','Dakbeschot / houtwerk dak','m2']]},
+  stuc:{l:['Sıvacı','Stukadoor','Plasterer'], it:[['Sıva (duvar)','Stucwerk wanden','m2'], ['Sıva (tavan)','Stucwerk plafond','m2'], ['Spack püskürtme','Spackspuiten','m2'], ['Dekoratif sıva','Sierpleister','m2'], ['Köşe profili','Hoekprofielen plaatsen','m1'], ['Alçıpan','Gipsplaten plaatsen','m2'], ['Hazırlık / bantlama','Voorbereiden en afplakken','post'], ['Çimento sıva','Cementpleisterwerk','m2']]},
+  tegel:{l:['Fayansçı','Tegelzetter','Tiler'], it:[['Yer fayansı','Tegelwerk vloer','m2'], ['Duvar fayansı','Tegelwerk wand','m2'], ['Derz','Voegwerk','m2'], ['Silikon','Kitwerk','m1'], ['Su yalıtımı','Waterdicht maken / kimband','m2'], ['Eşik / denizlik','Dorpel of vensterbank plaatsen','st'], ['Fayans sökme','Tegels verwijderen','m2']]},
+  schilder:{l:['Boyacı','Schilder','Painter'], it:[['İç boya','Schilderwerk binnen','m2'], ['Dış boya','Schilderwerk buiten','m2'], ['Kasa / pencere boyama','Kozijnen schilderen','st'], ['Latex püskürtme','Latex spuiten','m2'], ['Duvar kağıdı','Behangen','m2'], ['Çürük tamiri','Houtrot herstellen','st'], ['Cam takma','Glas zetten','st']]},
+  metsel:{l:['Duvarcı','Metselaar','Bricklayer'], it:[['Tuğla duvar','Metselwerk','m2'], ['Cephe derzi','Voegwerk gevel','m2'], ['Gazbeton / kireç taşı','Lijmwerk kalkzandsteen','m2'], ['Temel','Funderingswerk','m1'], ['Beton dökme','Betonwerk storten','m3'], ['Cephe temizliği','Gevel reinigen','m2']]},
+  install:{l:['Tesisatçı','Installateur / loodgieter','Plumber'], it:[['Su tesisatı','Leidingwerk water','m1'], ['Gider','Afvoer aanleggen','m1'], ['Vitrifiye montajı','Sanitair plaatsen','st'], ['Kombi','CV-ketel plaatsen','st'], ['Radyatör','Radiator plaatsen','st'], ['Yerden ısıtma','Vloerverwarming aanleggen','m2']]},
+  elek:{l:['Elektrikçi','Elektricien','Electrician'], it:[['Sigorta grubu','Groep aanleggen','st'], ['Priz','Wandcontactdoos plaatsen','st'], ['Lamba noktası','Lichtpunt plaatsen','st'], ['Kablo çekme','Bekabeling trekken','m1'], ['Sigorta kutusu','Meterkast vernieuwen','post'], ['Şarj istasyonu','Laadpaal plaatsen','st']]},
+  dak:{l:['Çatıcı','Dakdekker','Roofer'], it:[['Bitüm kaplama','Bitumen dakbedekking','m2'], ['Kiremit','Dakpannen leggen','m2'], ['Oluk','Dakgoot vervangen','m1'], ['Çatı yalıtımı','Dakisolatie','m2'], ['Kurşun / çinko','Lood- en zinkwerk','m1']]},
+  straat:{l:['Kaldırımcı / hafriyat','Stratenmaker / grondwerk','Paving / groundwork'], it:[['Kaldırım döşeme','Bestrating leggen','m2'], ['Bordür','Opsluitbanden zetten','m1'], ['Kazı','Grondwerk / uitgraven','m3'], ['Kum','Zand aanvoeren en verwerken','m3'], ['Bahçe yükseltme','Tuin ophogen','m2']]},
+  sloop:{l:['Yıkım','Sloopwerk','Demolition'], it:[['Yıkım işçiliği','Sloopwerk','uur'], ['Oda boşaltma','Strippen ruimte','m2'], ['Duvar yıkma','Wand slopen','m2'], ['Moloz atma','Afvoer puin','m3']]},
+};
+const FEATS = {termijn:['Hakediş (termijn)','Termijnen','Instalments'], meer:['Ek / eksik iş','Meer- en minderwerk','Extra / less work'], mat:['Malzeme','Materiaal','Materials'],
+  reis:['Yol masrafı','Reiskosten','Travel costs'], huur:['Makine kirası','Huur materieel','Equipment hire'], afval:['Moloz / konteyner','Afvoer / container','Waste / skip'],
+  hours:['Saat kaydı','Urenregistratie','Time tracking'], gacc:['G-hesabı','G-rekening','G account']};
+const unitOn = u => !BOUW() || !(S().unitsOff || []).includes(u);
+const featOn = k => !BOUW() || !(S().featOff || []).includes(k);
+const UNITS_ON = () => UNITS.filter(unitOn);
+const L3a = a => L3(a[0], a[1], a[2]);
+function quickB(){
+  const out = [], tr = (S().trades || []).filter(t => TRADES[t]), seen = new Set();
+  const add = q => { const k = q[1] + '|' + (q[3] || ''); if(seen.has(k)) return; seen.add(k); out.push(q); };
+  if(unitOn('uur')) add(['İşçilik (saat)', 'Arbeidsloon', 'uur', 'uur']);
+  if(unitOn('dag')) add(['Günlük ücret', 'Dagloon', 'dag', 'dag']);
+  tr.forEach(t => TRADES[t].it.forEach(([lt, nl, u]) => { if(unitOn(u)) add([lt, nl, u === 'post' ? null : u, u]); }));
+  if(!tr.length) [['m² iş', 'Werkzaamheden per m²', 'm2'], ['Metre iş (m¹)', 'Werkzaamheden per strekkende meter', 'm1'], ['m³ iş', 'Werkzaamheden per m³', 'm3'], ['Adet işi', 'Werkzaamheden per stuk', 'st']]
+    .forEach(([x, y, u]) => { if(unitOn(u)) add([x, y, u, u]); });
+  if(unitOn('post')) add(['Götürü (sabit fiyat)', 'Aanneemsom', null, 'post']);
+  if(featOn('termijn')) add(['Hakediş (taksit)', '*termijn']);
+  if(featOn('meer')){ add(['Ek iş (meerwerk)', 'Meerwerk', null, 'post']); add(['Eksik iş (minderwerk)', 'Minderwerk', null, 'post', -1]); }
+  if(featOn('mat')){ add(['Malzeme', 'Materiaal', null, 'post']); add(['Küçük malzeme', 'Klein materiaal', null, 'post']); }
+  if(featOn('reis') && unitOn('km')) add(['Yol masrafı (km)', 'Reiskosten', 'km', 'km']);
+  if(featOn('huur')) add(['Alet / makine kirası', 'Huur materieel', null, 'dag']);
+  if(featOn('afval')) add(['Moloz / konteyner', 'Afvoer bouwafval / container', null, 'post']);
+  return out;
+}
+function renderOpts(){
+  const s = S(), tr = s.trades || [], uo = UNIT_OPT[LANG] || UNIT_OPT.tr;
+  $('optTrades').innerHTML = Object.entries(TRADES).map(([k, t]) => `<button class="chip tg ${tr.includes(k) ? 'on' : ''}" data-tr="${k}">${esc(L3a(t.l))}</button>`).join('');
+  $('optUnits').innerHTML = UNITS.map(u => `<button class="chip tg ${unitOn(u) ? 'on' : ''}" data-un="${u}">${esc(uo[u])}</button>`).join('');
+  $('optFeat').innerHTML = Object.entries(FEATS).map(([k, f]) => `<button class="chip tg ${featOn(k) ? 'on' : ''}" data-ft="${k}">${esc(L3a(f))}</button>`).join('');
+}
+function applyOpts(){
+  document.querySelectorAll('[data-u]').forEach(d => d.classList.toggle('hide', !unitOn(d.dataset.u)));
+  Object.keys(FEATS).forEach(k => document.body.classList.toggle('nof-' + k, !featOn(k)));
+}
+function toggleIn(arr, v){ const i = arr.indexOf(v); if(i >= 0) arr.splice(i, 1); else arr.push(v); return arr; }
+['optTrades','optUnits','optFeat'].forEach(id => $(id).addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if(!b) return; const s = S();
+  if(b.dataset.tr) s.trades = toggleIn(s.trades || [], b.dataset.tr);
+  if(b.dataset.un){ const off = toggleIn(s.unitsOff || [], b.dataset.un); if(off.length >= UNITS.length){ alert(L3('En az bir fiyat türü açık kalmalı.', 'Minstens één tariefsoort moet aan blijven.', 'At least one rate type must stay on.')); off.pop(); } s.unitsOff = off; }
+  if(b.dataset.ft) s.featOff = toggleIn(s.featOff || [], b.dataset.ft);
+  if(persist()){ renderOpts(); applyOpts(); toast(L3('Kaydedildi', 'Opgeslagen', 'Saved')); }
+}));
+const QUICK = () => BOUW() ? quickB() : QUICK_G;
 function renderCatSel(){
   const cat = S().catalog;
   $('catSel').classList.toggle('hide', !cat.length);
@@ -2986,6 +3050,7 @@ function renderSet(){
   $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
   $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
+  renderOpts(); applyOpts();
   [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
   const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
   $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km);
@@ -3744,7 +3809,7 @@ function menuItems(){
   if(BOUW()){ const oh = db.hours.filter(h => !h.inv);
     return [
     ['projs', '', 'Projeler', L3(`${(S().projects || []).length} proje`, `${(S().projects || []).length} projecten`, `${(S().projects || []).length} projects`)],
-    ['hours', '', 'Saatler', L3(`${oh.length} faturalanmamış kayıt`, `${oh.length} nog niet gefactureerd`, `${oh.length} not invoiced yet`)],
+    ...(featOn('hours') ? [['hours', '', 'Saatler', L3(`${oh.length} faturalanmamış kayıt`, `${oh.length} nog niet gefactureerd`, `${oh.length} not invoiced yet`)]] : []),
     ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
     ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
     ['order', '📝', 'Yeni iş emri', L3('Opdrachtbon: işi yazılı onaylatın, foto, imza', 'Opdrachtbon: werk laten aftekenen, foto\'s, handtekening', 'Work order: get sign-off, photos, signature')],
@@ -4029,7 +4094,7 @@ function hReset(keep){
 }
 function renderHours(){
   const uo = UNIT_OPT[LANG] || UNIT_OPT.tr, uv = $('hUnit').value;
-  $('hUnit').innerHTML = ['uur','dag'].map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); if(uv) $('hUnit').value = uv;
+  $('hUnit').innerHTML = (['uur','dag'].filter(unitOn).length ? ['uur','dag'].filter(unitOn) : ['uur']).map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); if(uv) $('hUnit').value = uv;
   if(!hEdit && !$('hDate').value) hReset(false);
   $('custList2').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
   renderProjList(); renderHPj();
@@ -4115,8 +4180,9 @@ let pjCur = null;
 function renderProjs(){
   $('pjList').innerHTML = PJ().length ? PJ().map(x => `<div class="it" data-pid="${x.id}"><div class="main"><div class="t">${esc(x.name)}${x.desc ? ' · ' + esc(x.desc) : ''}</div><div class="s">${esc(x.cust)}${x.rev ? ' · btw verlegd' : ''}</div></div><div class="amt">${pjRateTxt(x)}</div></div>`).join('')
     : '<div class="empty">Henüz proje yok.</div>';
+  $('tradeList').innerHTML = quickB().filter(q => q[1][0] !== '*').map(q => `<option value="${esc(q[1])}">`).join('');
   $('custList3').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
-  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr; $('pjUnit').innerHTML = UNITS.map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('');
+  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr; $('pjUnit').innerHTML = UNITS.filter(u => unitOn(u) || (pjCur && pjCur.unit === u)).map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('');
   if(!pjCur) $('pjEdit').classList.add('hide');
 }
 function pjForm(x){
@@ -4171,7 +4237,7 @@ function quickInvoice(pid){
     <div id="qpBody" class="hide">
       <div class="info hide" id="qpHours"></div>
       <label>Ne kadar?</label>
-      <div class="bigqty"><input id="qpQty" inputmode="decimal" placeholder="40"><select id="qpUnit">${UNITS.map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('')}</select></div>
+      <div class="bigqty"><input id="qpQty" inputmode="decimal" placeholder="40"><select id="qpUnit">${UNITS.filter(u => unitOn(u) || PJ().some(x => x.unit === u)).map(u => `<option value="${u}">${esc(uo[u])}</option>`).join('')}</select></div>
       <label>Hangi dönem?</label>
       <div class="seg" id="qpPer"><button data-p="1">Geçen hafta</button><button data-p="0">Bu hafta</button><button data-p="x">Tarih</button></div>
       <div class="row hide" id="qpDates"><div><input type="date" id="qpFrom"></div><div><input type="date" id="qpTo"></div></div>
@@ -4490,7 +4556,7 @@ function renderHome(){
   if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + totals(i).total, 0))}`]);
   if(ap.length && !BOUW()) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
   const oh = db.hours.filter(h => !h.inv);
-  if(oh.length && BOUW()) items.push(['hours', 'var(--accent)', L3('Faturalanmamış saatler', 'Uren nog niet gefactureerd', 'Hours not invoiced yet'), hoursSum(oh)]);
+  if(oh.length && BOUW() && featOn('hours')) items.push(['hours', 'var(--accent)', L3('Faturalanmamış saatler', 'Uren nog niet gefactureerd', 'Hours not invoiced yet'), hoursSum(oh)]);
   if(oo.length) items.push(['orders', 'var(--accent)', 'Açık iş emri', `${oo.length}`]);
   if(up.length) items.push(['buy', '#98A2B3', 'Ödenmemiş alış faturası', `${up.length}`]);
   $('todo').innerHTML = items.map(([go, c, t, n]) => `<button class="r" data-go="${go}"><span class="dot" style="background:${c}"></span><span class="t">${esc(t)}</span><span class="c">${esc(n)}</span><span class="chev">›</span></button>`).join('')
@@ -4513,7 +4579,7 @@ function openPlus(){
     {label:'Fatura', fn:() => { closeSheet(); newDoc('invoice'); }},
     {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
     {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
-    ...(BOUW() ? [{label:'Hızlı fatura (proje)', fn:() => { closeSheet(); quickInvoice(); }}, {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }}, {label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : []),
+    ...(BOUW() ? [{label:'Hızlı fatura (proje)', fn:() => { closeSheet(); quickInvoice(); }}, {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }}, ...(featOn('hours') ? [{label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : [])] : []),
     {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
     {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
   ]);
@@ -4617,7 +4683,7 @@ function openLineSheet(i, isNew, selDesc){
     <label>Açıklama (faturada görünür)</label><input id="lsDesc" list="descList" value="${esc(l.desc || '')}" placeholder="Omschrijving">
     <div class="row">
       <div><label>Adet</label><input id="lsQty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
-      <div><label>Birim</label><select id="lsUnit">${['', ...UNITS].map(u => `<option value="${u}" ${(l.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
+      <div><label>Birim</label><select id="lsUnit">${['', ...UNITS.filter(u => unitOn(u) || u === l.unit)].map(u => `<option value="${u}" ${(l.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
       <div><label>Birim fiyat €</label><input id="lsPrice" inputmode="decimal" value="${v(l.price)}" placeholder="0,00"></div>
     </div>
     <div class="row">

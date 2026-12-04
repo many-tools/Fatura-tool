@@ -28,7 +28,10 @@
     "term": 14,
     "numFmt": "year",
     "method": "overboeking",
-    "footer": "U wordt vriendelijk verzocht het factuurbedrag binnen 14 dagen op onze rekening te storten."
+    "footer": "U wordt vriendelijk verzocht het factuurbedrag binnen 14 dagen op onze rekening te storten.",
+    "trades": [
+      "timmer"
+    ]
   },
   "demoClient": {
     "customer": {

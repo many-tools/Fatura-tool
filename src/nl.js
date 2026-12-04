@@ -343,3 +343,11 @@ Object.assign(I18N_NL_EXACT, {
   "Oluştur ve gönder":"Maken en versturen",
   "Önce kontrol et":"Eerst controleren",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Mesleğim ve fiyat türleri":"Mijn vak en tarieven",
+  "Sadece kullandıklarınızı açın. Faturada ve listelerde yalnızca bunlar görünür.":"Zet alleen aan wat u gebruikt. Alleen dat verschijnt op de factuur en in de lijsten.",
+  "Meslek (birden fazla seçilebilir)":"Vak (meerdere mogelijk)",
+  "Fiyat türleri":"Tariefsoorten",
+  "Ek seçenekler":"Extra opties",
+});

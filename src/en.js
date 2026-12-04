@@ -592,3 +592,11 @@ Object.assign(I18N_EN_EXACT, {
   "Oluştur ve gönder":"Create and send",
   "Önce kontrol et":"Check first",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Mesleğim ve fiyat türleri":"My trade and rates",
+  "Sadece kullandıklarınızı açın. Faturada ve listelerde yalnızca bunlar görünür.":"Only switch on what you use. Only those appear on invoices and in lists.",
+  "Meslek (birden fazla seçilebilir)":"Trade (several allowed)",
+  "Fiyat türleri":"Rate types",
+  "Ek seçenekler":"Extra options",
+});
