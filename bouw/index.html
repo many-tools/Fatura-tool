@@ -291,6 +291,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 .b1{height:50px;border-radius:15px;padding:0 18px;display:flex;align-items:center;font:inherit;font-weight:600;font-size:16px;cursor:pointer;border:1px solid transparent}
 .b1.s{background:var(--paper);color:var(--ink);border-color:var(--rule)}
 .b1.p{background:var(--accent);color:var(--accentOn)}
+.b1.ic{padding:0;width:50px;justify-content:center;flex:none}.b1.ic svg{width:22px;height:22px}
+.pv{position:fixed;inset:0;z-index:30;background:rgba(10,14,20,.72);display:flex;flex-direction:column}
+.pv .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--surface);color:var(--ink)}
+.pv .bar b{flex:1}.pv iframe{flex:1;border:0;background:#525659;width:100%}
 .sheet-box .ls-tot{text-align:right;color:var(--steel);font-size:14px;margin-top:6px}
 @media (min-width:700px){ .editbar{padding-left:calc(50% - 344px);padding-right:calc(50% - 344px)} }
 #totBox{font-size:14px} #totBox div{font-size:14px;color:var(--steel);padding:2px 0} #totBox .g{display:none}
@@ -889,6 +893,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 </nav>
 <div class="editbar hide" id="editBar">
   <div class="tt"><div class="muted" id="ebLbl">Toplam (KDV dahil)</div><div class="num" id="ebTot">€ 0,00</div></div>
+  <button class="b1 s ic" id="bView" aria-label="Önizle" title="Önizle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
   <button class="b1 s" id="bSave">Kaydet</button><button class="b1 p" id="bShare">Gönder</button>
 </div>
 <div class="toast" id="toast"></div>
@@ -1697,6 +1702,11 @@ Object.assign(I18N_NL_EXACT, {
   "Fiyat türleri":"Tariefsoorten",
   "Ek seçenekler":"Extra opties",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Önizle":"Bekijken",
+  "Faturayı gör":"Factuur bekijken",
+});
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
 const I18N_EN_EXACT = {
@@ -2299,6 +2309,11 @@ Object.assign(I18N_EN_EXACT, {
   "Meslek (birden fazla seçilebilir)":"Trade (several allowed)",
   "Fiyat türleri":"Rate types",
   "Ek seçenekler":"Extra options",
+});
+
+Object.assign(I18N_EN_EXACT, {
+  "Önizle":"Preview",
+  "Faturayı gör":"View invoice",
 });
 </script>
 <script></script>
@@ -3195,7 +3210,10 @@ function makePdf(inv){
   // Titel
   const T = typ(inv);
   font('bold', 24, col); doc.text({invoice:'FACTUUR', quote:'OFFERTE', credit:'CREDITFACTUUR', order:'WERKORDER'}[T], M, y);
-  if(inv.paid && !isDocOnly(inv)){
+  if(inv._draft){
+    doc.setDrawColor(150,150,150); doc.setLineWidth(0.8); doc.roundedRect(R - 44, y - 8, 44, 11, 2, 2);
+    font('bold', 13, [150,150,150]); doc.text('CONCEPT', R - 22, y - 0.5, {align:'center'});
+  } else if(inv.paid && !isDocOnly(inv)){
     const stamp = T === 'credit' ? 'VERREKEND' : 'VOLDAAN', sw = T === 'credit' ? 46 : 38;
     doc.setDrawColor(21,128,61); doc.setLineWidth(0.8); doc.roundedRect(R - sw, y - 8, sw, 11, 2, 2);
     font('bold', 13, [21,128,61]); doc.text(stamp, R - sw / 2, y - 0.5, {align:'center'});
@@ -4243,6 +4261,7 @@ function quickInvoice(pid){
       <div class="row hide" id="qpDates"><div><input type="date" id="qpFrom"></div><div><input type="date" id="qpTo"></div></div>
       <div class="qtot" id="qpTot"></div>
       <button class="btn" id="qpSend">Oluştur ve gönder</button>
+      <button class="btn sec" id="qpView">Faturayı gör</button>
       <button class="btn sec" id="qpCheck">Önce kontrol et</button>
     </div>
     <button class="btn ghost" id="qpClose">Kapat</button>`);
@@ -4282,6 +4301,7 @@ function quickInvoice(pid){
     if(useH) cur.hourIds = useH.map(h => h.id);
     sheetOnClose = null; _closeSheet(); fillEditor(); custOpen = false; renderCustSum(); show('edit'); return true;
   };
+  $('qpView').addEventListener('click', () => { if(build()) showPdf(draftDoc()); });
   $('qpCheck').addEventListener('click', () => { if(build()) toast(L3('Fatura hazır: kontrol edip kaydedin', 'Factuur klaar: controleer en sla op', 'Invoice ready: check and save')); });
   $('qpSend').addEventListener('click', () => { if(build() && saveCurrent()) openShare(cur); });
   drawCards(); segPer(); if(sel) pick(sel);
@@ -4375,6 +4395,32 @@ function attachVat(id){
 ['cVat','ceVat','pjVat','sVat'].forEach(attachVat);
 function vatRecheck(id){ const i = $(id); if(i && i._vst){ i._vst.textContent = ''; i._vst.className = 'vatst'; i.dataset.vies = ''; if(i.value.trim()) checkVatInput(i); } }
 const vatIsBad = id => $(id) && $(id).dataset.vies === 'bad';
+
+
+/* ---------- Voorbeeld bekijken (zonder opslaan of versturen) ---------- */
+function draftDoc(){
+  readEditor(); syncLines();
+  const d = JSON.parse(JSON.stringify(cur));
+  d.lines = d.lines.filter(l => String(l.desc || '').trim() || num(l.price)).map(l => ({...l, desc:String(l.desc || '').trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'}));
+  if(!d.number){ d.number = previewNumber(); d._draft = true; }
+  return d;
+}
+function showPdf(inv){
+  let blob; try { blob = makePdf(inv).output('blob'); } catch(e){ alert('PDF oluşturulamadı: ' + e.message); return; }
+  const url = URL.createObjectURL(blob);
+  if(/Android/i.test(navigator.userAgent)){ const w = window.open(url, '_blank'); if(!w) dl(blob, pdfName(inv)); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
+  const ov = document.createElement('div'); ov.className = 'pv';
+  ov.innerHTML = `<div class="bar"><b>${esc(L3('Önizleme', 'Voorbeeld', 'Preview'))}${inv._draft ? ' · ' + esc(L3('henüz kaydedilmedi', 'nog niet opgeslagen', 'not saved yet')) : ''}</b><button class="btn sec sm" id="pvClose">${esc(L3('Kapat', 'Sluiten', 'Close'))}</button></div><iframe src="${url}#view=FitH" title="PDF"></iframe>`;
+  document.body.appendChild(ov);
+  const close = () => { ov.remove(); URL.revokeObjectURL(url); document.removeEventListener('keydown', esc1); };
+  const esc1 = e => { if(e.key === 'Escape') close(); };
+  ov.querySelector('#pvClose').addEventListener('click', close); document.addEventListener('keydown', esc1);
+}
+$('bView').addEventListener('click', () => {
+  const d = draftDoc();
+  if(!d.customer.name && !d.lines.length){ toast(L3('Önce müşteri veya kalem ekleyin', 'Voeg eerst een klant of regel toe', 'Add a customer or line first')); return; }
+  showPdf(d);
+});
 
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){

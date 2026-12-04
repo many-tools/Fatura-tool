@@ -351,3 +351,8 @@ Object.assign(I18N_NL_EXACT, {
   "Fiyat türleri":"Tariefsoorten",
   "Ek seçenekler":"Extra opties",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Önizle":"Bekijken",
+  "Faturayı gör":"Factuur bekijken",
+});

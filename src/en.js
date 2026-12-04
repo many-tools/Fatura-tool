@@ -600,3 +600,8 @@ Object.assign(I18N_EN_EXACT, {
   "Fiyat türleri":"Rate types",
   "Ek seçenekler":"Extra options",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Önizle":"Preview",
+  "Faturayı gör":"View invoice",
+});
