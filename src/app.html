@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Fatura">
-<meta name="theme-color" content="#F3F4F2">
+<meta name="theme-color" content="#F2F4F7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -172,30 +172,136 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 .pick-list .it{padding:12px 2px}
 .cat .rm{border:0;background:none;color:var(--mute);font-size:22px;padding:2px 8px;cursor:pointer}
 @media (min-width:700px){ main{padding-top:24px} .card{padding:20px} }
+
+/* ===== Richting A: nacht + kentekengeel ===== */
+:root{--ink:#0E1726;--steel:#667085;--mute:#98A2B3;--paper:#F2F4F7;--surface:#FFFFFF;--rule:#E4E7EC;--fill:#EEF1F5;
+  --accent:#F5C400;--accentOn:#0E1726;--tint:#FFF3BF;--accentInk:#6B5300;--accentText:#8A6A00;--hero:#0E1726;
+  --ok:#12805C;--wa:#B26B00;--er:#D92D20}
+:focus-visible{outline-color:var(--ink)}
+header{background:rgba(242,244,247,.92);border-bottom:0;padding:calc(14px + var(--safet)) 18px 6px}
+header::before{display:none}
+header h1{font-size:28px;font-weight:600;letter-spacing:-.015em}
+main{padding:10px 16px calc(110px + var(--safeb))}
+.card{border-radius:18px}
+input,select,textarea{border-radius:12px}
+.btn{background:var(--accent);color:var(--accentOn);border-radius:14px}
+.btn.ok{background:var(--ink);color:#fff}
+.btn.sec{border-radius:14px}
+.btn.sm{border-radius:12px}
+.chip{border-radius:10px}
+.search{border-radius:14px}
+.sum3{display:none}
+
+/* navigatie met +-knop */
+nav{height:calc(76px + var(--safeb));align-items:flex-start;padding-top:6px}
+nav button.on{color:var(--ink)}
+nav button.on::before{display:none}
+nav button.plus{flex:none;width:58px;height:58px;border-radius:19px;background:var(--accent);color:var(--accentOn);margin:-22px 6px 0;justify-content:center;
+  box-shadow:0 8px 18px rgba(245,196,0,.38),0 0 0 4px var(--paper)}
+nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
+
+/* startscherm */
+.hello{display:flex;justify-content:space-between;align-items:center;padding:calc(6px + var(--safet)) 2px 14px}
+.hello h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0}
+.avatar{width:42px;height:42px;border-radius:13px;background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
+.hero{background:var(--hero);color:#fff;border-radius:22px;padding:18px 18px 16px;margin-bottom:14px}
+.hero .lbl{font-size:13.5px;color:rgba(255,255,255,.72)}
+.hero .big{font-size:42px;line-height:1.05;margin:2px 0 14px}
+.hero .split{display:flex;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+.hero .split>div{flex:1;min-width:0}.hero .split>div+div{border-left:1px solid rgba(255,255,255,.14);padding-left:14px}
+.hero .v{font-size:20px}
+.num{font-family:var(--cond);font-weight:600;font-variant-numeric:tabular-nums}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.act{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:12px 12px 13px;color:var(--ink);font-weight:600;font-size:15px;
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;cursor:pointer;text-align:left}
+.act .i{width:34px;height:34px;border-radius:11px;background:var(--tint);color:var(--accentInk);display:flex;align-items:center;justify-content:center}
+.act svg{width:19px;height:19px}
+.act:active{background:var(--fill)}
+.h3row{display:flex;justify-content:space-between;align-items:baseline;margin:2px 2px 8px}
+.h3row h3{font-size:17px;font-weight:600;margin:0}
+.link{border:0;background:none;color:var(--accentText);font-weight:600;font-size:14px;cursor:pointer;padding:4px 0}
+.todo{background:var(--surface);border:1px solid var(--rule);border-radius:18px;margin-bottom:22px;overflow:hidden}
+.todo .r{display:flex;align-items:center;gap:12px;padding:13px 14px;width:100%;border:0;background:none;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.todo .r+.r{border-top:1px solid var(--rule)}
+.todo .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.todo .t{flex:1;font-size:15.5px;font-weight:500}
+.todo .c{font-size:14px;color:var(--steel);white-space:nowrap}
+.todo .none{padding:14px;color:var(--steel);font-size:15px}
+
+/* editor */
+.ehead{display:flex;align-items:center;gap:10px;padding:calc(4px + var(--safet)) 0 14px}
+.iconbtn{width:40px;height:40px;border-radius:13px;background:var(--surface);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.ehead .ti{flex:1;min-width:0}
+.ehead .ti b{font-size:21px;font-weight:600;display:block;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipline{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap}
+.pill{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:8px;background:var(--tint);color:var(--accentInk);border:0;font-family:inherit}
+.pill.g{background:var(--rule);color:var(--ink);cursor:pointer}
+.pill.s-paid{background:#DCF3E8;color:var(--ok)} .pill.s-late{background:#FDE3E1;color:var(--er)} .pill.s-new{background:var(--rule);color:var(--ink)}
+.pill.s-quote{background:#E3EBFB;color:#2F5DB8} .pill.s-order{background:#F7E3EE;color:#A23A6E} .pill.s-credit{background:#ECE6F8;color:#6B4BB8}
+.sumcard{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer}
+.who{display:flex;gap:12px;align-items:center}
+.who .av{width:44px;height:44px;border-radius:14px;background:var(--tint);color:var(--accentInk);display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.who .wm{flex:1;min-width:0}
+.who .n{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who .chev,.chev{color:var(--mute);font-size:22px}
+.carrow{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--rule);font-size:15px}
+.carrow .kt{font-size:15px}
+.carrow .km{margin-left:auto}
+.h2row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.h2row .muted{font-size:12.5px}
+.lrow{display:flex;gap:11px;align-items:center;width:100%;padding:11px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer;border-bottom:1px solid var(--rule)}
+.lrow .q{min-width:32px;height:32px;padding:0 6px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;font-size:13.5px;font-weight:600;flex:none;font-family:var(--cond)}
+.lrow .d{flex:1;min-width:0;font-size:15.5px;font-weight:500}
+.lrow .d small{display:block;color:var(--steel);font-weight:400;font-size:13px;margin-top:1px}
+.lrow .d small .profit{font-size:13px}
+.lrow .p{font-size:17px;white-space:nowrap}
+.lempty{color:var(--steel);font-size:15px;padding:14px 0 6px}
+.add3{display:flex;gap:8px;margin:12px 0 4px}
+.add3 button{flex:1;padding:11px 4px;border-radius:13px;border:1.5px dashed #C9CFD8;background:none;color:var(--accentText);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.editbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--rule);
+  padding:12px 16px calc(14px + var(--safeb));display:flex;align-items:center;gap:10px}
+.editbar .tt{flex:1;min-width:0}
+.editbar .tt .muted{font-size:12.5px}
+.editbar .tt .num{font-size:27px;line-height:1.05;white-space:nowrap}
+.b1{height:50px;border-radius:15px;padding:0 18px;display:flex;align-items:center;font:inherit;font-weight:600;font-size:16px;cursor:pointer;border:1px solid transparent}
+.b1.s{background:var(--paper);color:var(--ink);border-color:var(--rule)}
+.b1.p{background:var(--accent);color:var(--accentOn)}
+.sheet-box .ls-tot{text-align:right;color:var(--steel);font-size:14px;margin-top:6px}
+@media (min-width:700px){ .editbar{padding-left:calc(50% - 344px);padding-right:calc(50% - 344px)} }
+#totBox{font-size:14px} #totBox div{font-size:14px;color:var(--steel);padding:2px 0} #totBox .g{display:none}
 </style>
 </head>
 <body>
-<header>
-  <div style="flex:1;min-width:0">
-    <h1 id="hdrName">Fatura</h1>
-    <div class="sub" id="hdrSub">Fatura programı</div>
-  </div>
-</header>
+<header id="topbar"><h1 id="viewTitle"></h1></header>
 
 <main>
-  <!-- FATURALAR -->
-  <section id="v-list">
+  <!-- ANA SAYFA -->
+  <section id="v-home" class="hide">
+    <div class="hello"><div><div class="muted" id="homeDate"></div><h1 id="hdrName">Fatura</h1></div><div class="avatar" id="homeAv"></div></div>
     <div id="demoBar" class="warn demo hide">
       <b>Örnek veriler.</b> Gerçek kullanıma başlamadan önce silin.
       <div class="btns" style="margin-top:10px"><button class="btn sec sm" id="demoClear">Demo verilerini sil</button></div>
     </div>
     <div id="setupWarn" class="warn hide">Önce <b>Ayarlar</b> bölümünde firma bilgilerinizi doldurun (isim, adres, KvK, KDV no, IBAN). Bu bilgiler faturada görünür.</div>
-    <div class="sum3">
-      <div><div class="k">Açık</div><div class="v" id="sOpen">€ 0,00</div></div>
-      <div><div class="k">Bu ay</div><div class="v" id="sMonth">€ 0,00</div></div>
-      <div><div class="k">Bu yıl</div><div class="v" id="sYear">€ 0,00</div></div>
+    <div class="hero">
+      <div class="lbl">Tahsil edilecek</div><div class="big num" id="sOpen">€ 0,00</div>
+      <div class="split"><div><div class="lbl">Bu ay</div><div class="v num" id="sMonth">€ 0,00</div></div><div><div class="lbl">Bu yıl</div><div class="v num" id="sYear">€ 0,00</div></div></div>
     </div>
-    <div class="btns" style="margin:0 0 10px"><button class="btn sec sm" id="toExport">Muhasebeye gönder (ZIP)</button></div>
+    <div class="actions">
+      <button class="act" data-new="invoice"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span>Fatura</button>
+      <button class="act" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
+      <button class="act" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
+    </div>
+    <div class="h3row"><h3>Bugün bakılacaklar</h3></div>
+    <div class="todo" id="todo"></div>
+    <div class="h3row"><h3>Son belgeler</h3><button class="link" id="toList">Tümü</button></div>
+    <div class="card list" id="recentList"></div>
+  </section>
+
+  <!-- FATURALAR -->
+  <section id="v-list" class="hide">
     <input class="search" id="q" type="search" placeholder="Ara: müşteri, plaka, fatura no…">
     <div class="seg" id="fltSeg" style="margin-bottom:10px">
       <button data-f="all" class="on">Hepsi</button><button data-f="open">Açık</button><button data-f="paid">Ödendi</button><button data-f="quote">Teklif</button><button data-f="order">İş emri</button>
@@ -205,16 +311,23 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 
   <!-- FATURA DÜZENLE -->
   <section id="v-edit" class="hide">
-    <div class="card">
-      <h2 id="edTitle">Yeni fatura</h2>
+    <div class="ehead">
+      <button class="iconbtn" id="bBack" aria-label="Geri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ti"><b id="edTitle">Yeni fatura</b><div class="chipline"><span class="pill" id="edState"></span><button class="pill g" id="edDate"></button></div></div>
+      <button class="iconbtn" id="bMore" aria-label="Diğer işlemler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></button>
+    </div>
+    <div class="info hide" id="refInfo"></div>
+    <div class="card" id="detCard">
       <div class="seg" id="typeSeg" style="margin-bottom:6px"><button data-t="invoice">Fatura</button><button data-t="quote">Teklif</button><button data-t="order">İş emri</button></div>
       <div class="row">
         <div><label>Tarih</label><input type="date" id="fDate"></div>
         <div id="dueWrap"><label id="lblDue">Vade (gün)</label><input type="number" inputmode="numeric" id="fDue" min="0"></div>
       </div>
       <div class="muted" id="fNumInfo" style="margin-top:6px"></div>
-      <div class="info hide" id="refInfo"></div>
     </div>
+
+    <button class="card sumcard hide" id="custSum"></button>
+    <div id="custWrap">
 
     <div class="card">
       <h2>Müşteri</h2>
@@ -226,7 +339,6 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
       <label>Ad soyad / Firma adı</label>
       <input id="cName" list="custList" autocomplete="off" placeholder="Yazın veya listeden seçin">
       <datalist id="custList"></datalist>
-      <label>İlgili kişi (firma ise)</label><input id="cContact" autocomplete="off">
       <label>Adres</label><input id="cAddr" autocomplete="off" placeholder="Straat + huisnummer">
       <div class="row">
         <div><label>Posta kodu</label><input id="cZip" autocomplete="off"></div>
@@ -236,8 +348,12 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <div><label>Telefon</label><input id="cPhone" type="tel" autocomplete="off"></div>
         <div><label>E-posta</label><input id="cMail" type="email" autocomplete="off"></div>
       </div>
+      <div id="custMore" class="hide">
+      <label>İlgili kişi (firma ise)</label><input id="cContact" autocomplete="off">
       <label>Müşterinin KDV numarası (sadece firmalar)</label><input id="cVat" autocomplete="off" placeholder="NL…B01">
       <label>Müşterinin IBAN'ı (otomatik tahsilat için)</label><input id="cIban" autocomplete="off" style="text-transform:uppercase">
+      </div>
+      <button class="addcat" id="custMoreBtn">+ Diğer bilgiler (ilgili kişi, KDV no, IBAN)</button>
       <label class="check"><input type="checkbox" id="cKeep" checked><span>Müşteriyi adres listesine kaydet</span></label>
       <button class="btn sec sm" id="cSaveOnly">Şimdi listeye kaydet</button>
     </div>
@@ -255,6 +371,8 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
         <div><label>Şasi no (VIN)</label><input id="vVin" autocomplete="off" style="text-transform:uppercase" maxlength="17"></div>
         <div><label>APK bitiş tarihi</label><input id="vApk" type="date"></div>
       </div>
+      <div class="btns"><button class="btn ok" id="custDone">Tamam</button></div>
+    </div>
     </div>
 
     <div class="card hide" id="orderCard">
@@ -273,15 +391,13 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
     </div>
 
     <div class="card">
-      <h2 id="linesTitle">Kalemler</h2>
-      <div class="muted" id="priceMode"></div>
-      <select id="buySel" style="margin:8px 0 4px"></select>
-      <select id="catSel" style="margin:4px 0 4px"></select>
-      <div class="chips" id="quick"></div>
+      <div class="h2row"><h2 id="linesTitle">Kalemler</h2><span class="muted" id="priceMode"></span></div>
+      <div class="hide"><select id="buySel"></select><select id="catSel"></select><div class="chips" id="quick"></div></div>
       <datalist id="descList"></datalist>
       <div id="lines"></div>
-      <div class="btns"><button class="btn sec" id="addLine">+ Satır ekle</button></div>
-      <div class="row" style="margin-top:8px">
+      <div class="add3"><button id="addLine">+ Kalem</button><button id="addBuy">+ Alıştan</button><button id="addCat">+ Listeden</button></div>
+      <button class="addcat" id="discToggle">+ Toplam indirim</button>
+      <div class="row hide" id="discRow" style="margin-top:4px">
         <div><label>Toplam indirim</label><input id="tDisc" inputmode="decimal" placeholder="0"></div>
         <div><label>Tür</label><select id="tDt"><option value="pct">%</option><option value="eur">€</option></select></div>
         <div></div>
@@ -308,18 +424,13 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
       <textarea id="fNotes" placeholder="Bijv. Garantie 3 maanden op onderdelen."></textarea>
     </div>
 
-    <div class="btns">
-      <button class="btn" id="bSave">Kaydet</button>
-      <button class="btn ok" id="bShare">Kaydet & Gönder</button>
-    </div>
-    <div class="btns">
+    <div class="hide" id="moreBtns">
       <button class="btn sec" id="bConvert">Faturaya dönüştür</button>
       <button class="btn sec" id="bCredit">Kredi faturası</button>
       <button class="btn sec" id="bPdf">PDF indir</button>
       <button class="btn sec" id="bCopy">Kopyala</button>
       <button class="btn del" id="bDel">Sil</button>
     </div>
-    <div class="btns"><button class="btn ghost" id="bBack">← Faturalara dön</button></div>
   </section>
 
   <!-- ALIŞLAR -->
@@ -609,12 +720,16 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 </main>
 
 <nav id="nav">
-  <button data-v="list" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h10a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 12h6"/></svg>Faturalar</button>
-  <button data-v="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Yeni</button>
-  <button data-v="buy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Alışlar</button>
-  <button data-v="cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg>Müşteriler</button>
-  <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
+  <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ana sayfa</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg>Belgeler</button>
+  <button data-v="plus" class="plus" aria-label="Yeni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-v="cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
+  <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
 </nav>
+<div class="editbar hide" id="editBar">
+  <div class="tt"><div class="muted" id="ebLbl">Toplam (KDV dahil)</div><div class="num" id="ebTot">€ 0,00</div></div>
+  <button class="b1 s" id="bSave">Kaydet</button><button class="b1 p" id="bShare">Gönder</button>
+</div>
 <div class="toast" id="toast"></div>
 <div class="sheet hide" id="sheet"><div class="sheet-bg" id="sheetBg"></div><div class="sheet-box" id="sheetBox"></div></div>
 
@@ -705,8 +820,8 @@ const METHOD_LBL = {overboeking:'Rekening', contant:'Contant', pin:'Pin', incass
 
 /* ---------- Berekening ---------- */
 function lineGross(l){ return num(l.qty) * num(l.price); }
-function lineDisc(l){ const g = lineGross(l), d = num(l.disc); if(!d) return 0;
-  return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : g * d / 100) * (g < 0 ? -1 : 1)); }
+function lineDisc(l){ const g = lineGross(l), d = Math.abs(num(l.disc)); if(!d || !g) return 0;
+  return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : Math.abs(g) * d / 100) * Math.sign(g)); }
 function lineAmt(l){ return r2(lineGross(l) - lineDisc(l)); }
 function totals(inv){
   const by = {};
@@ -734,14 +849,22 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
-const MENU_VIEWS = ['set','menu','exp','apk','dun','vat','cars','car','stock'];
+const VIEWS = ['home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
+const MENU_VIEWS = ['set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
+const TITLES = {list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
+  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok'};
+let backView = 'home';
 function show(v){
+  if(v !== 'edit') backView = v;
   view = v;
   for(const s of VIEWS) $('v-'+s).classList.toggle('hide', s !== v);
-  const nv = v === 'edit' ? (cur && cur.number ? 'list' : 'new') : v === 'bedit' ? 'buy' : MENU_VIEWS.includes(v) ? 'menu' : v;
+  const nv = v === 'edit' ? 'list' : v === 'car' ? 'cars' : MENU_VIEWS.includes(v) ? 'menu' : v;
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === nv));
+  const bare = v === 'home' || v === 'edit';
+  $('topbar').classList.toggle('hide', bare); $('viewTitle').textContent = TITLES[v] || '';
+  $('nav').classList.toggle('hide', v === 'edit'); $('editBar').classList.toggle('hide', v !== 'edit');
   window.scrollTo(0,0);
+  if(v === 'home') renderHome();
   if(v === 'list') renderList();
   if(v === 'cust') renderCust();
   if(v === 'set') renderSet();
@@ -760,13 +883,13 @@ $('nav').addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   if(view === 'bedit' && pcur) cleanupBuy();
   if(view === 'edit') cleanupDoc();
-  if(b.dataset.v === 'new') newInvoice(); else show(b.dataset.v);
+  if(b.dataset.v === 'plus') openPlus(); else show(b.dataset.v);
 });
 function renderHeader(){
-  $('hdrName').textContent = S().name || 'Fatura';
-  $('hdrSub').textContent = S().name ? 'Fatura programı' : 'Ayarlar\'dan firma adını girin';
-  document.documentElement.style.setProperty('--c', S().color || '#1f3a5f');
-  document.querySelector('meta[name=theme-color]').setAttribute('content', '#F3F4F2');
+  const s = S();
+  $('hdrName').textContent = s.name || 'Fatura';
+  $('homeAv').textContent = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  document.documentElement.style.setProperty('--c', s.color || '#1f3a5f');
 }
 
 /* ---------- Lijst ---------- */
@@ -776,8 +899,6 @@ $('fltSeg').addEventListener('click', e => { const b = e.target.closest('button'
 $('q').addEventListener('input', renderList);
 function renderList(){
   const s = S();
-  $('demoBar').classList.toggle('hide', !db.demo);
-  $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
   const q = $('q').value.trim().toLowerCase();
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
   let open = 0, month = 0, year = 0;
@@ -791,9 +912,11 @@ function renderList(){
     if(!q) return true;
     return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin].join(' ').toLowerCase().includes(q);
   });
-  if(!db.invoices.length){ $('invList').innerHTML = '<div class="empty">Henüz fatura yok.<br><br><button class="btn" onclick="newInvoice()">+ İlk faturayı oluştur</button></div>'; return; }
+  if(!db.invoices.length){ $('invList').innerHTML = '<div class="empty">Henüz belge yok.<br><br><button class="btn" onclick="newInvoice()">+ İlk faturayı oluştur</button></div>'; return; }
   if(!list.length){ $('invList').innerHTML = '<div class="empty">Sonuç bulunamadı.</div>'; return; }
-  $('invList').innerHTML = list.map(i => {
+  $('invList').innerHTML = list.map(docRow).join('');
+}
+function docRow(i){
     const T = typ(i);
     const st = T === 'order' ? (i.converted ? '<span class="badge paid">Faturalandı</span>' : '<span class="badge order">İş emri</span>')
       : T === 'quote' ? (i.converted ? '<span class="badge paid">Faturalandı</span>' : '<span class="badge quote">Teklif</span>')
@@ -802,7 +925,6 @@ function renderList(){
     return `<div class="it" data-id="${i.id}"><div class="main"><div class="t">${esc(i.customer.name || '—')}</div>
       <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}</div></div>
       <div><div class="amt">${T === 'order' && !i.lines.length ? '' : eur(totals(i).total)}</div><div style="text-align:right">${st}</div></div></div>`;
-  }).join('');
 }
 $('invList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openInvoice(it.dataset.id); });
 
@@ -812,7 +934,7 @@ function blankInvoice(){
   const s = S();
   return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
     customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:''},
-    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, lines:[{desc:'',qty:1,price:'',vat:s.defVat,disc:'',dt:'pct'}],
+    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, lines:[],
     notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, created:new Date().toISOString() };
 }
 function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
@@ -878,8 +1000,10 @@ function fillEditor(){
   $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit');
   $('priceMode').textContent = cur.vatMode === 'incl' ? 'Fiyatları KDV DAHİL girin.' : 'Fiyatları KDV HARİÇ girin.';
   $('custList').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
-  $('cKeep').checked = true; if(!cur.lines.length) cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat,disc:'',dt:'pct'});
-  renderQuick(); renderLines(); custState(); renderVChips();
+  $('cKeep').checked = true;
+  custOpen = !cur.customer.name; detOpen = !cur.number;
+  $('discRow').classList.toggle('hide', !num(cur.tdisc)); $('discToggle').classList.toggle('hide', !!num(cur.tdisc));
+  renderQuick(); renderLines(); custState(); renderVChips(); renderCustSum(); renderEdHead();
 }
 function readEditor(){
   cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
@@ -963,7 +1087,7 @@ function pickCustomer(onPick){
   $('pkList').addEventListener('click', e => { const it = e.target.closest('.it'); if(!it) return; const c = db.customers.find(x => x.id === it.dataset.id); closeSheet(); onPick(c); });
   draw(); $('sheet').classList.remove('hide');
 }
-$('cPick').addEventListener('click', () => pickCustomer(c => { applyCustomer(c); if(!c) $('cName').focus(); else toast(c.name + ' seçildi'); }));
+$('cPick').addEventListener('click', () => pickCustomer(c => { applyCustomer(c); if(!c) $('cName').focus(); else { if($('vPlate').value.trim()) custOpen = false; renderCustSum(); toast(c.name + ' seçildi'); } }));
 $('cNew').addEventListener('click', () => { applyCustomer(null); $('cName').focus(); });
 $('cName').addEventListener('input', () => { custState(); renderVChips(); });
 $('cSaveOnly').addEventListener('click', () => {
@@ -1009,7 +1133,7 @@ function addLine(line){
 $('catSel').addEventListener('change', () => {
   const c = S().catalog.find(x => x.id === $('catSel').value); $('catSel').value = ''; if(!c) return;
   const i = addLine({desc:c.desc, qty:1, price:String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','), vat:c.vat, disc:'', dt:'pct'});
-  const el = document.querySelector(`#lines .line[data-i="${i}"] input[data-k="qty"]`); if(el){ el.focus(); el.select(); }
+  openLineSheet(i);
 });
 function renderQuick(){
   $('quick').innerHTML = QUICK.map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
@@ -1023,29 +1147,19 @@ $('quick').addEventListener('click', e => {
   const line = {desc:q[1], qty:1, price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
   if(empty >= 0) cur.lines[empty] = line; else cur.lines.push(line);
   renderLines();
-  const idx = empty >= 0 ? empty : cur.lines.length - 1;
-  const el = document.querySelector(`#lines .line[data-i="${idx}"] input[data-k="${price === '' ? 'price' : 'qty'}"]`);
-  if(el){ el.focus(); el.select && el.select(); }
+  openLineSheet(empty >= 0 ? empty : cur.lines.length - 1);
 });
 function renderLines(){
-  $('lines').innerHTML = cur.lines.map((l,i) => `
-    <div class="line" data-i="${i}">
-      <button class="x" data-del="${i}" aria-label="Satırı sil">×</button>
-      <label>Açıklama (faturada görünür)</label>
-      <input data-k="desc" list="descList" value="${esc(l.desc)}" placeholder="Omschrijving">
-      <div class="row">
-        <div><label>Adet</label><input data-k="qty" inputmode="decimal" value="${esc(String(l.qty).replace('.', ','))}"></div>
-        <div><label>Birim fiyat €</label><input data-k="price" inputmode="decimal" value="${esc(String(l.price).replace('.', ','))}" placeholder="0,00"></div>
-        <div><label>KDV</label><select data-k="vat">${[21,9,0].map(v => `<option value="${v}" ${num(l.vat) === v ? 'selected' : ''}>${v}%</option>`).join('')}</select></div>
-      </div>
-      <div class="row">
-        <div><label>İndirim</label><input data-k="disc" inputmode="decimal" value="${num(l.disc) ? esc(String(l.disc).replace('.', ',')) : ''}" placeholder="0"></div>
-        <div><label>İndirim türü</label><select data-k="dt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
-        <div><label>Alış € (birim)</label><input data-k="cost" inputmode="decimal" value="${num(l.cost) ? esc(String(l.cost).replace('.', ',')) : ''}" placeholder="—"></div>
-      </div>
-      <div class="row"><div><button class="addcat" data-cat="${i}">☆ Listeye kaydet</button></div><div class="lt" style="flex:2">${lineText(l)}</div></div>
-      <div class="lt profit-line">${profitText(l)}</div>
-    </div>`).join('');
+  const rows = cur.lines.map((l, i) => {
+    if(!String(l.desc || '').trim() && !num(l.price)) return '';
+    const sub = [];
+    if(num(l.qty) !== 1) sub.push(`${nnum(num(l.qty))} × ${eur(num(l.price))}`);
+    const d = lineDisc(l); if(d) sub.push(`İndirim ${l.dt === 'eur' ? eur(d) : nnum(num(l.disc)) + '%'}`);
+    if(num(l.vat) !== num(S().defVat)) sub.push(`KDV ${num(l.vat)}%`);
+    const pr = profitText(l);
+    return `<button class="lrow" data-li="${i}"><span class="q">${nnum(num(l.qty))}</span><span class="d">${esc(l.desc || '—')}${sub.length || pr ? `<small>${esc(sub.join(' · '))}${sub.length && pr ? ' · ' : ''}${pr}</small>` : ''}</span><span class="p num">${eur(lineAmt(l))}</span></button>`;
+  }).join('');
+  $('lines').innerHTML = rows || `<div class="lempty">Henüz kalem yok. Aşağıdan ekleyin.</div>`;
   renderTotals();
   renderBuySel();
 }
@@ -1096,8 +1210,7 @@ $('lines').addEventListener('click', e => {
   if(!cur.lines.length) cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat});
   renderLines();
 });
-$('addLine').addEventListener('click', () => { syncLines(); cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat}); renderLines();
-  const all = document.querySelectorAll('#lines input[data-k="desc"]'); all[all.length-1].focus(); });
+$('addLine').addEventListener('click', () => { cur.lines.push({desc:'', qty:1, price:'', vat:S().defVat, disc:'', dt:'pct'}); openLineSheet(cur.lines.length - 1, true); });
 function renderTotals(){
   const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
   $('totBox').innerHTML = (t.disc ? `<div><span>Kalemler toplamı</span><span>${eur(t.lines)}</span></div><div><span>İndirim</span><span>${eur(-t.disc)}</span></div>` : '') +
@@ -1105,7 +1218,9 @@ function renderTotals(){
     t.rates.filter(r => r.rate > 0).map(r => `<div><span>KDV ${r.rate}%</span><span>${eur(r.vat)}</span></div>`).join('') +
     `<div class="g"><span>Toplam</span><span>${eur(t.total)}</span></div>` +
     (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
-      return m ? `<div class="muted"><span>Kâr (alış fiyatı girilen kalemler, KDV hariç)</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
+      return m ? `<div class="muted"><span>Tahmini kâr</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
+  $('ebTot').textContent = eur(t.total);
+  $('ebLbl').textContent = cur.vatMode === 'incl' || true ? 'Toplam (KDV dahil)' : 'Toplam';
 }
 
 function validate(){
@@ -1117,8 +1232,8 @@ function validate(){
 function saveCurrent(){
   readEditor(); syncLines();
   cur.lines = cur.lines.filter(l => l.desc || num(l.price));
-  if(!validate()){ if(!cur.lines.length) cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat}); renderLines(); return false; }
-  if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); cur.lines.push({desc:'',qty:1,price:'',vat:S().defVat}); renderLines(); return false; }
+  if(!validate()){ if(!cur.customer.name){ custOpen = true; renderCustSum(); } renderLines(); return false; }
+  if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); renderLines(); return false; }
   cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
     if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; return o; });
   if(!cur.number) cur.number = numberFor(cur, true);
@@ -1154,7 +1269,7 @@ $('bCredit').addEventListener('click', () => {
 });
 $('bShare').addEventListener('click', () => { if(saveCurrent()) openShare(cur); });
 $('bPdf').addEventListener('click', () => { if(saveCurrent()) downloadPdf(cur); });
-$('bBack').addEventListener('click', () => { cleanupDoc(); show('list'); });
+$('bBack').addEventListener('click', () => { cleanupDoc(); show(backView || 'home'); });
 $('bCopy').addEventListener('click', () => {
   const src = cur; const s = S();
   cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, complaint:src.complaint || '', customer:{...src.customer}, vehicle:{...src.vehicle, km:''},
@@ -1575,11 +1690,11 @@ function openSheet(title, info, buttons){
   const box = $('sheetBox'); box.innerHTML = `<h2>${esc(title)}</h2>` + (info ? `<div class="muted">${esc(info)}</div>` : '');
   buttons.forEach(b => { const el = document.createElement('button'); el.className = 'btn ' + (b.cls || ''); el.textContent = b.label;
     if(b.style) el.style.cssText = b.style; el.addEventListener('click', b.fn); box.appendChild(el); });
-  const c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = 'Kapat'; c.addEventListener('click', closeSheet); box.appendChild(c);
+  const c = document.createElement('button'); c.className = 'btn ghost'; c.textContent = 'Kapat'; c.addEventListener('click', () => closeSheet()); box.appendChild(c);
   $('sheet').classList.remove('hide');
 }
 function closeSheet(){ $('sheet').classList.add('hide'); }
-$('sheetBg').addEventListener('click', closeSheet);
+$('sheetBg').addEventListener('click', () => closeSheet());
 const canShareFile = file => !!(navigator.canShare && navigator.canShare({files:[file]}));
 function copyText(t){ try { navigator.clipboard && navigator.clipboard.writeText(t).catch(() => {}); } catch(e){} }
 // bestand aanbieden: delen (telefoon) of downloaden (computer)
@@ -1863,7 +1978,7 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('');
 }
 $('menuList').addEventListener('click', e => {
@@ -1895,7 +2010,6 @@ function renderExp(){
 }
 $('exPreset').addEventListener('change', () => { const r = presetRange($('exPreset').value); if(r){ $('exFrom').value = r[0]; $('exTo').value = r[1]; } renderExp(); });
 ['exFrom','exTo'].forEach(id => $(id).addEventListener('change', () => { $('exPreset').value = 'custom'; renderExp(); }));
-$('toExport').addEventListener('click', () => show('exp'));
 $('toExport2').addEventListener('click', () => show('exp'));
 $('exBack').addEventListener('click', () => show('menu'));
 const csvCell = v => { const x = String(v ?? ''); return /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
@@ -1959,6 +2073,8 @@ function menuItems(){
   const win = 60, apkN = apkDue(win).length, dunN = overdue().length, cars = allVehicles().length, st = stockItems();
   const stVal = st.reduce((a, x) => a + x.l.net * x.l.qty, 0);
   return [
+    ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
+    ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
     ['order', '📝', 'Yeni iş emri', 'Araç teslim alırken: şikayet, foto, imza'],
     ['apk', '🔔', 'APK & bakım hatırlatmaları', `${apkN} araç (60 gün)`],
     ['dun', '💶', 'Ödeme hatırlatmaları', `${dunN} gecikmiş fatura`],
@@ -2309,7 +2425,7 @@ function loadDemo(){
   mk('quote', C[0], Object.assign({}, V.ahmet), d(-2), [L('Distributieriem vervangen', 1, 450), L('Waterpomp', 1, 120.50)]);
   mk('order', C[2], Object.assign({}, V.smit, {km:'163880'}), d(0), [], {complaint:'Rammelend geluid linksvoor bij drempels. Graag controleren (stabilisatorstang?) en kleine beurt uitvoeren.', signer:'Mevr. Smit'});
   Object.entries(V).forEach(([k, v]) => { db.vehicles[plateKey(v.plate)] = Object.assign(db.vehicles[plateKey(v.plate)] || {}, {plate:v.plate, make:v.make, apk:v.apk, year:v.year, fuel:v.fuel}); });
-  persist(); renderHeader(); show('list'); toast('Örnek veriler yüklendi');
+  persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi');
 }
 function clearDemo(){
   if(!confirm('Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)')) return;
@@ -2318,18 +2434,180 @@ function clearDemo(){
   if(db.demoSeq) Object.assign(S(), db.demoSeq);
   if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
   delete db.demoCat;
-  delete db.demo; delete db.demoSeq; persist(); show('list'); toast('Demo verileri silindi');
+  delete db.demo; delete db.demoSeq; persist(); show('home'); toast('Demo verileri silindi');
 }
 $('demoLoad').addEventListener('click', loadDemo);
 $('demoClear').addEventListener('click', clearDemo);
+
+/* ---------- Startscherm ---------- */
+function renderHome(){
+  const s = S();
+  $('demoBar').classList.toggle('hide', !db.demo);
+  $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
+  let dt = new Date().toLocaleDateString(LANG === 'nl' ? 'nl-NL' : 'tr-TR', {weekday:'long', day:'numeric', month:'long'});
+  $('homeDate').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
+  const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
+  let open = 0, month = 0, year = 0;
+  for(const i of db.invoices){ if(isDocOnly(i)) continue; const t = totals(i).total; if(!i.paid) open += t; if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
+  $('sOpen').textContent = eur(open); $('sMonth').textContent = eur(month); $('sYear').textContent = eur(year);
+  const od = overdue(), ap = apkDue(30), oo = db.invoices.filter(i => typ(i) === 'order' && !i.converted), up = db.purchases.filter(x => !x.paid);
+  const items = [];
+  if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + totals(i).total, 0))}`]);
+  if(ap.length) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
+  if(oo.length) items.push(['orders', 'var(--accent)', 'Açık iş emri', `${oo.length}`]);
+  if(up.length) items.push(['buy', '#98A2B3', 'Ödenmemiş alış faturası', `${up.length}`]);
+  $('todo').innerHTML = items.map(([go, c, t, n]) => `<button class="r" data-go="${go}"><span class="dot" style="background:${c}"></span><span class="t">${esc(t)}</span><span class="c">${esc(n)}</span><span class="chev">›</span></button>`).join('')
+    || '<div class="none">Bugün bekleyen bir şey yok.</div>';
+  const recent = db.invoices.slice().sort((a, b) => (b.date + b.number).localeCompare(a.date + a.number)).slice(0, 5);
+  $('recentList').innerHTML = recent.map(docRow).join('') || '<div class="empty">Henüz belge yok. Sağ alttaki + ile başlayın.</div>';
+}
+$('todo').addEventListener('click', e => {
+  const r = e.target.closest('[data-go]'); if(!r) return;
+  if(r.dataset.go === 'orders'){ flt = 'order'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'order')); show('list'); return; }
+  show(r.dataset.go);
+});
+$('recentList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openInvoice(it.dataset.id); });
+$('toList').addEventListener('click', () => { flt = 'all'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); show('list'); });
+function newDoc(type){ cur = blankInvoice(); cur.type = type; cur.due = type === 'quote' ? S().validity : type === 'order' ? 0 : S().term; fillEditor(); show('edit'); }
+document.querySelectorAll('[data-new]').forEach(b => b.addEventListener('click', () => newDoc(b.dataset.new)));
+function openPlus(){
+  openSheet('Yeni', null, [
+    {label:'Fatura', fn:() => { closeSheet(); newDoc('invoice'); }},
+    {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
+    {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
+    {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
+    {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
+  ]);
+}
+
+/* ---------- Editor: kop, klantkaart, panelen ---------- */
+let custOpen = true, detOpen = true, sheetOnClose = null;
+function renderEdHead(){
+  const T = typ(cur);
+  let cls = 's-new', txt = 'Yeni';
+  if(cur.number){
+    if(T === 'quote'){ cls = cur.converted ? 's-paid' : 's-quote'; txt = cur.converted ? 'Faturalandı' : 'Teklif'; }
+    else if(T === 'order'){ cls = cur.converted ? 's-paid' : 's-order'; txt = cur.converted ? 'Faturalandı' : 'İş emri'; }
+    else if(T === 'credit'){ cls = 's-credit'; txt = cur.paid ? 'Mahsup' : 'Kredi'; }
+    else if(cur.paid){ cls = 's-paid'; txt = 'Ödendi'; }
+    else if(isLate(cur)){ cls = 's-late'; txt = 'Gecikmiş'; }
+    else { cls = ''; txt = 'Açık'; }
+  }
+  $('edState').className = 'pill ' + cls; $('edState').textContent = txt;
+  const d = $('fDate').value || cur.date, due = parseInt($('fDue').value) || 0;
+  $('edDate').textContent = T === 'order' ? nlDate(d) : `${nlDate(d)} · ${due} gün`;
+  $('detCard').classList.toggle('hide', !detOpen);
+}
+$('edDate').addEventListener('click', () => { detOpen = !detOpen; renderEdHead(); });
+['fDate','fDue'].forEach(id => $(id).addEventListener('input', renderEdHead));
+function custMoreState(){ const any = ['cContact','cVat','cIban'].some(id => $(id).value.trim()); $('custMore').classList.toggle('hide', !any); $('custMoreBtn').classList.toggle('hide', any); }
+$('custMoreBtn').addEventListener('click', () => { $('custMore').classList.remove('hide'); $('custMoreBtn').classList.add('hide'); });
+function renderCustSum(){
+  custMoreState();
+  const n = $('cName').value.trim(), open = custOpen || !n;
+  $('custSum').classList.toggle('hide', open); $('custWrap').classList.toggle('hide', !open);
+  if(open) return;
+  const ini = n.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const addr = [$('cAddr').value.trim(), $('cCity').value.trim()].filter(Boolean).join(', ');
+  const plate = $('vPlate').value.trim(), make = $('vMake').value.trim(), km = $('vKm').value.trim();
+  $('custSum').innerHTML = `<div class="who"><div class="av">${esc(ini)}</div><div class="wm"><div class="n">${esc(n)}</div><div class="muted">${esc(addr || $('cPhone').value)}</div></div><div class="chev">›</div></div>` +
+    (plate || make ? `<div class="carrow">${plate ? `<span class="kt">${esc(fmtPlate(plate))}</span>` : ''}<span>${esc(make)}</span><span class="muted km">${km ? esc(Number(km.replace(/\D/g, '') || 0).toLocaleString('nl-NL')) + ' km' : 'km ?'}</span></div>`
+      : `<div class="carrow muted">+ Araç ekle</div>`);
+}
+$('custSum').addEventListener('click', () => { custOpen = true; renderCustSum(); $('custWrap').scrollIntoView({behavior:'smooth', block:'start'}); });
+$('custDone').addEventListener('click', () => {
+  if(!$('cName').value.trim()){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
+  custOpen = false; renderCustSum(); window.scrollTo({top:0, behavior:'smooth'});
+});
+$('discToggle').addEventListener('click', () => { $('discRow').classList.remove('hide'); $('discToggle').classList.add('hide'); $('tDisc').focus(); });
+$('bMore').addEventListener('click', () => {
+  const btns = [...$('moreBtns').querySelectorAll('button')].filter(b => !b.classList.contains('hide'));
+  if(!btns.length){ toast('Önce kaydedin'); return; }
+  openSheet('Diğer işlemler', null, btns.map(b => ({label:b.textContent, cls:b.classList.contains('del') ? 'del' : 'sec', fn:() => { closeSheet(); b.click(); }})));
+});
+
+/* algemeen paneel met eigen inhoud */
+function showSheet(html, onClose){
+  $('sheetBox').innerHTML = html; sheetOnClose = onClose || null; $('sheet').classList.remove('hide');
+}
+const _closeSheet = closeSheet;
+closeSheet = function(){ const f = sheetOnClose; sheetOnClose = null; _closeSheet(); if(f) f(); };
+
+/* keuzelijst */
+function openPicker(title, items, onPick, emptyMsg){
+  showSheet(`<h2>${esc(title)}</h2>${items.length > 6 ? '<input type="search" id="pk2Q" placeholder="Ara…">' : ''}<div class="list pick-list" id="pk2"></div><button class="btn ghost" id="pk2Close">Kapat</button>`);
+  const draw = () => {
+    const q = ($('pk2Q') ? $('pk2Q').value : '').trim().toLowerCase();
+    $('pk2').innerHTML = items.map((x, k) => (!q || (x.label + ' ' + (x.sub || '')).toLowerCase().includes(q)) ?
+      `<div class="it" data-k="${k}"><div class="main"><div class="t" style="font-weight:500">${esc(x.label)}</div>${x.sub ? `<div class="s">${esc(x.sub)}</div>` : ''}</div>${x.right ? `<div class="amt">${esc(x.right)}</div>` : ''}</div>` : '').join('')
+      || `<div class="empty">${esc(emptyMsg || 'Sonuç yok.')}</div>`;
+  };
+  if($('pk2Q')) $('pk2Q').addEventListener('input', draw);
+  $('pk2').addEventListener('click', e => { const it = e.target.closest('[data-k]'); if(!it) return; const x = items[it.dataset.k]; _closeSheet(); sheetOnClose = null; onPick(x); });
+  $('pk2Close').addEventListener('click', closeSheet);
+  draw();
+}
+$('addCat').addEventListener('click', () => {
+  const cat = S().catalog.slice().sort((a, b) => a.desc.localeCompare(b.desc)).map(c => ({kind:'cat', id:c.id, label:c.desc, right:eur(toMode(c.px, c.vat, cur.vatMode))}));
+  const quick = QUICK.map((q, k) => ({kind:'quick', k, label:q[1], sub:LANG === 'nl' ? '' : q[0], right:q[2] === 'rate' ? eur(num(S().rate)) + ' / saat' : ''}));
+  openPicker('Listeden ekle', [...cat, ...quick], x => {
+    if(x.kind === 'cat'){ $('catSel').value = x.id; $('catSel').dispatchEvent(new Event('change')); }
+    else { const b = $('quick').querySelector(`[data-i="${x.k}"]`); if(b) b.click(); }
+  });
+});
+$('addBuy').addEventListener('click', () => {
+  renderBuySel();
+  const items = [...$('buySel').options].slice(1).map(o => { const [d, rest] = o.textContent.split(' — '); return {v:o.value, label:d.replace(/^★ /, ''), sub:(d.startsWith('★ ') ? '★ ' : '') + (rest || '')}; });
+  openPicker('Alış faturasından ekle', items, x => { $('buySel').value = x.v; $('buySel').dispatchEvent(new Event('change')); }, 'Faturalanmamış alış kalemi yok.');
+});
+
+/* regel bewerken */
+function openLineSheet(i, isNew){
+  const l = cur.lines[i]; if(!l) return;
+  const v = x => num(x) ? esc(String(x).replace('.', ',')) : '';
+  showSheet(`<h2>${isNew || !l.desc ? 'Yeni kalem' : 'Kalemi düzenle'}</h2>
+    <label>Açıklama (faturada görünür)</label><input id="lsDesc" list="descList" value="${esc(l.desc || '')}" placeholder="Omschrijving">
+    <div class="row">
+      <div><label>Adet</label><input id="lsQty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
+      <div><label>Birim fiyat €</label><input id="lsPrice" inputmode="decimal" value="${v(l.price)}" placeholder="0,00"></div>
+      <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
+    </div>
+    <div class="row">
+      <div><label>İndirim</label><input id="lsDisc" inputmode="decimal" value="${v(l.disc)}" placeholder="0"></div>
+      <div><label>İndirim türü</label><select id="lsDt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
+      <div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div>
+    </div>
+    <div class="ls-tot" id="lsTot"></div>
+    <button class="btn" id="lsOk">Tamam</button>
+    <div class="row"><button class="btn sec sm" id="lsCat">☆ Listeye kaydet</button><button class="btn del sm" id="lsDel">Kalemi sil</button></div>`,
+    () => { const x = cur.lines[i]; if(x && !String(x.desc || '').trim() && !num(x.price)) cur.lines.splice(i, 1); renderLines(); });
+  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  const upd = () => { if(!$('lsDesc')) return; const t = read(); $('lsTot').innerHTML = lineText(t) + (profitText(t) ? '<br>' + profitText(t) : ''); };
+  $('sheetBox').addEventListener('input', upd); upd();
+  $('lsDesc').addEventListener('change', () => {
+    const c = S().catalog.find(x => x.desc.toLowerCase() === $('lsDesc').value.trim().toLowerCase());
+    if(c && !num($('lsPrice').value)){ $('lsPrice').value = String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','); $('lsVat').value = String(c.vat); upd(); }
+  });
+  $('lsOk').addEventListener('click', () => { Object.assign(cur.lines[i], read()); closeSheet(); });
+  $('lsDel').addEventListener('click', () => { cur.lines.splice(i, 1); sheetOnClose = null; _closeSheet(); renderLines(); });
+  $('lsCat').addEventListener('click', () => {
+    const t = read(); if(!t.desc.trim()){ alert('Önce bir açıklama yazın.'); return; }
+    const cat = S().catalog, px = fromMode(num(t.price), num(t.vat), cur.vatMode);
+    const ex = cat.find(x => x.desc.toLowerCase() === t.desc.trim().toLowerCase());
+    if(ex) Object.assign(ex, {px, vat:num(t.vat)}); else cat.push({id:uid(), desc:t.desc.trim(), px, vat:num(t.vat)});
+    persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi');
+  });
+  setTimeout(() => { const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
+}
+$('lines').addEventListener('click', e => { const r = e.target.closest('[data-li]'); if(r) openLineSheet(+r.dataset.li); });
 
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 window.newInvoice = newInvoice;
 window.__fatura = {db:() => db, makePdf, totals, margin, idb};
 renderHeader();
-if(/[?&]demo\b/.test(location.search) && !db.invoices.length && !db.purchases.length){ show('list'); loadDemo(); }
-else show(db.settings.name ? 'list' : 'set');
+if(/[?&]demo\b/.test(location.search) && !db.invoices.length && !db.purchases.length){ show('home'); loadDemo(); }
+else show(db.settings.name ? 'home' : 'set');
 if(!db.settings.name) toast('Hoş geldiniz! Önce firma bilgilerinizi girin.');
 </script>
 </body>
