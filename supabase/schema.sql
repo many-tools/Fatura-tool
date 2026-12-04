@@ -8,11 +8,18 @@
 create table if not exists public.garages (
   id          uuid primary key default gen_random_uuid(),
   name        text not null,
-  plan        text not null default 'basis' check (plan in ('basis','pro')),
+  plan        text not null default 'basis',
   active      boolean not null default true,
   note        text,
   created_at  timestamptz not null default now()
 );
+
+-- Uitbreidingen (veilig bij opnieuw uitvoeren)
+alter table public.garages add column if not exists sector text not null default 'garage';
+alter table public.garages drop constraint if exists garages_plan_check;
+alter table public.garages add constraint garages_plan_check check (plan in ('basis','pro','gratis'));
+alter table public.garages drop constraint if exists garages_sector_check;
+alter table public.garages add constraint garages_sector_check check (sector in ('garage','bouw'));
 
 create table if not exists public.members (
   user_id     uuid primary key references auth.users(id) on delete cascade,
@@ -31,7 +38,7 @@ create table if not exists public.admins (
 -- Eén rij per item; verwijderen = deleted = true (zo synchroniseren andere apparaten mee).
 create table if not exists public.records (
   garage_id   uuid not null references public.garages(id) on delete cascade,
-  kind        text not null check (kind in ('settings','customer','invoice','purchase','vehicle')),
+  kind        text not null,
   id          text not null,
   data        jsonb,
   deleted     boolean not null default false,
@@ -39,6 +46,8 @@ create table if not exists public.records (
   updated_by  uuid default auth.uid(),
   primary key (garage_id, kind, id)
 );
+alter table public.records drop constraint if exists records_kind_check;
+alter table public.records add constraint records_kind_check check (kind in ('settings','customer','invoice','purchase','vehicle','hour'));
 create index if not exists records_sync_idx on public.records(garage_id, updated_at);
 
 -- updated_at altijd door de server laten zetten
@@ -73,7 +82,7 @@ $$;
 create or replace function public.my_context() returns json
 language sql stable security definer set search_path = public as $$
   select json_build_object(
-    'garage_id', g.id, 'garage_name', g.name, 'plan', g.plan, 'active', g.active,
+    'garage_id', g.id, 'garage_name', g.name, 'plan', g.plan, 'sector', g.sector, 'active', g.active,
     'role', m.role, 'is_admin', public.is_admin())
   from (select auth.uid() as uid) u
   left join public.members m on m.user_id = u.uid
@@ -81,11 +90,12 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- ---------- Beheerfuncties (alleen voor beheerders) ----------
+drop function if exists public.admin_overview();
 create or replace function public.admin_overview()
-returns table (id uuid, name text, plan text, active boolean, note text, created_at timestamptz,
+returns table (id uuid, name text, plan text, sector text, active boolean, note text, created_at timestamptz,
                users text, invoices bigint, last_activity timestamptz)
 language sql stable security definer set search_path = public as $$
-  select g.id, g.name, g.plan, g.active, g.note, g.created_at,
+  select g.id, g.name, g.plan, g.sector, g.active, g.note, g.created_at,
     (select string_agg(m.email, ', ' order by m.email) from public.members m where m.garage_id = g.id),
     (select count(*) from public.records r where r.garage_id = g.id and r.kind = 'invoice' and not r.deleted),
     (select max(r.updated_at) from public.records r where r.garage_id = g.id)

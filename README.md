@@ -52,3 +52,19 @@ In `presets/<naam>/` staan de voorinstellingen voor een klant (`preset.json`, `l
 - `supabase/make_admin.sql`: maakt een gebruiker beheerder.
 - `supabase/config.json`: Project URL en publishable key (openbaar, hoort in de app).
 - Beheer in de app: Menu → Yönetim (garages aanmaken, gebruikers koppelen, blokkeren, pakket).
+
+## Bouw / zzp-modus
+
+In *Ayarlar → İş kolu* kies je **Oto tamir / garaj** of **İnşaat / ZZP**. In de bouwmodus:
+
+- **Tarieven per eenheid**: uur, dag, m², strekkende meter (m¹), m³, stuk, km, en een vaste prijs (post / aanneemsom). Op de PDF staat de eenheid achter het aantal ("40 uur", "12 m²").
+- **Termijnfacturen**: een percentage of bedrag van de aanneemsom ("Termijn 1: 30% van de aanneemsom van € 10.000,00").
+- **Meerwerk / minderwerk**, materiaal, reiskosten, huur materieel en afvoer bouwafval als snelle regels.
+- **Btw verlegd** per klant (aannemer): geen btw op de factuur, de tekst "Btw verlegd naar … btw-nummer …", in het btw-overzicht bij rubriek 1e.
+- **G-rekening**: percentage per klant; de factuur splitst het bedrag over de G-rekening en de gewone rekening.
+- **Project**: projectnaam, werkadres, referentie/ordernummer van de aannemer en de periode (met weeknummers).
+- **Urenregistratie** (tab *Saatler*): per dag uren of dagen per klant/project invoeren en daarna in één keer factureren: per week, per dag of als één regel.
+
+Demo's: `/bouw/?demo` (fictief bedrijf) en `/hid/?demo`.
+
+Na deze versie moet `supabase/schema.sql` opnieuw worden uitgevoerd (urenregistratie, pakket *Gratis*, branche per account).

@@ -96,6 +96,9 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
   background:linear-gradient(90deg,var(--eu) 0 20px,var(--kt) 20px);padding-left:30px;border:1.5px solid rgba(0,0,0,.3)}
 #vPlate:focus,#bePlate:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(29,37,44,.15)}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
+body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
+.rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.hrow .main .t small{font-weight:400;color:var(--mut)}
 .plate-row{display:flex;gap:6px}.plate-row input{flex:1;min-width:0}
 
 /* Factuurregels */
@@ -302,8 +305,9 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     </div>
     <div class="actions">
       <button class="act" data-new="invoice"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span>Fatura</button>
-      <button class="act" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
+      <button class="act garage-only" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
       <button class="act" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
+      <button class="act bouw-only" data-go="hours"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Saat gir</button>
     </div>
     <div class="h3row"><h3>Bugün bakılacaklar</h3></div>
     <div class="todo" id="todo"></div>
@@ -365,11 +369,16 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <label>Müşterinin IBAN'ı (otomatik tahsilat için)</label><input id="cIban" autocomplete="off" style="text-transform:uppercase">
       </div>
       <button class="addcat" id="custMoreBtn">+ Diğer bilgiler (ilgili kişi, KDV no, IBAN)</button>
+      <div class="bouw-only" id="custBouw">
+        <label class="check"><input type="checkbox" id="cRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
+        <div class="rev-note hide" id="cRevNote">Faturada KDV gösterilmez, "btw verlegd" yazılır. Müşterinin KDV numarası gerekli.</div>
+        <label>G-hesabına (G-rekening) ödenecek %</label><input id="cGpct" inputmode="decimal" placeholder="0">
+      </div>
       <label class="check"><input type="checkbox" id="cKeep" checked><span>Müşteriyi adres listesine kaydet</span></label>
       <button class="btn sec sm" id="cSaveOnly">Şimdi listeye kaydet</button>
     </div>
 
-    <div class="card">
+    <div class="card garage-only" id="vehCard">
       <h2>Araç</h2>
       <div class="chips" id="vChips"></div>
       <div class="row">
@@ -382,8 +391,19 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Şasi no (VIN)</label><input id="vVin" autocomplete="off" style="text-transform:uppercase" maxlength="17"></div>
         <div><label>APK bitiş tarihi</label><input id="vApk" type="date"></div>
       </div>
-      <div class="btns"><button class="btn ok" id="custDone">Tamam</button></div>
     </div>
+    <div class="card bouw-only" id="projCard">
+      <h2>Proje / iş</h2>
+      <div class="chips" id="pChips"></div>
+      <label>Proje adı</label><input id="pName" list="projList" autocomplete="off" placeholder="Bijv. Nieuwbouw 12 woningen Zaandam">
+      <label>İş adresi (werkadres)</label><input id="pAddr" autocomplete="off" placeholder="Straat + huisnummer, plaats">
+      <label>Müşterinin referansı / sipariş no</label><input id="pRef" autocomplete="off" placeholder="Bijv. werknummer of inkoopordernummer">
+      <div class="row">
+        <div><label>Dönem başı</label><input type="date" id="pFrom"></div>
+        <div><label>Dönem sonu</label><input type="date" id="pTo"></div>
+      </div>
+    </div>
+    <div class="btns" style="margin:0 0 12px"><button class="btn ok" id="custDone">Tamam</button></div>
     </div>
 
     <div class="card hide" id="orderCard">
@@ -404,7 +424,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card">
       <div class="h2row"><h2 id="linesTitle">Kalemler</h2><span class="muted" id="priceMode"></span></div>
       <div class="hide"><select id="buySel"></select><select id="catSel"></select><div class="chips" id="quick"></div></div>
-      <datalist id="descList"></datalist>
+      <datalist id="descList"></datalist><datalist id="projList"></datalist>
       <div id="lines"></div>
       <div class="add3"><button id="addLine">+ Kalem</button><button id="addBuy">+ Alıştan</button><button id="addCat">+ Listeden</button></div>
       <button class="addcat" id="discToggle">+ Toplam indirim</button>
@@ -470,8 +490,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Fatura no</label><input id="beRef" autocomplete="off"></div>
         <div><label>Tarih</label><input type="date" id="beDate"></div>
       </div>
-      <label>Plaka (hangi araç için, isteğe bağlı)</label>
-      <input id="bePlate" autocomplete="off" style="text-transform:uppercase">
+      <div class="garage-only"><label>Plaka (hangi araç için, isteğe bağlı)</label>
+      <input id="bePlate" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="bouw-only"><label>Proje (hangi iş için, isteğe bağlı)</label>
+      <input id="beProj" list="projList" autocomplete="off"></div>
     </div>
     <div class="card">
       <h2>Belge (tarama)</h2>
@@ -583,6 +605,27 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
   </section>
 
+  <!-- SAATLER -->
+  <section id="v-hours" class="hide">
+    <div class="card">
+      <h2 id="hTitle">Saat / gün gir</h2>
+      <div class="row">
+        <div><label>Tarih</label><input type="date" id="hDate"></div>
+        <div><label>Süre</label><input id="hQty" inputmode="decimal" placeholder="8"></div>
+        <div><label>Birim</label><select id="hUnit"></select></div>
+      </div>
+      <label>Müşteri (yüklenici / işveren)</label>
+      <input id="hCust" list="custList2" autocomplete="off" placeholder="Bijv. Bouwbedrijf Van Dijk B.V."><datalist id="custList2"></datalist>
+      <label>Proje / iş</label><input id="hProj" list="projList" autocomplete="off" placeholder="Bijv. Nieuwbouw Kerkstraat">
+      <label>Açıklama (isteğe bağlı, Hollandaca)</label><input id="hDesc" autocomplete="off" placeholder="Bijv. Stucwerk 1e verdieping">
+      <div class="btns"><button class="btn" id="hSave">Kaydet</button><button class="btn sec hide" id="hCancel">Vazgeç</button><button class="btn del hide" id="hDel">Sil</button></div>
+    </div>
+    <div class="sec-h">Faturalanmamış</div>
+    <div class="card list" id="hOpen"></div>
+    <div class="sec-h">Son kayıtlar</div>
+    <div class="card list" id="hList"></div>
+  </section>
+
   <!-- ARAÇLAR -->
   <section id="v-cars" class="hide">
     <input class="search" id="carq" type="search" placeholder="Ara: plaka, marka, müşteri…">
@@ -613,7 +656,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card">
       <h2>Yeni garaj</h2>
       <div class="row"><div style="flex:2"><label>Garaj adı</label><input id="adName" placeholder="Garage …"></div>
-        <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option></select></div></div>
+        <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option><option value="gratis">Gratis</option></select></div></div>
+      <label>İş kolu</label><select id="adSector"><option value="garage">Oto tamir / garaj</option><option value="bouw">İnşaat / ZZP</option></select>
       <div class="btns"><button class="btn" id="adCreate">Garaj oluştur</button></div>
     </div>
     <div class="h3row"><h3>Garajlar</h3><button class="link" id="adReload">Yenile</button></div>
@@ -641,6 +685,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="row"><div><label>Telefon</label><input id="cePhone" type="tel"></div><div><label>E-posta</label><input id="ceMail" type="email"></div></div>
       <label>KDV numarası</label><input id="ceVat">
       <label>IBAN (otomatik tahsilat)</label><input id="ceIban" style="text-transform:uppercase">
+      <div class="bouw-only">
+        <label class="check"><input type="checkbox" id="ceRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
+        <label>G-hesabına (G-rekening) ödenecek %</label><input id="ceGpct" inputmode="decimal" placeholder="0">
+      </div>
       <div class="btns">
         <button class="btn" id="ceSave">Kaydet</button>
         <button class="btn sec" id="ceNewInv">Yeni fatura</button>
@@ -663,6 +711,11 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <button class="btn sec sm" id="accMigrate">Bu cihazdaki eski verileri aktar</button>
         <button class="btn del sm" data-logout>Çıkış yap</button>
       </div>
+    </div>
+    <div class="card">
+      <h2>İş kolu</h2>
+      <div class="seg" id="sectorSeg"><button data-s="garage">Oto tamir / garaj</button><button data-s="bouw">İnşaat / ZZP</button></div>
+      <div class="muted" style="margin-top:6px">İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.</div>
     </div>
     <div class="card">
       <h2>Dil / Taal</h2>
@@ -697,6 +750,20 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Standart KDV %</label>
           <select id="sDefVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
         <div><label>Saat ücreti (€)</label><input id="sRate" inputmode="decimal"></div>
+      </div>
+      <div class="bouw-only">
+        <label>Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.</label>
+        <div class="row">
+          <div><label>Günlük ücret (€)</label><input id="sRdag" inputmode="decimal"></div>
+          <div><label>m² fiyatı (€)</label><input id="sRm2" inputmode="decimal"></div>
+          <div><label>Metre fiyatı (€)</label><input id="sRm1" inputmode="decimal"></div>
+        </div>
+        <div class="row">
+          <div><label>m³ fiyatı (€)</label><input id="sRm3" inputmode="decimal"></div>
+          <div><label>Adet fiyatı (€)</label><input id="sRst" inputmode="decimal"></div>
+          <div><label>Km ücreti (€)</label><input id="sRkm" inputmode="decimal"></div>
+        </div>
+        <label>G-hesabı IBAN (G-rekening, isteğe bağlı)</label><input id="sGIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
       </div>
       <div class="row">
         <div><label>Vade (gün)</label><input id="sTerm" type="number" inputmode="numeric" min="0"></div>
@@ -764,7 +831,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ana sayfa</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg>Belgeler</button>
   <button data-v="plus" class="plus" aria-label="Yeni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
+  <button data-v="hours" class="bouw-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Saatler</button>
+  <button data-v="cars" class="garage-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
   <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
 </nav>
 <div class="editbar hide" id="editBar">
@@ -832,7 +900,8 @@ let cloud = null, sb = null, cloudOn = false;
 const DEF = {
   name:'', addr:'', zip:'', city:'', phone:'', mail:'', web:'', kvk:'', vat:'', iban:'', ibanName:'',
   logo:'', color:'#1f3a5f', vatMode:'excl', defVat:21, rate:65, term:14, footer:'',
-  seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:''
+  seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:'',
+  sector:'garage', rates:{dag:0, m2:0, m1:0, m3:0, st:0, km:0.23}, gIban:''
 };
 let db = CLOUD ? migrateShape({}) : load();
 function load(){
@@ -846,6 +915,8 @@ function migrateShape(d){
   d.invoices = d.invoices || [];
   d.purchases = d.purchases || [];
   d.vehicles = d.vehicles || {};
+  d.hours = d.hours || [];
+  d.settings.rates = Object.assign({}, DEF.rates, d.settings.rates || {});
   return d;
 }
 function persist(){
@@ -853,6 +924,7 @@ function persist(){
   catch(e){ alert('Kaydedilemedi. Telefonun depolama alanı dolu olabilir veya logo çok büyük.'); return false; }
 }
 const S = () => db.settings;
+const BOUW = () => S().sector === 'bouw';
 
 /* ---------- Taal (TR/NL) ---------- */
 const LANGS = ['tr','nl','en'];
@@ -907,6 +979,17 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d
 const nlDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
+const L3 = (tr, nl, en) => LANG === 'nl' ? nl : LANG === 'en' ? en : tr;
+const UNITS = ['uur','dag','m2','m1','m3','st','km','post'];
+const UNIT_NL = {uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'st.', km:'km', post:'post'};
+const UNIT_UI = {tr:{uur:'saat', dag:'gün', m2:'m²', m1:'metre', m3:'m³', st:'adet', km:'km', post:'götürü'},
+  nl:{uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'stuks', km:'km', post:'post'},
+  en:{uur:'hours', dag:'days', m2:'m²', m1:'m', m3:'m³', st:'pcs', km:'km', post:'lump sum'}};
+const UNIT_OPT = {tr:{'':'—', uur:'saat', dag:'gün', m2:'m²', m1:'metre (m¹)', m3:'m³', st:'adet', km:'km', post:'götürü (post)'},
+  nl:{'':'—', uur:'uur', dag:'dag', m2:'m²', m1:'strekkende meter (m¹)', m3:'m³', st:'stuks', km:'km', post:'post (vaste prijs)'},
+  en:{'':'—', uur:'hours', dag:'days', m2:'m²', m1:'linear metre (m¹)', m3:'m³', st:'pieces', km:'km', post:'lump sum'}};
+const unitUi = u => u ? (UNIT_UI[LANG] || UNIT_UI.tr)[u] || u : '';
+const rateOf = u => u === 'uur' ? num(S().rate) : num((S().rates || {})[u]);
 const METHOD_NL = {pin:'pin', contant:'contant', overboeking:'bankoverschrijving', incasso:'automatische incasso'};
 const METHOD_LBL = {overboeking:'Rekening', contant:'Contant', pin:'Pin', incasso:'Automatische incasso'};
 
@@ -916,8 +999,8 @@ function lineDisc(l){ const g = lineGross(l), d = Math.abs(num(l.disc)); if(!d |
   return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : Math.abs(g) * d / 100) * Math.sign(g)); }
 function lineAmt(l){ return r2(lineGross(l) - lineDisc(l)); }
 function totals(inv){
-  const by = {};
-  for(const l of inv.lines){ const r = num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
+  const by = {}, rev = !!inv.reverse;
+  for(const l of inv.lines){ const r = rev ? 0 : num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
   const sum = r2(Object.values(by).reduce((a, b) => a + b, 0));
   let disc = 0; const d = num(inv.tdisc);
   if(d && sum) disc = r2(inv.tdt === 'eur' ? Math.sign(sum) * Math.min(Math.abs(sum), d) : sum * d / 100);
@@ -925,12 +1008,12 @@ function totals(inv){
   let base = 0, vat = 0;
   const rates = Object.keys(by).map(Number).sort((a,b) => b-a).map(r => {
     const g = by[r] * f; let b, v;
-    if(inv.vatMode === 'incl'){ const gross = r2(g); b = r2(gross / (1 + r/100)); v = r2(gross - b); }
+    if(inv.vatMode === 'incl' && !rev){ const gross = r2(g); b = r2(gross / (1 + r/100)); v = r2(gross - b); }
     else { b = r2(g); v = r2(b * r / 100); }
     base += b; vat += v;
     return {rate:r, base:b, vat:v};
   });
-  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat)};
+  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat), reverse:rev};
 }
 const typ = inv => inv.type || 'invoice';
 function isLate(inv){ return typ(inv) === 'invoice' && !inv.paid && inv.number && addDays(inv.date, inv.due) < today(); }
@@ -941,10 +1024,10 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
+const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours'];
 const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
 const TITLES = {admin:'Yönetim', list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
-  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok'};
+  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler'};
 let backView = 'home';
 function show(v){
   if(v !== 'edit') backView = v;
@@ -958,6 +1041,7 @@ function show(v){
   window.scrollTo(0,0);
   if(v === 'home') renderHome();
   if(v === 'admin') renderAdmin();
+  if(v === 'hours') renderHours();
   if(v === 'list') renderList();
   if(v === 'cust') renderCust();
   if(v === 'set') renderSet();
@@ -983,6 +1067,7 @@ function renderHeader(){
   $('hdrName').textContent = s.name || 'Fatura';
   $('homeAv').textContent = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   document.documentElement.style.setProperty('--c', s.color || '#1f3a5f');
+  document.body.classList.toggle('bouw', s.sector === 'bouw');
 }
 
 /* ---------- Lijst ---------- */
@@ -1003,7 +1088,7 @@ function renderList(){
     if(flt === 'open' && i.paid) return false;
     if(flt === 'paid' && !i.paid) return false;
     if(!q) return true;
-    return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin].join(' ').toLowerCase().includes(q);
+    return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin, (i.project || {}).name, (i.project || {}).ref].join(' ').toLowerCase().includes(q);
   });
   if(!db.invoices.length){ $('invList').innerHTML = '<div class="empty">Henüz belge yok.<br><br><button class="btn" onclick="newInvoice()">+ İlk faturayı oluştur</button></div>'; return; }
   if(!list.length){ $('invList').innerHTML = '<div class="empty">Sonuç bulunamadı.</div>'; return; }
@@ -1016,7 +1101,7 @@ function docRow(i){
       : (T === 'credit' ? '<span class="badge credit">Kredi</span> ' : '') +
         (i.paid ? `<span class="badge paid">${T === 'credit' ? 'Mahsup' : 'Ödendi'}</span>` : isLate(i) ? '<span class="badge late">Gecikmiş</span>' : '<span class="badge open">Açık</span>');
     return `<div class="it" data-id="${i.id}"><div class="main"><div class="t">${esc(i.customer.name || '—')}</div>
-      <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}</div></div>
+      <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}${i.project && i.project.name ? `<span>${esc(i.project.name)}</span>` : ''}${i.reverse ? '<span>verlegd</span>' : ''}</div></div>
       <div><div class="amt">${T === 'order' && !i.lines.length ? '' : eur(totals(i).total)}</div><div style="text-align:right">${st}</div></div></div>`;
 }
 $('invList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openInvoice(it.dataset.id); });
@@ -1026,8 +1111,8 @@ let cur = null;
 function blankInvoice(){
   const s = S();
   return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
-    customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:''},
-    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, lines:[],
+    customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:'',reverse:false,gpct:0},
+    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, project:{name:'',addr:'',ref:'',from:'',to:''}, gpct:0, lines:[],
     notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, created:new Date().toISOString() };
 }
 function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
@@ -1086,6 +1171,9 @@ function fillEditor(){
   const c = cur.customer;
   $('cName').value = c.name; $('cContact').value = c.contact; $('cAddr').value = c.addr; $('cZip').value = c.zip;
   $('cCity').value = c.city; $('cPhone').value = c.phone; $('cMail').value = c.mail; $('cVat').value = c.vat; $('cIban').value = c.iban || '';
+  $('cRev').checked = !!(c.reverse || cur.reverse); $('cGpct').value = num(cur.gpct || c.gpct) ? String(cur.gpct || c.gpct).replace('.', ',') : '';
+  const pj = cur.project || {}; $('pName').value = pj.name || ''; $('pAddr').value = pj.addr || ''; $('pRef').value = pj.ref || ''; $('pFrom').value = pj.from || ''; $('pTo').value = pj.to || '';
+  revState(); renderPChips(); renderProjList();
   $('vPlate').value = cur.vehicle.plate; $('vMake').value = cur.vehicle.make; $('vKm').value = cur.vehicle.km;
   $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
   $('paidBox').classList.toggle('hide', !cur.paid);
@@ -1102,7 +1190,11 @@ function readEditor(){
   cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
   cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
     zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
-    mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase() };
+    mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase(),
+    reverse:BOUW() && $('cRev').checked, gpct:BOUW() ? num($('cGpct').value) : 0 };
+  cur.reverse = cur.customer.reverse; cur.gpct = cur.customer.gpct;
+  cur.project = BOUW() ? {name:$('pName').value.trim(), addr:$('pAddr').value.trim(), ref:$('pRef').value.trim(), from:$('pFrom').value, to:$('pTo').value}
+    : (cur.project || {name:'',addr:'',ref:'',from:'',to:''});
   cur.vehicle = { plate:fmtPlate($('vPlate').value), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
     vin:$('vVin').value.trim().toUpperCase(), apk:$('vApk').value, year:vExtra.year, fuel:vExtra.fuel };
   cur.tdisc = num($('tDisc').value); cur.tdt = $('tDt').value;
@@ -1157,6 +1249,8 @@ $('vChips').addEventListener('click', e => {
 function applyCustomer(c){
   $('cName').value = c ? c.name : ''; $('cContact').value = c && c.contact || ''; $('cAddr').value = c && c.addr || ''; $('cZip').value = c && c.zip || '';
   $('cCity').value = c && c.city || ''; $('cPhone').value = c && c.phone || ''; $('cMail').value = c && c.mail || ''; $('cVat').value = c && c.vat || ''; $('cIban').value = c && c.iban || '';
+  $('cRev').checked = !!(c && c.reverse); $('cGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : ''; revState();
+  if(BOUW()){ const pr = c ? custProjects(c.name) : []; if(!$('pName').value && pr.length === 1){ $('pName').value = pr[0].name; $('pAddr').value = pr[0].addr || ''; } renderPChips(); }
   const cars = c ? custVehicles(c.name) : [];
   if(cars.length === 1 || (cars.length && !$('vPlate').value)){ const v = cars[0]; $('vPlate').value = v.plate || ''; $('vMake').value = v.make || ''; $('vVin').value = v.vin || ''; $('vApk').value = v.apk || ''; $('vKm').value = ''; }
   if(!c) ['vPlate','vMake','vKm','vVin','vApk'].forEach(id => $(id).value = '');
@@ -1182,7 +1276,32 @@ function pickCustomer(onPick){
 }
 $('cPick').addEventListener('click', () => pickCustomer(c => { applyCustomer(c); if(!c) $('cName').focus(); else { if($('vPlate').value.trim()) custOpen = false; renderCustSum(); toast(c.name + ' seçildi'); } }));
 $('cNew').addEventListener('click', () => { applyCustomer(null); $('cName').focus(); });
-$('cName').addEventListener('input', () => { custState(); renderVChips(); });
+$('cName').addEventListener('input', () => { custState(); renderVChips(); renderPChips(); });
+$('cRev').addEventListener('change', () => { revState(); renderLines(); });
+function revState(){ $('cRevNote').classList.toggle('hide', !$('cRev').checked); if($('cRev').checked){ $('custMore').classList.remove('hide'); $('custMoreBtn').classList.add('hide'); } }
+/* projecten per klant (uit facturen en uren) */
+function custProjects(name){
+  const m = new Map();
+  const put = (n, addr, d) => { if(!n) return; const k = n.trim().toLowerCase(), ex = m.get(k); if(!ex || d > ex.d) m.set(k, {name:n.trim(), addr:addr || (ex && ex.addr) || '', d}); else if(!ex.addr && addr) ex.addr = addr; };
+  db.invoices.filter(i => sameName(i.customer.name, name) && i.project).forEach(i => put(i.project.name, i.project.addr, i.date));
+  db.hours.filter(h => sameName(h.cust, name)).forEach(h => put(h.proj, '', h.date));
+  return [...m.values()].sort((a, b) => b.d.localeCompare(a.d));
+}
+function allProjects(){
+  const set = new Set(); db.invoices.forEach(i => i.project && i.project.name && set.add(i.project.name)); db.hours.forEach(h => h.proj && set.add(h.proj));
+  db.purchases.forEach(x => BOUW() && x.plate && set.add(x.plate)); return [...set].sort((a, b) => a.localeCompare(b));
+}
+function renderProjList(){ $('projList').innerHTML = allProjects().map(n => `<option value="${esc(n)}">`).join(''); }
+function renderPChips(){
+  if(!BOUW()){ $('pChips').innerHTML = ''; return; }
+  const pr = custProjects($('cName').value).slice(0, 6);
+  $('pChips').innerHTML = pr.map((x, k) => `<button class="chip" data-pj="${k}">${esc(x.name)}</button>`).join('');
+}
+$('pChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-pj]'); if(!b) return; const x = custProjects($('cName').value)[b.dataset.pj]; if(!x) return;
+  $('pName').value = x.name; $('pAddr').value = x.addr || ''; renderBuySel();
+});
+$('pName').addEventListener('change', () => renderBuySel());
 $('cSaveOnly').addEventListener('click', () => {
   readEditor(); const c = cur.customer;
   if(!c.name){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
@@ -1192,8 +1311,8 @@ $('cSaveOnly').addEventListener('click', () => {
 });
 
 /* Snelle regels: Nederlandse omschrijving op de factuur, Turks label in de app */
-const QUICK = [
-  ['İşçilik', 'Arbeidsloon', 'rate'],
+const QUICK_G = [
+  ['İşçilik', 'Arbeidsloon', 'uur'],
   ['APK', 'APK-keuring'],
   ['Yağ değişimi', 'Olie verversen'],
   ['Yağ filtresi', 'Oliefilter'],
@@ -1209,12 +1328,31 @@ const QUICK = [
   ['Ufak malzeme', 'Klein materiaal'],
   ['Milieu', 'Milieutoeslag'],
 ];
+/* bouw: [label TR, omschrijving NL, tarief-eenheid, eenheid op de regel, aantal] */
+const QUICK_B = [
+  ['İşçilik (saat)', 'Arbeidsloon', 'uur', 'uur'],
+  ['Günlük ücret', 'Dagloon', 'dag', 'dag'],
+  ['m² iş', 'Werkzaamheden per m²', 'm2', 'm2'],
+  ['Metre iş (m¹)', 'Werkzaamheden per strekkende meter', 'm1', 'm1'],
+  ['m³ iş', 'Werkzaamheden per m³', 'm3', 'm3'],
+  ['Adet işi', 'Werkzaamheden per stuk', 'st', 'st'],
+  ['Götürü (sabit fiyat)', 'Aanneemsom', null, 'post'],
+  ['Hakediş (taksit)', '*termijn'],
+  ['Ek iş (meerwerk)', 'Meerwerk', null, 'post'],
+  ['Eksik iş (minderwerk)', 'Minderwerk', null, 'post', -1],
+  ['Malzeme', 'Materiaal', null, 'post'],
+  ['Küçük malzeme', 'Klein materiaal', null, 'post'],
+  ['Yol masrafı (km)', 'Reiskosten', 'km', 'km'],
+  ['Alet / makine kirası', 'Huur materieel', null, 'dag'],
+  ['Moloz / konteyner', 'Afvoer bouwafval / container', null, 'post'],
+];
+const QUICK = () => BOUW() ? QUICK_B : QUICK_G;
 function renderCatSel(){
   const cat = S().catalog;
   $('catSel').classList.toggle('hide', !cat.length);
   $('catSel').innerHTML = '<option value="">+ Ürün listesinden ekle…</option>' +
     cat.slice().sort((a,b) => a.desc.localeCompare(b.desc)).map(c => `<option value="${c.id}">${esc(c.desc)} — ${eur(toMode(c.px, c.vat, cur.vatMode))}</option>`).join('');
-  $('descList').innerHTML = [...cat.map(c => c.desc), ...QUICK.map(q => q[1])].map(d => `<option value="${esc(d)}">`).join('');
+  $('descList').innerHTML = [...cat.map(c => c.desc), ...QUICK().filter(q => q[1][0] !== '*').map(q => q[1])].map(d => `<option value="${esc(d)}">`).join('');
 }
 function addLine(line){
   syncLines();
@@ -1229,26 +1367,27 @@ $('catSel').addEventListener('change', () => {
   openLineSheet(i);
 });
 function renderQuick(){
-  $('quick').innerHTML = QUICK.map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
+  $('quick').innerHTML = QUICK().map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
 }
 $('quick').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return; const q = QUICK[b.dataset.i];
+  const b = e.target.closest('.chip'); if(!b) return; const q = QUICK()[b.dataset.i];
   syncLines();
+  if(q[1] === '*termijn'){ openTermijn(); return; }
   let price = '';
-  if(q[2] === 'rate'){ const rate = num(S().rate); price = cur.vatMode === 'incl' ? r2(rate * (1 + S().defVat/100)) : rate; }
+  if(q[2]){ const rate = rateOf(q[2]); if(rate) price = cur.vatMode === 'incl' && !$('cRev').checked ? r2(rate * (1 + S().defVat/100)) : rate; }
   const empty = cur.lines.findIndex(l => !l.desc && !num(l.price));
-  const line = {desc:q[1], qty:1, price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
+  const line = {desc:q[1], qty:q[4] || 1, unit:q[3] || '', price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
   if(empty >= 0) cur.lines[empty] = line; else cur.lines.push(line);
   renderLines();
-  openLineSheet(empty >= 0 ? empty : cur.lines.length - 1);
+  openLineSheet(empty >= 0 ? empty : cur.lines.length - 1, false, BOUW());
 });
 function renderLines(){
   const rows = cur.lines.map((l, i) => {
     if(!String(l.desc || '').trim() && !num(l.price)) return '';
     const sub = [];
-    if(num(l.qty) !== 1) sub.push(`${nnum(num(l.qty))} × ${eur(num(l.price))}`);
+    if(num(l.qty) !== 1 || l.unit) sub.push(`${nnum(num(l.qty))}${l.unit ? ' ' + unitUi(l.unit) : ''} × ${eur(num(l.price))}`);
     const d = lineDisc(l); if(d) sub.push(`İndirim ${l.dt === 'eur' ? eur(d) : nnum(num(l.disc)) + '%'}`);
-    if(num(l.vat) !== num(S().defVat)) sub.push(`KDV ${num(l.vat)}%`);
+    if(num(l.vat) !== num(S().defVat) && !(BOUW() && $('cRev').checked)) sub.push(`KDV ${num(l.vat)}%`);
     const pr = profitText(l);
     return `<button class="lrow" data-li="${i}"><span class="q">${nnum(num(l.qty))}</span><span class="d">${esc(l.desc || '—')}${sub.length || pr ? `<small>${esc(sub.join(' · '))}${sub.length && pr ? ' · ' : ''}${pr}</small>` : ''}</span><span class="p num">${eur(lineAmt(l))}</span></button>`;
   }).join('');
@@ -1305,21 +1444,23 @@ $('lines').addEventListener('click', e => {
 });
 $('addLine').addEventListener('click', () => { cur.lines.push({desc:'', qty:1, price:'', vat:S().defVat, disc:'', dt:'pct'}); openLineSheet(cur.lines.length - 1, true); });
 function renderTotals(){
-  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
+  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value, reverse:BOUW() && $('cRev').checked});
   $('totBox').innerHTML = (t.disc ? `<div><span>Kalemler toplamı</span><span>${eur(t.lines)}</span></div><div><span>İndirim</span><span>${eur(-t.disc)}</span></div>` : '') +
     `<div><span>Ara toplam (KDV hariç)</span><span>${eur(t.base)}</span></div>` +
+    (t.reverse ? `<div><span>KDV devredildi (btw verlegd)</span><span>${eur(0)}</span></div>` : '') +
     t.rates.filter(r => r.rate > 0).map(r => `<div><span>KDV ${r.rate}%</span><span>${eur(r.vat)}</span></div>`).join('') +
     `<div class="g"><span>Toplam</span><span>${eur(t.total)}</span></div>` +
     (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
       return m ? `<div class="muted"><span>Tahmini kâr</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
   $('ebTot').textContent = eur(t.total);
-  $('ebLbl').textContent = cur.vatMode === 'incl' || true ? 'Toplam (KDV dahil)' : 'Toplam';
+  $('ebLbl').textContent = t.reverse ? 'Toplam (KDV devri)' : 'Toplam (KDV dahil)';
 }
 
 function validate(){
   if(!cur.customer.name){ alert('Müşteri adını girin.'); $('cName').focus(); return false; }
   if(!cur.lines.length && typ(cur) !== 'order'){ alert('En az bir kalem ekleyin.'); return false; }
   for(const l of cur.lines){ if(!l.desc){ alert('Her satıra bir açıklama yazın.'); return false; } }
+  if(cur.reverse && !cur.customer.vat && !isDocOnly(cur)){ alert('KDV devri için müşterinin KDV numarasını girin.'); custOpen = true; renderCustSum(); $('custMore').classList.remove('hide'); $('cVat').focus(); return false; }
   return true;
 }
 function saveCurrent(){
@@ -1328,7 +1469,7 @@ function saveCurrent(){
   if(!validate()){ if(!cur.customer.name){ custOpen = true; renderCustSum(); } renderLines(); return false; }
   if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); renderLines(); return false; }
   cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
-    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; return o; });
+    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; if(l.unit) o.unit = l.unit; return o; });
   if(!cur.number) cur.number = numberFor(cur, true);
   if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
   if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
@@ -1339,6 +1480,7 @@ function saveCurrent(){
   const idx = db.invoices.findIndex(i => i.id === cur.id);
   const copy = JSON.parse(JSON.stringify(cur));
   if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
+  if(cur.hourIds) db.hours.forEach(h => { if(cur.hourIds.includes(h.id)){ h.inv = cur.number; h.invId = cur.id; } });
   if(!persist()) return false;
   dDel.forEach(id => idb.del(id)); dNew = []; dDel = [];
   fillEditor();
@@ -1349,14 +1491,14 @@ $('bConvert').addEventListener('click', () => {
   if(!saveCurrent()) return; const q = cur;
   if(q.converted && !confirm(`Bu belge zaten faturaya dönüştürüldü (${q.converted}). Yine de yeni fatura yapılsın mı?`)) return;
   const qLines = q.lines.length ? q.lines : [{desc:'', qty:1, price:'', vat:S().defVat}];
-  cur = Object.assign(blankInvoice(), {customer:{...q.customer}, vehicle:{...q.vehicle}, lines:strLines(qLines),
+  cur = Object.assign(blankInvoice(), {customer:{...q.customer}, vehicle:{...q.vehicle}, project:{...(q.project || {})}, reverse:q.reverse, gpct:q.gpct, lines:strLines(qLines),
     notes:q.notes, tdisc:q.tdisc, tdt:q.tdt, vatMode:q.vatMode, fromQuote:q.id});
   fillEditor(); show('edit'); toast('Fatura hazır — kontrol edip kaydedin');
 });
 $('bCredit').addEventListener('click', () => {
   const o = cur;
   if(!confirm(`Fatura ${o.number} için kredi faturası (creditnota) oluşturulsun mu?\n\nTüm kalemler eksi olarak kopyalanır. Kısmi iade için satırları değiştirebilirsiniz.`)) return;
-  cur = Object.assign(blankInvoice(), {type:'credit', ref:o.number, customer:{...o.customer}, vehicle:{...o.vehicle},
+  cur = Object.assign(blankInvoice(), {type:'credit', ref:o.number, customer:{...o.customer}, vehicle:{...o.vehicle}, project:{...(o.project || {})}, reverse:o.reverse, gpct:0,
     lines:strLines(o.lines.map(({src, cost, ...l}) => ({...l, qty:-num(l.qty)}))), tdisc:o.tdisc, tdt:o.tdt, vatMode:o.vatMode});
   fillEditor(); show('edit');
 });
@@ -1365,7 +1507,7 @@ $('bPdf').addEventListener('click', () => { if(saveCurrent()) downloadPdf(cur); 
 $('bBack').addEventListener('click', () => { cleanupDoc(); show(backView || 'home'); });
 $('bCopy').addEventListener('click', () => {
   const src = cur; const s = S();
-  cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, complaint:src.complaint || '', customer:{...src.customer}, vehicle:{...src.vehicle, km:''},
+  cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, complaint:src.complaint || '', customer:{...src.customer}, vehicle:{...src.vehicle, km:''}, project:{...(src.project || {}), from:'', to:''}, reverse:src.reverse, gpct:src.gpct,
     lines:strLines(src.lines.map(({src, ...l}) => l)), notes:src.notes, tdisc:src.tdisc, tdt:src.tdt, vatMode:src.vatMode});
   fillEditor(); show('edit'); toast('Kopya oluşturuldu — henüz kaydedilmedi');
 });
@@ -1377,6 +1519,7 @@ $('bDel').addEventListener('click', () => {
   (gone.files || []).forEach(f => idb.del(f.id)); dNew = []; dDel = [];
   db.invoices = db.invoices.filter(i => i.id !== gone.id);
   db.invoices.forEach(i => { if(i.converted === gone.number) delete i.converted; if(i.creditedBy === gone.number) delete i.creditedBy; });
+  db.hours.forEach(h => { if(h.invId === gone.id){ delete h.inv; delete h.invId; } });
   persist(); toast('Silindi'); show('list');
 });
 
@@ -1392,7 +1535,7 @@ function renderCust(){
     const inv = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase());
     const tot = inv.reduce((s,i) => s + totals(i).total, 0);
     return `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.name)}</div>
-      <div class="s">${esc([c.city, c.phone].filter(Boolean).join(' · ') || '—')}</div></div>
+      <div class="s">${esc([c.city, c.phone, c.reverse ? 'btw verlegd' : ''].filter(Boolean).join(' · ') || '—')}</div></div>
       <div class="amt">${inv.length} fatura<div class="muted" style="font-weight:400">${eur(tot)}</div></div></div>`;
   }).join('') || '<div class="empty">Sonuç bulunamadı.</div>';
 }
@@ -1405,6 +1548,7 @@ function custForm(c){
   $('ceTitle').textContent = c ? 'Müşteri düzenle' : 'Yeni müşteri';
   $('ceName').value = c ? c.name : ''; $('ceContact').value = c && c.contact || ''; $('ceAddr').value = c && c.addr || ''; $('ceZip').value = c && c.zip || '';
   $('ceCity').value = c && c.city || ''; $('cePhone').value = c && c.phone || ''; $('ceMail').value = c && c.mail || ''; $('ceVat').value = c && c.vat || ''; $('ceIban').value = c && c.iban || '';
+  $('ceRev').checked = !!(c && c.reverse); $('ceGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : '';
   const n = c ? db.invoices.filter(i => sameName(i.customer.name, c.name)).length : 0;
   $('ceInfo').textContent = n ? `${n} fatura/teklif.` : '';
   const cars = c ? custVehicles(c.name) : [];
@@ -1420,7 +1564,8 @@ $('ceSave').addEventListener('click', () => {
     curCust = {id:uid(), name}; db.customers.push(curCust);
   } else if(db.customers.some(c => c !== curCust && sameName(c.name, name))){ alert('Bu isimde bir müşteri zaten var.'); return; }
   Object.assign(curCust, {name, contact:$('ceContact').value.trim(), addr:$('ceAddr').value.trim(), zip:$('ceZip').value.trim().toUpperCase(),
-    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase()});
+    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase(), reverse:$('ceRev').checked, gpct:num($('ceGpct').value)});
+  if(curCust.reverse && !curCust.vat) alert('KDV devri için müşterinin KDV numarasını girin.');
   persist(); toast('Müşteri kaydedildi'); const keep = curCust; renderCust(); custForm(keep);
 });
 $('ceDel').addEventListener('click', () => {
@@ -1444,10 +1589,14 @@ function renderSet(){
   $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
   $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
+  [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
+  const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
+  $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km);
+  $('sGIban').value = s.gIban || '';
   renderCatView();
   $('sLang').value = LANG;
   $('accCard').classList.toggle('hide', !cloudOn); $('demoCard').classList.toggle('hide', !!CLOUD);
-  if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${cloud.plan === 'pro' ? 'Pro' : 'Basis'}`; showSyncInfo(); }
+  if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${PLAN_LBL[cloud.plan] || 'Basis'}`; showSyncInfo(); }
   $('sAcName').value = s.acName || ''; $('sAcMail').value = s.acMail || '';
   $('sNumFmt').value = s.numFmt || 'year'; $('sMethod').value = s.method || 'overboeking';
   $('sNextInfo').textContent = s.numFmt === 'plain'
@@ -1458,6 +1607,10 @@ function renderSet(){
   $('sLogoDel').classList.toggle('hide', !s.logo);
   $('lastBackup').textContent = s.lastBackup ? 'Son yedek: ' + nlDate(s.lastBackup) : 'Henüz yedek indirilmedi.';
 }
+$('sectorSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || b.dataset.s === (S().sector || 'garage')) return;
+  S().sector = b.dataset.s; if(persist()){ renderHeader(); renderSet(); toast(b.dataset.s === 'bouw' ? 'İnşaat / ZZP modu' : 'Garaj modu'); }
+});
 $('vatModeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; setVatMode = b.dataset.m;
   [...$('vatModeSeg').children].forEach(x => x.classList.toggle('on', x === b)); });
 $('sSave').addEventListener('click', () => {
@@ -1468,6 +1621,8 @@ $('sSave').addEventListener('click', () => {
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
   s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value;
+  s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value)};
+  s.gIban = $('sGIban').value.replace(/\s/g, '').toUpperCase();
   const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
   if(persist()){ renderHeader(); renderSet(); toast('Ayarlar kaydedildi'); }
 });
@@ -1544,6 +1699,9 @@ function dl(blob, name){
 
 /* ---------- PDF (Nederlands) ---------- */
 function hexRgb(h){ const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = parseInt(m ? m[1] : '1f3a5f', 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+function isoWeek(iso){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const w1 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7); }
+function periodWeeks(a, b){ if(!a) return ''; const wa = isoWeek(a), wb = b ? isoWeek(b) : wa; return wa === wb ? ` (week ${wa})` : ` (week ${wa}–${wb})`; }
 function makePdf(inv){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({unit:'mm', format:'a4'});
@@ -1587,6 +1745,7 @@ function makePdf(inv){
   font('bold', 8.5, grey); doc.text(T === 'quote' ? 'OFFERTE VOOR' : T === 'order' ? 'OPDRACHTGEVER' : 'FACTUUR AAN', M, y);
   font('normal', 10.5);
   const cl = [c.name, c.contact && 't.a.v. ' + c.contact, c.addr, [c.zip, c.city].filter(Boolean).join(' '), c.vat && 'Btw-nr: ' + c.vat].filter(Boolean);
+  const rev = !!inv.reverse, pj = inv.project || {};
   cl.forEach((l, i) => { if(i === 0) font('bold', 10.5); else font('normal', 10); doc.text(doc.splitTextToSize(l, 85)[0], M, y + 5.5 + i * 5); });
 
   const meta = T === 'order' ? [['Werkordernummer', inv.number], ['Datum', nlDate(inv.date)]]
@@ -1602,6 +1761,15 @@ function makePdf(inv){
   const mx = 118;
   meta.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, mx, y + 5.5 + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - mx - 32)[0], R, y + 5.5 + i * 5, {align:'right'}); });
   y += 5.5 + Math.max(cl.length, meta.length) * 5 + 8;
+
+  // Project / werk (bouw)
+  const pr = [['Project', pj.name], ['Werkadres', pj.addr], ['Uw referentie', pj.ref],
+    ['Periode', pj.from || pj.to ? (pj.from && pj.to && pj.from !== pj.to ? `${nlDate(pj.from)} t/m ${nlDate(pj.to)}` : nlDate(pj.from || pj.to)) + periodWeeks(pj.from, pj.to) : '']].filter(x => x[1]);
+  if(pr.length){
+    doc.setFillColor(246,248,251); doc.rect(M, y - 4.5, R - M, pr.length * 5 + 4, 'F');
+    pr.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, M + 3, y + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - M - 38)[0], M + 33, y + i * 5); });
+    y += pr.length * 5 + 6;
+  }
 
   const footerY = H - 22;
   // Werkorder: klacht
@@ -1621,7 +1789,7 @@ function makePdf(inv){
     doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F');
     font('bold', 9, [255,255,255]);
     doc.text('Omschrijving', X.desc, y + 5.4); doc.text('Aantal', X.qty, y + 5.4, {align:'right'});
-    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); doc.text('Btw', X.vat, y + 5.4, {align:'right'});
+    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); if(!rev) doc.text('Btw', X.vat, y + 5.4, {align:'right'});
     if(hasDisc) doc.text('Korting', X.disc, y + 5.4, {align:'right'});
     doc.text('Bedrag', X.amt, y + 5.4, {align:'right'});
     y += 8;
@@ -1635,9 +1803,9 @@ function makePdf(inv){
     if(i % 2 === 1){ doc.setFillColor(246,248,251); doc.rect(M, y, R - M, h, 'F'); }
     font('normal', 9.8);
     doc.text(d, X.desc, y + 4.8);
-    doc.text(nnum(l.qty), X.qty, y + 4.8, {align:'right'});
+    doc.text(nnum(l.qty) + (l.unit ? ' ' + (UNIT_NL[l.unit] || l.unit) : ''), X.qty, y + 4.8, {align:'right'});
     doc.text(eur(l.price), X.price, y + 4.8, {align:'right'});
-    doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
+    if(!rev) doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
     if(hasDisc && lineDisc(l)) doc.text(l.dt === 'eur' ? eur(-lineDisc(l)) : '-' + nnum(l.disc) + '%', X.disc, y + 4.8, {align:'right'});
     doc.text(eur(lineAmt(l)), X.amt, y + 4.8, {align:'right'});
     y += h;
@@ -1658,7 +1826,8 @@ function makePdf(inv){
     rowsT.push([`Korting${inv.tdt === 'eur' ? '' : ' ' + nnum(inv.tdisc) + '%'}`, eur(-t.disc)]);
   }
   rowsT.push(['Subtotaal excl. btw', eur(t.base)]);
-  t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
+  if(rev) rowsT.push(['Btw verlegd', eur(0)]);
+  else t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
   const needT = rowsT.length * 5.5 + 14;
   if(y + needT > footerY - 4){ doc.addPage(); y = M; }
   y += 5;
@@ -1685,6 +1854,8 @@ function makePdf(inv){
   }
   // Betaling + opmerking
   const blocks = [];
+  if(rev) blocks.push(['bold2', `Btw verlegd naar ${c.name}${c.vat ? ', btw-nummer ' + c.vat : ''}.${s.vat ? ' Ons btw-nummer: ' + s.vat + '.' : ''}`]);
+  const gp = num(inv.gpct), gAmt = gp > 0 && s.gIban && T === 'invoice' ? r2(t.total * gp / 100) : 0;
   if(T === 'order'){
     blocks.push(['normal', 'Opdrachtgever geeft hierbij opdracht tot het uitvoeren van bovenstaande werkzaamheden. Aanvullende werkzaamheden worden alleen na overleg met de opdrachtgever uitgevoerd.']);
   } else if(T === 'quote'){
@@ -1699,17 +1870,22 @@ function makePdf(inv){
     blocks.push(['normal', `Het totaalbedrag van ${eur(t.total)} wordt omstreeks ${nlDate(addDays(inv.date, inv.due))} automatisch afgeschreven van uw rekening${c.iban ? ' ' + c.iban : ''}, o.v.v. factuurnummer ${inv.number}.`]);
   } else if(inv.method === 'contant' || inv.method === 'pin'){
     blocks.push(['normal', `Wij verzoeken u het totaalbedrag van ${eur(t.total)} ${inv.method === 'pin' ? 'per pin' : 'contant'} te voldoen, o.v.v. factuurnummer ${inv.number}.`]);
+  } else if(gAmt){
+    const who = s.ibanName || s.name;
+    blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} als volgt te voldoen, onder vermelding van factuurnummer ${inv.number}:`]);
+    blocks.push(['normal', `•  ${eur(gAmt)} (${nnum(gp)}%) op onze G-rekening ${s.gIban}${who ? ' t.n.v. ' + who : ''}\n•  ${eur(r2(t.total - gAmt))} op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}`]);
   } else {
     const who = s.ibanName || s.name;
     blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}, onder vermelding van factuurnummer ${inv.number}.`]);
   }
   if(inv.notes) blocks.push(['normal', 'Opmerking: ' + inv.notes]);
   if(s.footer && !isDocOnly(inv)) blocks.push(['normal', s.footer]);
-  blocks.forEach(([st, txt]) => {
-    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+  blocks.forEach(([st0, txt]) => {
+    const st = st0 === 'bold2' ? 'bold' : st0, cc = st0 === 'bold' ? [21,128,61] : dark;
+    font(st, 9.5, cc);
     const lines = doc.splitTextToSize(txt, R - M);
     if(y + lines.length * 4.6 > footerY - 2){ doc.addPage(); y = M; }
-    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+    font(st, 9.5, cc);
     doc.text(lines, M, y); y += lines.length * 4.6 + 3;
   });
   // Werkorder: handtekening
@@ -1862,7 +2038,7 @@ function fmtPlate(p){
 }
 function renderBuySel(){
   if(!cur) return;
-  const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey($('vPlate').value);
+  const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey(BOUW() ? $('pName').value : $('vPlate').value);
   const opts = [];
   for(const pu of db.purchases) for(const l of pu.lines){
     const key = pu.id + ':' + l.id;
@@ -1910,7 +2086,7 @@ const isSavedBuy = () => db.purchases.some(x => x.id === pcur.id);
 const dstr = v => num(v) ? String(v).replace('.', ',') : '';
 function fillBuy(){
   $('beTitle').textContent = isSavedBuy() ? 'Alış faturası' : 'Yeni alış faturası';
-  $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate;
+  $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate; $('beProj').value = pcur.plate || ''; renderProjList();
   $('beEx').value = dstr(pcur.ex); $('beVat').value = dstr(pcur.vat); $('beVat').dataset.manual = num(pcur.vat) ? '1' : '';
   $('bePaid').checked = !!pcur.paid; $('beNotes').value = pcur.notes || '';
   $('supList').innerHTML = [...new Set(db.purchases.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
@@ -1919,7 +2095,7 @@ function fillBuy(){
 }
 function readBuy(){
   pcur.supplier = $('beSup').value.trim(); pcur.ref = $('beRef').value.trim(); pcur.date = $('beDate').value || today();
-  pcur.plate = fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
+  pcur.plate = BOUW() ? $('beProj').value.trim() : fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
   pcur.paid = $('bePaid').checked; pcur.notes = $('beNotes').value.trim();
 }
 function renderBLines(){
@@ -2073,7 +2249,7 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('');
 }
 $('menuList').addEventListener('click', e => {
@@ -2140,11 +2316,11 @@ $('exGo').addEventListener('click', async () => {
     if(wB) for(let k = 0; k < buys.length; k++){ $('exStatus').textContent = `Alış faturaları: ${k + 1}/${buys.length}`;
       for(const d of await purchaseDocs(buys[k])) add('Inkoopfacturen', d.name, d.blob); }
     if(wC){
-      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant','Kenteken','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
+      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant',BOUW() ? 'Project' : 'Kenteken','Btw verlegd','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
         ...sales.map(i => { const t = totals(i), v = r => (t.rates.find(x => x.rate === r) || {vat:0}).vat;
-          return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, i.vehicle.plate,
+          return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, BOUW() ? (i.project || {}).name || '' : i.vehicle.plate, i.reverse ? 'ja' : 'nee',
             dec(t.base), dec(v(21)), dec(v(9)), dec(t.vat), dec(t.total), i.paid ? 'ja' : 'nee', METHOD_LBL[i.method] || '', i.paid ? nlDate(i.paidDate) : '', i.ref || '']; })]));
-      zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer','Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
+      zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer',BOUW() ? 'Project' : 'Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
         ...buys.map(x => [nlDate(x.date), x.supplier, x.ref, x.plate, dec(x.ex), dec(x.vat), dec(num(x.ex) + num(x.vat)), x.paid ? 'ja' : 'nee', (x.files || []).length ? 'ja' : 'ONTBREEKT'])]));
     }
     if(wC) zip.file('Btw-overzicht.csv', vatCsv(from, to));
@@ -2168,6 +2344,18 @@ $('sAcSave').addEventListener('click', () => { S().acName = $('sAcName').value.t
 function menuItems(){
   const win = 60, apkN = apkDue(win).length, dunN = overdue().length, cars = allVehicles().length, st = stockItems();
   const stVal = st.reduce((a, x) => a + x.l.net * x.l.qty, 0);
+  if(BOUW()){ const oh = db.hours.filter(h => !h.inv);
+    return [
+    ['hours', '', 'Saatler', L3(`${oh.length} faturalanmamış kayıt`, `${oh.length} nog niet gefactureerd`, `${oh.length} not invoiced yet`)],
+    ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
+    ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
+    ['order', '📝', 'Yeni iş emri', L3('Opdrachtbon: işi yazılı onaylatın, foto, imza', 'Opdrachtbon: werk laten aftekenen, foto\'s, handtekening', 'Work order: get sign-off, photos, signature')],
+    ['dun', '💶', 'Ödeme hatırlatmaları', `${dunN} gecikmiş fatura`],
+    ['vat', '📊', 'KDV raporu', 'Çeyrek dönem KDV beyanı için'],
+    ['stock', '📦', 'Stok', `${st.length} parça · ${eur(stVal)}`],
+    ['exp', '📤', 'Muhasebeye gönder', 'Dönem seçin, ZIP ile e-posta'],
+    ['set', '⚙️', 'Ayarlar', 'Firma, fatura, dil, yedekleme'],
+  ].concat(cloud && cloud.is_admin ? [['admin', '', 'Yönetim', 'Garajlar, kullanıcılar, paketler']] : []); }
   return [
     ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
     ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
@@ -2428,11 +2616,101 @@ $('dunList').addEventListener('click', e => {
   const m = e.target.closest('[data-id]'); if(m) openInvoice(m.dataset.id);
 });
 
+
+/* ---------- Uren / dagen ---------- */
+let hEdit = null;
+const hKey = h => (h.cust || '').trim().toLowerCase() + '|' + (h.proj || '').trim().toLowerCase();
+function hoursSum(list){ const t = {}; list.forEach(h => t[h.unit] = (t[h.unit] || 0) + num(h.qty)); return Object.entries(t).map(([u, q]) => nnum(q) + ' ' + unitUi(u)).join(' · '); }
+const nextWorkday = iso => { let d = addDays(iso, 1); while([0, 6].includes(new Date(d + 'T12:00:00').getDay())) d = addDays(d, 1); return d; };
+function hReset(keep){
+  hEdit = null; $('hTitle').textContent = 'Saat / gün gir';
+  $('hQty').value = ''; $('hDesc').value = '';
+  if(!keep){ const last = db.hours.slice().sort((a, b) => (b.created || '').localeCompare(a.created || ''))[0];
+    $('hDate').value = today(); $('hCust').value = last ? last.cust : ''; $('hProj').value = last ? last.proj || '' : ''; $('hUnit').value = last ? last.unit : 'uur'; }
+  $('hCancel').classList.add('hide'); $('hDel').classList.add('hide'); $('hSave').textContent = 'Kaydet';
+}
+function renderHours(){
+  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr, uv = $('hUnit').value;
+  $('hUnit').innerHTML = ['uur','dag'].map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); if(uv) $('hUnit').value = uv;
+  if(!hEdit && !$('hDate').value) hReset(false);
+  $('custList2').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
+  renderProjList();
+  const groups = new Map();
+  db.hours.filter(h => !h.inv).forEach(h => { const k = hKey(h); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(h); });
+  $('hOpen').innerHTML = [...groups.entries()].map(([k, hs]) => {
+    const ds = hs.map(h => h.date).sort(), est = hs.reduce((a, h) => a + num(h.qty) * rateOf(h.unit), 0);
+    return `<div class="it hrow"><div class="main"><div class="t">${esc(hs[0].cust)}${hs[0].proj ? ` <small>· ${esc(hs[0].proj)}</small>` : ''}</div>
+      <div class="s">${esc(hoursSum(hs))} · ${nlDate(ds[0])}${ds.length > 1 && ds[ds.length - 1] !== ds[0] ? ' – ' + nlDate(ds[ds.length - 1]) : ''}</div></div>
+      <div class="acts"><div class="amt">${eur(est)}</div><button class="mini" data-hinv="${esc(k)}">Faturala</button></div></div>`;
+  }).join('') || '<div class="empty">Faturalanmamış kayıt yok.</div>';
+  const list = db.hours.slice().sort((a, b) => (b.date + (b.created || '')).localeCompare(a.date + (a.created || ''))).slice(0, 60);
+  $('hList').innerHTML = list.map(h => `<div class="it" data-hid="${h.id}"><div class="main"><div class="t">${nlDate(h.date)} · ${nnum(num(h.qty))} ${esc(unitUi(h.unit))}</div>
+    <div class="s">${esc([h.cust, h.proj, h.desc].filter(Boolean).join(' · '))}</div></div>${h.inv ? `<span class="badge paid">${esc(h.inv)}</span>` : '<div class="go">›</div>'}</div>`).join('')
+    || '<div class="empty">Henüz kayıt yok. Her gün çalıştığınız saatleri girin, ay sonunda tek tuşla faturalayın.</div>';
+}
+$('hSave').addEventListener('click', () => {
+  const qty = num($('hQty').value), cust = $('hCust').value.trim();
+  if(!qty){ alert('Süreyi girin (ör. 8).'); $('hQty').focus(); return; }
+  if(!cust){ alert('Müşteriyi girin.'); $('hCust').focus(); return; }
+  const rec = {date:$('hDate').value || today(), qty, unit:$('hUnit').value, cust, proj:$('hProj').value.trim(), desc:$('hDesc').value.trim()};
+  if(hEdit) Object.assign(hEdit, rec); else db.hours.push(Object.assign({id:uid(), created:new Date().toISOString()}, rec));
+  const wasEdit = !!hEdit;
+  if(!persist()) return;
+  toast(wasEdit ? 'Güncellendi' : 'Kaydedildi');
+  hReset(true); if(!wasEdit) $('hDate').value = nextWorkday(rec.date); else $('hDate').value = today();
+  renderHours();
+});
+$('hCancel').addEventListener('click', () => { hReset(false); renderHours(); });
+$('hDel').addEventListener('click', () => {
+  if(!hEdit || !confirm('Bu kayıt silinsin mi?')) return;
+  db.hours = db.hours.filter(h => h !== hEdit); persist(); hReset(false); renderHours(); toast('Silindi');
+});
+$('hList').addEventListener('click', e => {
+  const it = e.target.closest('[data-hid]'); if(!it) return; const h = db.hours.find(x => x.id === it.dataset.hid); if(!h) return;
+  if(h.inv){ if(h.invId) openInvoice(h.invId); return; }
+  hEdit = h; $('hTitle').textContent = 'Kaydı düzenle';
+  $('hDate').value = h.date; $('hQty').value = String(h.qty).replace('.', ','); $('hUnit').value = h.unit; $('hCust').value = h.cust; $('hProj').value = h.proj || ''; $('hDesc').value = h.desc || '';
+  $('hCancel').classList.remove('hide'); $('hDel').classList.remove('hide'); $('hSave').textContent = 'Güncelle';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+$('hOpen').addEventListener('click', e => {
+  const b = e.target.closest('[data-hinv]'); if(!b) return; const k = b.dataset.hinv;
+  openSheet('Nasıl faturalansın?', null, [
+    {label:'Haftalık satırlar (week 34: 40 saat)', fn:() => { closeSheet(); invoiceHours(k, 'week'); }},
+    {label:'Her gün ayrı satır', cls:'sec', fn:() => { closeSheet(); invoiceHours(k, 'day'); }},
+    {label:'Tek satır (toplam)', cls:'sec', fn:() => { closeSheet(); invoiceHours(k, 'sum'); }},
+  ]);
+});
+function invoiceHours(k, mode){
+  const hs = db.hours.filter(h => !h.inv && hKey(h) === k).sort((a, b) => a.date.localeCompare(b.date)); if(!hs.length) return;
+  const c = db.customers.find(x => sameName(x.name, hs[0].cust));
+  cur = blankInvoice();
+  if(c){ const {id, ...x} = c; Object.assign(cur.customer, x); cur.reverse = !!c.reverse; cur.gpct = num(c.gpct); } else cur.customer.name = hs[0].cust;
+  const from = hs[0].date, to = hs[hs.length - 1].date, pa = hs[0].proj ? (custProjects(hs[0].cust).find(p => sameName(p.name, hs[0].proj)) || {}).addr || '' : '';
+  cur.project = {name:hs[0].proj || '', addr:pa, ref:'', from, to};
+  const px = u => { const r = rateOf(u); return r ? String(cur.vatMode === 'incl' && !cur.reverse ? r2(r * (1 + S().defVat/100)) : r).replace('.', ',') : ''; };
+  const L = (desc, qty, unit) => ({desc, qty:String(r2(qty)).replace('.', ','), unit, price:px(unit), vat:S().defVat, disc:'', dt:'pct'});
+  const uniq = arr => [...new Set(arr.filter(Boolean))];
+  if(mode === 'day') cur.lines = hs.map(h => L(`${nlDate(h.date)}${h.desc ? ' – ' + h.desc : ''}`, num(h.qty), h.unit));
+  else if(mode === 'week'){
+    const g = new Map();
+    hs.forEach(h => { const key = h.date.slice(0, 4) + '-' + isoWeek(h.date) + '|' + h.unit; if(!g.has(key)) g.set(key, []); g.get(key).push(h); });
+    cur.lines = [...g.values()].map(w => { const ds = uniq(w.map(h => h.desc)).slice(0, 3);
+      return L(`Week ${isoWeek(w[0].date)}${ds.length ? ' – ' + ds.join(', ') : ''}`, w.reduce((a, h) => a + num(h.qty), 0), w[0].unit); });
+  } else {
+    const units = uniq(hs.map(h => h.unit)), ds = uniq(hs.map(h => h.desc)).slice(0, 3);
+    cur.lines = units.map(u => L(`Werkzaamheden${ds.length ? ' (' + ds.join(', ') + ')' : ''}`, hs.filter(h => h.unit === u).reduce((a, h) => a + num(h.qty), 0), u));
+  }
+  cur.hourIds = hs.map(h => h.id);
+  fillEditor(); show('edit'); toast(L3('Fatura hazır: kontrol edip kaydedin', 'Factuur klaar: controleer en sla op', 'Invoice ready: check and save'));
+}
+
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){
   const sales = db.invoices.filter(i => !isDocOnly(i) && i.number && i.date >= from && i.date <= to);
-  const r = {h:{b:0, v:0}, l:{b:0, v:0}, z:{b:0}, n:sales.length};
+  const r = {h:{b:0, v:0}, l:{b:0, v:0}, z:{b:0}, rv:0, n:sales.length};
   for(const i of sales) for(const x of totals(i).rates){
+    if(i.reverse){ r.z.b += x.base; r.rv += x.base; continue; }
     if(x.rate >= 21){ r.h.b += x.base; r.h.v += x.vat; } else if(x.rate > 0){ r.l.b += x.base; r.l.v += x.vat; } else r.z.b += x.base;
   }
   const buys = db.purchases.filter(x => x.date >= from && x.date <= to);
@@ -2446,7 +2724,7 @@ function renderVat(){
   $('vatBox').innerHTML = `<table class="vtab">
     <tr><td><span class="code">1a</span>Yüksek oran (21%)<br><span class="muted">Ciro ${E(r.h.b)}</span></td><td class="n">${E(r.h.v)}</td></tr>
     <tr><td><span class="code">1b</span>Düşük oran (9%)<br><span class="muted">Ciro ${E(r.l.b)}</span></td><td class="n">${E(r.l.v)}</td></tr>
-    <tr><td><span class="code">1e</span>0% / KDV'siz<br><span class="muted">Ciro ${E(r.z.b)}</span></td><td class="n">€ 0,00</td></tr>
+    <tr><td><span class="code">1e</span>0% / KDV'siz<br><span class="muted">Ciro ${E(r.z.b)}</span>${r.rv ? `<br><span class="muted">${L3('Bunun KDV devri (verlegd)', 'Waarvan btw verlegd', 'Of which reverse-charged')}: ${E(r.rv)}</span>` : ''}</td><td class="n">€ 0,00</td></tr>
     <tr><td><span class="code">5a</span>Ödenecek KDV (satış)</td><td class="n">${E(r.due)}</td></tr>
     <tr><td><span class="code">5b</span>İndirilecek KDV (alış faturaları)</td><td class="n">${E(-r.pv)}</td></tr>
     <tr class="tot"><td>${r.pay >= 0 ? 'Ödenecek KDV' : 'İade alınacak KDV'}</td><td class="n">${E(Math.abs(r.pay))}</td></tr>
@@ -2460,7 +2738,7 @@ function vatCsv(from, to){
   const r = vatReport(from, to);
   return csv([['Btw-overzicht', `${nlDate(from)} t/m ${nlDate(to)}`, ''], ['Rubriek', 'Omzet / grondslag', 'Btw'],
     ['1a Leveringen/diensten belast met hoog tarief', dec(r.h.b), dec(r.h.v)], ['1b Leveringen/diensten belast met laag tarief', dec(r.l.b), dec(r.l.v)],
-    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
+    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['   waarvan btw verlegd naar afnemer', dec(r.rv), ''], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
     ['5b Voorbelasting', dec(r.pb), dec(r.pv)], ['Totaal te betalen (+) / terug te vragen (-)', '', dec(r.pay)],
     ['Aantal verkoopfacturen', r.n, ''], ['Aantal inkoopfacturen', r.nb, '']]);
 }
@@ -2478,6 +2756,7 @@ function loadDemo(){
   if(!db.demo){ db.demoSeq = {}; SEQ_KEYS.forEach(k => db.demoSeq[k] = S()[k]); }
   db.demo = true;
   const d = n => addDays(today(), n), s = S();
+  if(BOUW()){ demoBouw(d, s); persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi'); return; }
   const C = [
     {name:'Ahmet Yılmaz', addr:'Kerkstraat 12', zip:'1012 AB', city:'Amsterdam', phone:'06-12345678', mail:'ahmet@example.com'},
     {name:'Jan de Vries', addr:'Dorpsweg 4', zip:'1511 KK', city:'Oostzaan', phone:'06-23456789', mail:'jan@example.com'},
@@ -2523,10 +2802,54 @@ function loadDemo(){
   Object.entries(V).forEach(([k, v]) => { db.vehicles[plateKey(v.plate)] = Object.assign(db.vehicles[plateKey(v.plate)] || {}, {plate:v.plate, make:v.make, apk:v.apk, year:v.year, fuel:v.fuel}); });
   persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi');
 }
+function demoBouw(d, s){
+  if(!num(s.rate)) s.rate = 37.5;
+  s.rates = Object.assign({dag:300, m2:32, m1:14, m3:0, st:0, km:0.23}, Object.fromEntries(Object.entries(s.rates || {}).filter(([k, v]) => num(v))));
+  const C = [
+    {name:'Bouwbedrijf Van Dijk B.V.', contact:'Afd. inkoop', addr:'Industrieweg 40', zip:'1521 ND', city:'Wormerveer', phone:'075-6401234', mail:'inkoop@vandijkbouw.example', vat:'NL812345678B01', reverse:true, gpct:35},
+    {name:'Aannemersbedrijf De Ruiter', addr:'Westzijde 210', zip:'1506 GE', city:'Zaandam', phone:'075-6159876', mail:'facturen@deruiter.example', vat:'NL856781234B01', reverse:true, gpct:0},
+    {name:'Fam. Bakker', addr:'Lindenlaan 7', zip:'1441 RT', city:'Purmerend', phone:'06-55443322', mail:'bakker@example.com'},
+  ].map(c => Object.assign({id:uid(), contact:'', addr:'', zip:'', city:'', phone:'', mail:'', vat:'', iban:'', reverse:false, gpct:0}, c));
+  db.customers.push(...C);
+  const plain = c => (({id, ...x}) => x)(c);
+  const rate = num(s.rate);
+  const mk = (type, c, date, lines, extra) => {
+    const inv = Object.assign(blankInvoice(), {type, date, customer:plain(c), reverse:!!c.reverse, gpct:num(c.gpct), lines}, extra || {});
+    if(type === 'quote') inv.due = s.validity;
+    inv.number = numberFor(inv, true); db.invoices.push(inv); return inv;
+  };
+  const L = (desc, qty, unit, price, extra) => Object.assign({desc, qty, unit, price, vat:21, disc:0, dt:'pct'}, extra || {});
+  // werkdagen van de afgelopen twee weken
+  const days = []; for(let k = 1; days.length < 10 && k < 30; k++){ const x = d(-k); if(![0, 6].includes(new Date(x + 'T12:00:00').getDay())) days.unshift(x); }
+  const proj = 'Nieuwbouw Stadhouderskade';
+  const H = days.map((x, k) => ({id:uid(), created:new Date(Date.now() - (20 - k) * 864e5).toISOString(), date:x, qty:k === 4 ? 6 : 8, unit:'uur', cust:C[0].name, proj, desc:k < 5 ? 'Timmerwerk' : 'Kozijnen plaatsen'}));
+  db.hours.push(...H);
+  const w1 = H.slice(0, 5);
+  const inv1 = mk('invoice', C[0], w1[4].date, [L(`Week ${isoWeek(w1[0].date)} – Timmerwerk`, w1.reduce((a, h) => a + h.qty, 0), 'uur', rate)],
+    {project:{name:proj, addr:'Stadhouderskade 52, Amsterdam', ref:'Werk 24-118', from:w1[0].date, to:w1[4].date}, paid:false, method:'overboeking', due:14});
+  w1.forEach(h => { h.inv = inv1.number; h.invId = inv1.id; }); inv1.hourIds = w1.map(h => h.id);
+  mk('invoice', C[1], d(-34), [L('Tegelwerk vloer badkamer', 18.5, 'm2', s.rates.m2), L('Tegelwerk wanden badkamer', 42, 'm2', s.rates.m2), L('Kitwerk', 26, 'm1', s.rates.m1), L('Afvoer bouwafval / container', 1, 'post', 145)],
+    {project:{name:'Renovatie appartementen Westzijde', addr:'Westzijde 88, Zaandam', ref:'PO-5531', from:d(-48), to:d(-36)}, paid:true, paidDate:d(-20), method:'overboeking'});
+  const q = mk('quote', C[2], d(-30), [L('Aanneemsom: badkamer volledig vernieuwen (slopen, leidingwerk, tegelwerk, sanitair plaatsen)', 1, 'post', 9500), L('Stelpost sanitair', 1, 'post', 1800)],
+    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:'', to:''}});
+  const inv3 = mk('invoice', C[2], d(-12), [L('Termijn 1: 40% van de aanneemsom van € 9.500,00 excl. btw', 1, 'post', 3800)],
+    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:d(-25), to:d(-12)}, paid:false, method:'overboeking', fromQuote:q.id});
+  q.converted = inv3.number;
+  const pu = {id:uid(), supplier:'Bouwmaat', ref:'BM-2291045', date:d(-24), plate:'Badkamer Lindenlaan 7', files:[], paid:true, notes:'', lines:[
+    {id:uid(), desc:'Tegellijm flexibel 25 kg', qty:6, list:24.95, disc:15, net:21.21},
+    {id:uid(), desc:'Voegmiddel grijs 5 kg', qty:3, list:16.50, disc:15, net:14.03},
+    {id:uid(), desc:'Kimband + hoeken set', qty:1, list:39.95, disc:15, net:33.96},
+  ]};
+  pu.ex = r2(pu.lines.reduce((a, l) => a + l.net * l.qty, 0)); pu.vat = r2(pu.ex * 0.21); db.purchases.push(pu);
+  db.purchases.push({id:uid(), supplier:'Hornbach', ref:'HB-778120', date:d(-9), plate:proj, files:[], paid:false, notes:'', lines:[], ex:186.40, vat:39.14});
+  const cat = [['Tegelwerk vloer', s.rates.m2, 'm2'], ['Stucwerk wanden', 18, 'm2'], ['Plinten plaatsen', 9.5, 'm1'], ['Binnendeur afhangen', 95, 'st']];
+  db.demoCat = db.demoCat || [];
+  cat.forEach(([desc, px]) => { if(!s.catalog.some(c => c.desc === desc)){ const id = uid(); db.demoCat.push(id); s.catalog.push({id, desc, px, vat:21}); } });
+}
 function clearDemo(){
   if(!confirm('Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)')) return;
   for(const x of [...db.purchases, ...db.invoices]) (x.files || []).forEach(f => idb.del(f.id));
-  db.customers = []; db.invoices = []; db.purchases = []; db.vehicles = {};
+  db.customers = []; db.invoices = []; db.purchases = []; db.vehicles = {}; db.hours = [];
   if(db.demoSeq) Object.assign(S(), db.demoSeq);
   if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
   delete db.demoCat;
@@ -2549,7 +2872,9 @@ function renderHome(){
   const od = overdue(), ap = apkDue(30), oo = db.invoices.filter(i => typ(i) === 'order' && !i.converted), up = db.purchases.filter(x => !x.paid);
   const items = [];
   if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + totals(i).total, 0))}`]);
-  if(ap.length) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
+  if(ap.length && !BOUW()) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
+  const oh = db.hours.filter(h => !h.inv);
+  if(oh.length && BOUW()) items.push(['hours', 'var(--accent)', L3('Faturalanmamış saatler', 'Uren nog niet gefactureerd', 'Hours not invoiced yet'), hoursSum(oh)]);
   if(oo.length) items.push(['orders', 'var(--accent)', 'Açık iş emri', `${oo.length}`]);
   if(up.length) items.push(['buy', '#98A2B3', 'Ödenmemiş alış faturası', `${up.length}`]);
   $('todo').innerHTML = items.map(([go, c, t, n]) => `<button class="r" data-go="${go}"><span class="dot" style="background:${c}"></span><span class="t">${esc(t)}</span><span class="c">${esc(n)}</span><span class="chev">›</span></button>`).join('')
@@ -2566,11 +2891,13 @@ $('recentList').addEventListener('click', e => { const it = e.target.closest('.i
 $('toList').addEventListener('click', () => { flt = 'all'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); show('list'); });
 function newDoc(type){ cur = blankInvoice(); cur.type = type; cur.due = type === 'quote' ? S().validity : type === 'order' ? 0 : S().term; fillEditor(); show('edit'); }
 document.querySelectorAll('[data-new]').forEach(b => b.addEventListener('click', () => newDoc(b.dataset.new)));
+document.querySelectorAll('.act[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
 function openPlus(){
   openSheet('Yeni', null, [
     {label:'Fatura', fn:() => { closeSheet(); newDoc('invoice'); }},
     {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
     {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
+    ...(BOUW() ? [{label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : []),
     {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
     {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
   ]);
@@ -2596,7 +2923,7 @@ function renderEdHead(){
 }
 $('edDate').addEventListener('click', () => { detOpen = !detOpen; renderEdHead(); });
 ['fDate','fDue'].forEach(id => $(id).addEventListener('input', renderEdHead));
-function custMoreState(){ const any = ['cContact','cVat','cIban'].some(id => $(id).value.trim()); $('custMore').classList.toggle('hide', !any); $('custMoreBtn').classList.toggle('hide', any); }
+function custMoreState(){ const any = ['cContact','cVat','cIban'].some(id => $(id).value.trim()) || $('cRev').checked; $('custMore').classList.toggle('hide', !any); $('custMoreBtn').classList.toggle('hide', any); }
 $('custMoreBtn').addEventListener('click', () => { $('custMore').classList.remove('hide'); $('custMoreBtn').classList.add('hide'); });
 function renderCustSum(){
   custMoreState();
@@ -2606,6 +2933,12 @@ function renderCustSum(){
   const ini = n.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const addr = [$('cAddr').value.trim(), $('cCity').value.trim()].filter(Boolean).join(', ');
   const plate = $('vPlate').value.trim(), make = $('vMake').value.trim(), km = $('vKm').value.trim();
+  if(BOUW()){
+    const pn = $('pName').value.trim(), pa = $('pAddr').value.trim();
+    $('custSum').innerHTML = `<div class="who"><div class="av">${esc(ini)}</div><div class="wm"><div class="n">${esc(n)}</div><div class="muted">${esc(addr || $('cPhone').value)}</div></div><div class="chev">›</div></div>` +
+      `<div class="carrow">${pn ? `<span><b>${esc(pn)}</b></span><span class="muted">${esc(pa)}</span>` : `<span class="muted">+ Proje ekle</span>`}${$('cRev').checked ? '<span class="muted km">btw verlegd</span>' : ''}</div>`;
+    return;
+  }
   $('custSum').innerHTML = `<div class="who"><div class="av">${esc(ini)}</div><div class="wm"><div class="n">${esc(n)}</div><div class="muted">${esc(addr || $('cPhone').value)}</div></div><div class="chev">›</div></div>` +
     (plate || make ? `<div class="carrow">${plate ? `<span class="kt">${esc(fmtPlate(plate))}</span>` : ''}<span>${esc(make)}</span><span class="muted km">${km ? esc(Number(km.replace(/\D/g, '') || 0).toLocaleString('nl-NL')) + ' km' : 'km ?'}</span></div>`
       : `<div class="carrow muted">+ Araç ekle</div>`);
@@ -2613,6 +2946,7 @@ function renderCustSum(){
 $('custSum').addEventListener('click', () => { custOpen = true; renderCustSum(); $('custWrap').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('custDone').addEventListener('click', () => {
   if(!$('cName').value.trim()){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
+  if(BOUW() && $('cRev').checked && !$('cVat').value.trim()){ alert('KDV devri için müşterinin KDV numarasını girin.'); $('cVat').focus(); return; }
   custOpen = false; renderCustSum(); window.scrollTo({top:0, behavior:'smooth'});
 });
 $('discToggle').addEventListener('click', () => { $('discRow').classList.remove('hide'); $('discToggle').classList.add('hide'); $('tDisc').focus(); });
@@ -2645,7 +2979,8 @@ function openPicker(title, items, onPick, emptyMsg){
 }
 $('addCat').addEventListener('click', () => {
   const cat = S().catalog.slice().sort((a, b) => a.desc.localeCompare(b.desc)).map(c => ({kind:'cat', id:c.id, label:c.desc, right:eur(toMode(c.px, c.vat, cur.vatMode))}));
-  const quick = QUICK.map((q, k) => ({kind:'quick', k, label:q[1], sub:LANG === 'tr' ? q[0] : '', right:q[2] === 'rate' ? eur(num(S().rate)) + ' / saat' : ''}));
+  const quick = QUICK().map((q, k) => ({kind:'quick', k, label:q[1][0] === '*' ? L3('Hakediş (taksit)', 'Termijn (deel van aanneemsom)', 'Instalment (part of contract sum)') : q[1], sub:LANG === 'tr' && q[1][0] !== '*' ? q[0] : '',
+    right:q[2] && rateOf(q[2]) ? eur(rateOf(q[2])) + ' / ' + unitUi(q[2]).replace(/^(saat|hours|days)$/, m => ({saat:'saat', hours:'hour', days:'day'})[m]) : ''}));
   openPicker('Listeden ekle', [...cat, ...quick], x => {
     if(x.kind === 'cat'){ $('catSel').value = x.id; $('catSel').dispatchEvent(new Event('change')); }
     else { const b = $('quick').querySelector(`[data-i="${x.k}"]`); if(b) b.click(); }
@@ -2658,26 +2993,30 @@ $('addBuy').addEventListener('click', () => {
 });
 
 /* regel bewerken */
-function openLineSheet(i, isNew){
+function openLineSheet(i, isNew, selDesc){
   const l = cur.lines[i]; if(!l) return;
+  const rev = BOUW() && $('cRev').checked, uo = UNIT_OPT[LANG] || UNIT_OPT.tr;
   const v = x => num(x) ? esc(String(x).replace('.', ',')) : '';
   showSheet(`<h2>${isNew || !l.desc ? 'Yeni kalem' : 'Kalemi düzenle'}</h2>
     <label>Açıklama (faturada görünür)</label><input id="lsDesc" list="descList" value="${esc(l.desc || '')}" placeholder="Omschrijving">
     <div class="row">
       <div><label>Adet</label><input id="lsQty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
+      <div><label>Birim</label><select id="lsUnit">${['', ...UNITS].map(u => `<option value="${u}" ${(l.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
       <div><label>Birim fiyat €</label><input id="lsPrice" inputmode="decimal" value="${v(l.price)}" placeholder="0,00"></div>
-      <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
     </div>
     <div class="row">
       <div><label>İndirim</label><input id="lsDisc" inputmode="decimal" value="${v(l.disc)}" placeholder="0"></div>
       <div><label>İndirim türü</label><select id="lsDt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
-      <div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div>
+      <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
     </div>
+    ${rev ? '<div class="rev-note">KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).</div>' : ''}
+    <div class="row"><div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div><div></div></div>
     <div class="ls-tot" id="lsTot"></div>
     <button class="btn" id="lsOk">Tamam</button>
     <div class="row"><button class="btn sec sm" id="lsCat">☆ Listeye kaydet</button><button class="btn del sm" id="lsDel">Kalemi sil</button></div>`,
     () => { const x = cur.lines[i]; if(x && !String(x.desc || '').trim() && !num(x.price)) cur.lines.splice(i, 1); renderLines(); });
-  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, unit:$('lsUnit').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  $('lsUnit').addEventListener('change', () => { const r = rateOf($('lsUnit').value); if(r && !num($('lsPrice').value)){ $('lsPrice').value = String(cur.vatMode === 'incl' && !rev ? r2(r * (1 + num($('lsVat').value)/100)) : r).replace('.', ','); upd(); } });
   const upd = () => { if(!$('lsDesc')) return; const t = read(); $('lsTot').innerHTML = lineText(t) + (profitText(t) ? '<br>' + profitText(t) : ''); };
   $('sheetBox').addEventListener('input', upd); upd();
   $('lsDesc').addEventListener('change', () => {
@@ -2693,7 +3032,34 @@ function openLineSheet(i, isNew){
     if(ex) Object.assign(ex, {px, vat:num(t.vat)}); else cat.push({id:uid(), desc:t.desc.trim(), px, vat:num(t.vat)});
     persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi');
   });
-  setTimeout(() => { const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
+  setTimeout(() => { if(selDesc && $('lsDesc')){ $('lsDesc').focus(); $('lsDesc').select(); return; } const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
+}
+/* termijnfactuur: deel van de aanneemsom */
+function openTermijn(){
+  const prev = db.invoices.filter(i => i.project && cur.project && $('pName').value.trim() && sameName(i.project.name, $('pName').value) && i.lines.some(l => /^Termijn \d+/.test(l.desc))).length;
+  showSheet(`<h2>Hakediş (termijn)</h2>
+    <div class="muted">Toplam anlaşma bedelinin (aanneemsom) bir kısmını faturalayın.</div>
+    <label>Anlaşma bedeli / aanneemsom € (KDV hariç)</label><input id="tmSum" inputmode="decimal" placeholder="0,00">
+    <div class="row">
+      <div><label>Taksit no</label><input id="tmNo" inputmode="numeric" value="${prev + 1}"></div>
+      <div><label>Yüzde %</label><input id="tmPct" inputmode="decimal" placeholder="30"></div>
+      <div><label>veya tutar €</label><input id="tmAmt" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="ls-tot" id="tmTot"></div>
+    <button class="btn" id="tmOk">Ekle</button><button class="btn ghost" id="tmClose">Kapat</button>`);
+  const calc = () => { const sum = num($('tmSum').value), pct = num($('tmPct').value), amt = num($('tmAmt').value);
+    const a = amt || r2(sum * pct / 100), p = amt && sum ? r2(amt / sum * 100) : pct; return {sum, a, p, no:parseInt($('tmNo').value) || 1}; };
+  const upd = () => { const c = calc(); $('tmTot').innerHTML = c.a ? `<b>${eur(c.a)}</b>${c.sum ? ` · ${nnum(c.p)}% / ${eur(c.sum)}` : ''}` : ''; };
+  $('sheetBox').addEventListener('input', upd);
+  $('tmClose').addEventListener('click', closeSheet);
+  $('tmOk').addEventListener('click', () => {
+    const c = calc(); if(!c.a){ alert('Yüzde veya tutar girin.'); return; }
+    const desc = c.sum ? `Termijn ${c.no}: ${nnum(c.p)}% van de aanneemsom van ${eur(c.sum)} excl. btw` : `Termijn ${c.no}`;
+    const price = cur.vatMode === 'incl' && !$('cRev').checked ? r2(c.a * (1 + S().defVat/100)) : c.a;
+    sheetOnClose = null; _closeSheet();
+    addLine({desc, qty:1, unit:'post', price:String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'});
+  });
+  setTimeout(() => $('tmSum').focus(), 60);
 }
 $('lines').addEventListener('click', e => { const r = e.target.closest('[data-li]'); if(r) openLineSheet(+r.dataset.li); });
 
@@ -2712,15 +3078,17 @@ function entityOf(k){
   if(kind === 'invoice') return db.invoices.find(x => x.id === id);
   if(kind === 'purchase') return db.purchases.find(x => x.id === id);
   if(kind === 'vehicle') return db.vehicles[id];
+  if(kind === 'hour') return db.hours.find(x => x.id === id);
 }
 function entityKeys(){
   return ['settings:main', ...db.customers.map(x => 'customer:' + x.id), ...db.invoices.map(x => 'invoice:' + x.id),
-    ...db.purchases.map(x => 'purchase:' + x.id), ...Object.keys(db.vehicles).map(k => 'vehicle:' + k)];
+    ...db.purchases.map(x => 'purchase:' + x.id), ...Object.keys(db.vehicles).map(k => 'vehicle:' + k), ...db.hours.map(x => 'hour:' + x.id)];
 }
 function applyEntity(k, data){
   const [kind, ...r] = k.split(':'), id = r.join(':');
   const put = (arr) => { const i = arr.findIndex(x => x.id === id); if(data === null){ if(i >= 0) arr.splice(i, 1); } else if(i >= 0) arr[i] = data; else arr.push(data); };
-  if(kind === 'settings'){ if(data) db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); }
+  if(kind === 'settings'){ if(data){ db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); db.settings.rates = Object.assign({}, DEF.rates, data.rates || {}); document.body.classList.toggle('bouw', db.settings.sector === 'bouw'); } }
+  else if(kind === 'hour') put(db.hours);
   else if(kind === 'customer') put(db.customers);
   else if(kind === 'invoice') put(db.invoices);
   else if(kind === 'purchase') put(db.purchases);
@@ -2873,6 +3241,7 @@ async function enterApp(session){
   $('authScreen').classList.add('hide'); authMsg('');
   if(cloudOn){
     try { await pull(); lastSyncAt = new Date(); } catch(e){ syncErr = e; }
+    if(!db.settings.name && cloud.sector === 'bouw') db.settings.sector = 'bouw';
     if(!db.settings.name && cloud.garage_name){ db.settings.name = cloud.garage_name; }
     if(!db.settings.lang) db.settings.lang = LANG;
     const lang = normLang(db.settings.lang);
@@ -2938,6 +3307,7 @@ if(CLOUD){
 
 /* beheer */
 let adRows = [];
+const PLAN_LBL = {basis:'Basis', pro:'Pro', gratis:'Gratis'};
 async function renderAdmin(){
   if(!sb){ return; }
   try { $('adUsersLink').href = 'https://supabase.com/dashboard/project/' + new URL(CLOUD.url).hostname.split('.')[0] + '/auth/users'; } catch(e){}
@@ -2946,14 +3316,14 @@ async function renderAdmin(){
   if(error){ $('adList').innerHTML = '<div class="empty">Yüklenemedi: ' + esc(error.message) + '</div>'; return; }
   adRows = data || [];
   $('adList').innerHTML = adRows.map(g => `<div class="it" data-g="${g.id}"><div class="main"><div class="t">${esc(g.name)}</div>
-    <div class="s">${g.plan === 'pro' ? 'Pro' : 'Basis'} · ${g.invoices} fatura${g.last_activity ? ' · son: ' + nlDate(String(g.last_activity).slice(0, 10)) : ''}</div>
+    <div class="s">${PLAN_LBL[g.plan] || 'Basis'}${g.sector === 'bouw' ? ' · ' + L3('İnşaat', 'Bouw', 'Construction') : ''} · ${g.invoices} fatura${g.last_activity ? ' · son: ' + nlDate(String(g.last_activity).slice(0, 10)) : ''}</div>
     <div class="s">${esc(g.users || 'Kullanıcı yok')}</div></div>
     <span class="badge ${g.active ? 'paid' : 'late'}">${g.active ? 'Aktif' : 'Askıda'}</span></div>`).join('') || '<div class="empty">Henüz garaj yok.</div>';
 }
 $('adReload').addEventListener('click', renderAdmin);
 $('adCreate').addEventListener('click', async () => {
   const name = $('adName').value.trim(); if(!name){ alert('Garaj adını girin.'); return; }
-  const { error } = await sb.from('garages').insert({name, plan:$('adPlan').value});
+  const { error } = await sb.from('garages').insert({name, plan:$('adPlan').value, sector:$('adSector').value});
   if(error){ alert('Oluşturulamadı: ' + error.message); return; }
   $('adName').value = ''; toast('Garaj oluşturuldu'); renderAdmin();
 });
@@ -2961,7 +3331,7 @@ $('adList').addEventListener('click', e => {
   const it = e.target.closest('[data-g]'); if(!it) return; const g = adRows.find(x => x.id === it.dataset.g); if(!g) return;
   showSheet(`<h2>${esc(g.name)}</h2>
     <div class="muted">${esc(g.users || 'Kullanıcı yok')}</div>
-    <label>Paket</label><select id="agPlan"><option value="basis" ${g.plan !== 'pro' ? 'selected' : ''}>Basis</option><option value="pro" ${g.plan === 'pro' ? 'selected' : ''}>Pro</option></select>
+    <label>Paket</label><select id="agPlan">${['basis','pro','gratis'].map(x => `<option value="${x}" ${(g.plan || 'basis') === x ? 'selected' : ''}>${PLAN_LBL[x]}</option>`).join('')}</select>
     <label>Kullanıcı bağla (e-posta)</label><input id="agEmail" type="email" inputmode="email" placeholder="garaj@ornek.nl">
     <div class="row"><button class="btn sec sm" id="agLink">Bağla</button><button class="btn sec sm" id="agUnlink">Ayır</button></div>
     <button class="btn ${g.active ? 'del' : ''}" id="agActive">${g.active ? 'Hesabı askıya al' : 'Hesabı etkinleştir'}</button>

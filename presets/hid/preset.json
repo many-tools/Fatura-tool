@@ -1,0 +1,26 @@
+{
+  "id": "hid",
+  "appName": "HID Allround Fatura",
+  "settings": {
+    "sector": "bouw",
+    "name": "HID Allround",
+    "addr": "Taanmanstraat 5",
+    "zip": "1502 NA",
+    "city": "Zaandam",
+    "phone": "06-12345678",
+    "mail": "info@voorbeeld.example",
+    "kvk": "",
+    "vat": "",
+    "iban": "NL00BANK0123456789",
+    "ibanName": "HID Allround",
+    "color": "#1f2933",
+    "vatMode": "excl",
+    "defVat": 21,
+    "rate": 37.5,
+    "rates": {"dag": 300, "m2": 0, "m1": 0, "m3": 0, "st": 0, "km": 0.23},
+    "term": 14,
+    "numFmt": "year",
+    "method": "overboeking",
+    "footer": "U wordt vriendelijk verzocht het factuurbedrag binnen 14 dagen op onze rekening te storten."
+  }
+}

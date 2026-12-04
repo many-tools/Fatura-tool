@@ -104,6 +104,9 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
   background:linear-gradient(90deg,var(--eu) 0 20px,var(--kt) 20px);padding-left:30px;border:1.5px solid rgba(0,0,0,.3)}
 #vPlate:focus,#bePlate:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(29,37,44,.15)}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
+body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
+.rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.hrow .main .t small{font-weight:400;color:var(--mut)}
 .plate-row{display:flex;gap:6px}.plate-row input{flex:1;min-width:0}
 
 /* Factuurregels */
@@ -310,8 +313,9 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     </div>
     <div class="actions">
       <button class="act" data-new="invoice"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg></span>Fatura</button>
-      <button class="act" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
+      <button class="act garage-only" data-new="order"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6l1 2h3v15H5V6h3z"/><path d="M9 12h6M9 16h4"/></svg></span>İş emri</button>
       <button class="act" data-new="quote"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6"/></svg></span>Teklif</button>
+      <button class="act bouw-only" data-go="hours"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>Saat gir</button>
     </div>
     <div class="h3row"><h3>Bugün bakılacaklar</h3></div>
     <div class="todo" id="todo"></div>
@@ -373,11 +377,16 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <label>Müşterinin IBAN'ı (otomatik tahsilat için)</label><input id="cIban" autocomplete="off" style="text-transform:uppercase">
       </div>
       <button class="addcat" id="custMoreBtn">+ Diğer bilgiler (ilgili kişi, KDV no, IBAN)</button>
+      <div class="bouw-only" id="custBouw">
+        <label class="check"><input type="checkbox" id="cRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
+        <div class="rev-note hide" id="cRevNote">Faturada KDV gösterilmez, "btw verlegd" yazılır. Müşterinin KDV numarası gerekli.</div>
+        <label>G-hesabına (G-rekening) ödenecek %</label><input id="cGpct" inputmode="decimal" placeholder="0">
+      </div>
       <label class="check"><input type="checkbox" id="cKeep" checked><span>Müşteriyi adres listesine kaydet</span></label>
       <button class="btn sec sm" id="cSaveOnly">Şimdi listeye kaydet</button>
     </div>
 
-    <div class="card">
+    <div class="card garage-only" id="vehCard">
       <h2>Araç</h2>
       <div class="chips" id="vChips"></div>
       <div class="row">
@@ -390,8 +399,19 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Şasi no (VIN)</label><input id="vVin" autocomplete="off" style="text-transform:uppercase" maxlength="17"></div>
         <div><label>APK bitiş tarihi</label><input id="vApk" type="date"></div>
       </div>
-      <div class="btns"><button class="btn ok" id="custDone">Tamam</button></div>
     </div>
+    <div class="card bouw-only" id="projCard">
+      <h2>Proje / iş</h2>
+      <div class="chips" id="pChips"></div>
+      <label>Proje adı</label><input id="pName" list="projList" autocomplete="off" placeholder="Bijv. Nieuwbouw 12 woningen Zaandam">
+      <label>İş adresi (werkadres)</label><input id="pAddr" autocomplete="off" placeholder="Straat + huisnummer, plaats">
+      <label>Müşterinin referansı / sipariş no</label><input id="pRef" autocomplete="off" placeholder="Bijv. werknummer of inkoopordernummer">
+      <div class="row">
+        <div><label>Dönem başı</label><input type="date" id="pFrom"></div>
+        <div><label>Dönem sonu</label><input type="date" id="pTo"></div>
+      </div>
+    </div>
+    <div class="btns" style="margin:0 0 12px"><button class="btn ok" id="custDone">Tamam</button></div>
     </div>
 
     <div class="card hide" id="orderCard">
@@ -412,7 +432,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card">
       <div class="h2row"><h2 id="linesTitle">Kalemler</h2><span class="muted" id="priceMode"></span></div>
       <div class="hide"><select id="buySel"></select><select id="catSel"></select><div class="chips" id="quick"></div></div>
-      <datalist id="descList"></datalist>
+      <datalist id="descList"></datalist><datalist id="projList"></datalist>
       <div id="lines"></div>
       <div class="add3"><button id="addLine">+ Kalem</button><button id="addBuy">+ Alıştan</button><button id="addCat">+ Listeden</button></div>
       <button class="addcat" id="discToggle">+ Toplam indirim</button>
@@ -478,8 +498,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Fatura no</label><input id="beRef" autocomplete="off"></div>
         <div><label>Tarih</label><input type="date" id="beDate"></div>
       </div>
-      <label>Plaka (hangi araç için, isteğe bağlı)</label>
-      <input id="bePlate" autocomplete="off" style="text-transform:uppercase">
+      <div class="garage-only"><label>Plaka (hangi araç için, isteğe bağlı)</label>
+      <input id="bePlate" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="bouw-only"><label>Proje (hangi iş için, isteğe bağlı)</label>
+      <input id="beProj" list="projList" autocomplete="off"></div>
     </div>
     <div class="card">
       <h2>Belge (tarama)</h2>
@@ -591,6 +613,27 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
   </section>
 
+  <!-- SAATLER -->
+  <section id="v-hours" class="hide">
+    <div class="card">
+      <h2 id="hTitle">Saat / gün gir</h2>
+      <div class="row">
+        <div><label>Tarih</label><input type="date" id="hDate"></div>
+        <div><label>Süre</label><input id="hQty" inputmode="decimal" placeholder="8"></div>
+        <div><label>Birim</label><select id="hUnit"></select></div>
+      </div>
+      <label>Müşteri (yüklenici / işveren)</label>
+      <input id="hCust" list="custList2" autocomplete="off" placeholder="Bijv. Bouwbedrijf Van Dijk B.V."><datalist id="custList2"></datalist>
+      <label>Proje / iş</label><input id="hProj" list="projList" autocomplete="off" placeholder="Bijv. Nieuwbouw Kerkstraat">
+      <label>Açıklama (isteğe bağlı, Hollandaca)</label><input id="hDesc" autocomplete="off" placeholder="Bijv. Stucwerk 1e verdieping">
+      <div class="btns"><button class="btn" id="hSave">Kaydet</button><button class="btn sec hide" id="hCancel">Vazgeç</button><button class="btn del hide" id="hDel">Sil</button></div>
+    </div>
+    <div class="sec-h">Faturalanmamış</div>
+    <div class="card list" id="hOpen"></div>
+    <div class="sec-h">Son kayıtlar</div>
+    <div class="card list" id="hList"></div>
+  </section>
+
   <!-- ARAÇLAR -->
   <section id="v-cars" class="hide">
     <input class="search" id="carq" type="search" placeholder="Ara: plaka, marka, müşteri…">
@@ -621,7 +664,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="card">
       <h2>Yeni garaj</h2>
       <div class="row"><div style="flex:2"><label>Garaj adı</label><input id="adName" placeholder="Garage …"></div>
-        <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option></select></div></div>
+        <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option><option value="gratis">Gratis</option></select></div></div>
+      <label>İş kolu</label><select id="adSector"><option value="garage">Oto tamir / garaj</option><option value="bouw">İnşaat / ZZP</option></select>
       <div class="btns"><button class="btn" id="adCreate">Garaj oluştur</button></div>
     </div>
     <div class="h3row"><h3>Garajlar</h3><button class="link" id="adReload">Yenile</button></div>
@@ -649,6 +693,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="row"><div><label>Telefon</label><input id="cePhone" type="tel"></div><div><label>E-posta</label><input id="ceMail" type="email"></div></div>
       <label>KDV numarası</label><input id="ceVat">
       <label>IBAN (otomatik tahsilat)</label><input id="ceIban" style="text-transform:uppercase">
+      <div class="bouw-only">
+        <label class="check"><input type="checkbox" id="ceRev"><span>KDV devri (btw verlegd): ana yükleniciye / taşeron işi</span></label>
+        <label>G-hesabına (G-rekening) ödenecek %</label><input id="ceGpct" inputmode="decimal" placeholder="0">
+      </div>
       <div class="btns">
         <button class="btn" id="ceSave">Kaydet</button>
         <button class="btn sec" id="ceNewInv">Yeni fatura</button>
@@ -671,6 +719,11 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <button class="btn sec sm" id="accMigrate">Bu cihazdaki eski verileri aktar</button>
         <button class="btn del sm" data-logout>Çıkış yap</button>
       </div>
+    </div>
+    <div class="card">
+      <h2>İş kolu</h2>
+      <div class="seg" id="sectorSeg"><button data-s="garage">Oto tamir / garaj</button><button data-s="bouw">İnşaat / ZZP</button></div>
+      <div class="muted" style="margin-top:6px">İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.</div>
     </div>
     <div class="card">
       <h2>Dil / Taal</h2>
@@ -705,6 +758,20 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <div><label>Standart KDV %</label>
           <select id="sDefVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
         <div><label>Saat ücreti (€)</label><input id="sRate" inputmode="decimal"></div>
+      </div>
+      <div class="bouw-only">
+        <label>Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.</label>
+        <div class="row">
+          <div><label>Günlük ücret (€)</label><input id="sRdag" inputmode="decimal"></div>
+          <div><label>m² fiyatı (€)</label><input id="sRm2" inputmode="decimal"></div>
+          <div><label>Metre fiyatı (€)</label><input id="sRm1" inputmode="decimal"></div>
+        </div>
+        <div class="row">
+          <div><label>m³ fiyatı (€)</label><input id="sRm3" inputmode="decimal"></div>
+          <div><label>Adet fiyatı (€)</label><input id="sRst" inputmode="decimal"></div>
+          <div><label>Km ücreti (€)</label><input id="sRkm" inputmode="decimal"></div>
+        </div>
+        <label>G-hesabı IBAN (G-rekening, isteğe bağlı)</label><input id="sGIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
       </div>
       <div class="row">
         <div><label>Vade (gün)</label><input id="sTerm" type="number" inputmode="numeric" min="0"></div>
@@ -772,7 +839,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
   <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Ana sayfa</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10v18l-3-2-2 2-2-2-3 2z"/><path d="M10 8h4M10 12h4"/></svg>Belgeler</button>
   <button data-v="plus" class="plus" aria-label="Yeni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button data-v="cars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
+  <button data-v="hours" class="bouw-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Saatler</button>
+  <button data-v="cars" class="garage-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-4l2-5h14l2 5v4H3z"/><path d="M6 16v2M18 16v2"/></svg>Araçlar</button>
   <button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menü</button>
 </nav>
 <div class="editbar hide" id="editBar">
@@ -1489,6 +1557,69 @@ const I18N_NL_SUB = [
   [/^(\d+) parça satış faturalarında kullanıldı \(faturalar değişmez\)\.$/, '$1 onderdelen staan op verkoopfacturen (die blijven ongewijzigd).'],
   [/^(\d+) fatura\/teklif\.$/, '$1 facturen/offertes.'],
 ];
+
+/* bouw / zzp */
+Object.assign(I18N_NL_EXACT, {
+  "Saat gir":"Uren invoeren",
+  "KDV devri (btw verlegd): ana yükleniciye / taşeron işi":"Btw verlegd (onderaanneming / aan hoofdaannemer)",
+  "Faturada KDV gösterilmez, \"btw verlegd\" yazılır. Müşterinin KDV numarası gerekli.":"Geen btw op de factuur, wel \"btw verlegd\". Het btw-nummer van de klant is verplicht.",
+  "G-hesabına (G-rekening) ödenecek %":"Deel naar G-rekening (%)",
+  "Proje / iş":"Project / werk",
+  "Proje adı":"Projectnaam",
+  "İş adresi (werkadres)":"Werkadres",
+  "Müşterinin referansı / sipariş no":"Referentie / ordernummer klant",
+  "Dönem başı":"Periode van",
+  "Dönem sonu":"Periode t/m",
+  "Proje (hangi iş için, isteğe bağlı)":"Project (voor welk werk, optioneel)",
+  "Saat / gün gir":"Uren / dagen invoeren",
+  "Süre":"Aantal",
+  "Birim":"Eenheid",
+  "Müşteri (yüklenici / işveren)":"Klant (aannemer / opdrachtgever)",
+  "Açıklama (isteğe bağlı, Hollandaca)":"Omschrijving (optioneel, in het Nederlands)",
+  "Faturalanmamış":"Nog niet gefactureerd",
+  "Son kayıtlar":"Laatste registraties",
+  "İş kolu":"Branche",
+  "Oto tamir / garaj":"Autogarage",
+  "İnşaat / ZZP":"Bouw / zzp",
+  "İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.":"In de bouwmodus: project in plaats van voertuig, urenregistratie, prijzen per m² / meter / dag, btw verlegd en G-rekening.",
+  "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Uw tarieven (excl. btw), voor snel toevoegen op de factuur.",
+  "Günlük ücret (€)":"Dagtarief (€)",
+  "m² fiyatı (€)":"Prijs per m² (€)",
+  "Metre fiyatı (€)":"Prijs per meter (€)",
+  "m³ fiyatı (€)":"Prijs per m³ (€)",
+  "Adet fiyatı (€)":"Prijs per stuk (€)",
+  "Km ücreti (€)":"Kilometervergoeding (€)",
+  "G-hesabı IBAN (G-rekening, isteğe bağlı)":"IBAN G-rekening (optioneel)",
+  "Saatler":"Uren",
+  "Toplam (KDV devri)":"Totaal (btw verlegd)",
+  "KDV devredildi (btw verlegd)":"Btw verlegd",
+  "KDV devri için müşterinin KDV numarasını girin.":"Vul het btw-nummer van de klant in (verplicht bij btw verlegd).",
+  "+ Proje ekle":"+ Project toevoegen",
+  "KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).":"Btw verlegd: op deze factuur wordt geen btw berekend.",
+  "Hakediş (termijn)":"Termijnfactuur",
+  "Toplam anlaşma bedelinin (aanneemsom) bir kısmını faturalayın.":"Factureer een deel van de aanneemsom.",
+  "Anlaşma bedeli / aanneemsom € (KDV hariç)":"Aanneemsom € (excl. btw)",
+  "Taksit no":"Termijn nr.",
+  "Yüzde %":"Percentage %",
+  "veya tutar €":"of bedrag €",
+  "Ekle":"Toevoegen",
+  "Yüzde veya tutar girin.":"Vul een percentage of bedrag in.",
+  "İnşaat / ZZP modu":"Bouw / zzp-modus",
+  "Garaj modu":"Garagemodus",
+  "Saat / gün":"Uren / dagen",
+  "Kaydı düzenle":"Registratie wijzigen",
+  "Güncellendi":"Bijgewerkt",
+  "Süreyi girin (ör. 8).":"Vul het aantal in (bijv. 8).",
+  "Müşteriyi girin.":"Vul de klant in.",
+  "Bu kayıt silinsin mi?":"Deze registratie verwijderen?",
+  "Faturala":"Factureren",
+  "Faturalanmamış kayıt yok.":"Alles is gefactureerd.",
+  "Henüz kayıt yok. Her gün çalıştığınız saatleri girin, ay sonunda tek tuşla faturalayın.":"Nog geen registraties. Vul elke dag uw uren in en factureer ze later met één tik.",
+  "Nasıl faturalansın?":"Hoe wilt u factureren?",
+  "Haftalık satırlar (week 34: 40 saat)":"Regel per week (week 34: 40 uur)",
+  "Her gün ayrı satır":"Regel per dag",
+  "Tek satır (toplam)":"Eén regel (totaal)",
+});
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
 const I18N_EN_EXACT = {
@@ -1996,6 +2127,69 @@ const I18N_EN_SUB = [
   [/^Yedek yüklensin mi\? (\d+) fatura, (\d+) alış faturası, (\d+) müşteri\.$/, 'Restore backup? $1 invoices, $2 purchase invoices, $3 customers.'],
   [/^(\d+) parça satış faturalarında kullanıldı \(faturalar değişmez\)\.$/, '$1 parts are on sales invoices (these stay unchanged).'],
 ];
+
+/* bouw / zzp */
+Object.assign(I18N_EN_EXACT, {
+  "Saat gir":"Log hours",
+  "KDV devri (btw verlegd): ana yükleniciye / taşeron işi":"VAT reverse charge (subcontracting / to main contractor)",
+  "Faturada KDV gösterilmez, \"btw verlegd\" yazılır. Müşterinin KDV numarası gerekli.":"No VAT on the invoice; \"btw verlegd\" is printed instead. The customer's VAT number is required.",
+  "G-hesabına (G-rekening) ödenecek %":"Share to G account (G-rekening) %",
+  "Proje / iş":"Project / job",
+  "Proje adı":"Project name",
+  "İş adresi (werkadres)":"Site address (werkadres)",
+  "Müşterinin referansı / sipariş no":"Customer reference / PO number",
+  "Dönem başı":"Period from",
+  "Dönem sonu":"Period to",
+  "Proje (hangi iş için, isteğe bağlı)":"Project (which job, optional)",
+  "Saat / gün gir":"Log hours / days",
+  "Süre":"Amount",
+  "Birim":"Unit",
+  "Müşteri (yüklenici / işveren)":"Customer (contractor / client)",
+  "Açıklama (isteğe bağlı, Hollandaca)":"Description (optional, in Dutch)",
+  "Faturalanmamış":"Not invoiced yet",
+  "Son kayıtlar":"Recent entries",
+  "İş kolu":"Trade",
+  "Oto tamir / garaj":"Car garage",
+  "İnşaat / ZZP":"Construction / freelancer",
+  "İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.":"Construction mode: project instead of vehicle, time tracking, prices per m² / metre / day, VAT reverse charge and G account.",
+  "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Your rates (excl. VAT), for quick adding on the invoice.",
+  "Günlük ücret (€)":"Day rate (€)",
+  "m² fiyatı (€)":"Price per m² (€)",
+  "Metre fiyatı (€)":"Price per metre (€)",
+  "m³ fiyatı (€)":"Price per m³ (€)",
+  "Adet fiyatı (€)":"Price per piece (€)",
+  "Km ücreti (€)":"Mileage rate (€)",
+  "G-hesabı IBAN (G-rekening, isteğe bağlı)":"G account IBAN (G-rekening, optional)",
+  "Saatler":"Hours",
+  "Toplam (KDV devri)":"Total (reverse charge)",
+  "KDV devredildi (btw verlegd)":"VAT reverse-charged (btw verlegd)",
+  "KDV devri için müşterinin KDV numarasını girin.":"Enter the customer's VAT number (required for reverse charge).",
+  "+ Proje ekle":"+ Add project",
+  "KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).":"Reverse charge: no VAT is charged on this invoice.",
+  "Hakediş (termijn)":"Instalment (termijn)",
+  "Toplam anlaşma bedelinin (aanneemsom) bir kısmını faturalayın.":"Invoice part of the contract sum (aanneemsom).",
+  "Anlaşma bedeli / aanneemsom € (KDV hariç)":"Contract sum € (excl. VAT)",
+  "Taksit no":"Instalment no.",
+  "Yüzde %":"Percentage %",
+  "veya tutar €":"or amount €",
+  "Ekle":"Add",
+  "Yüzde veya tutar girin.":"Enter a percentage or amount.",
+  "İnşaat / ZZP modu":"Construction mode",
+  "Garaj modu":"Garage mode",
+  "Saat / gün":"Hours / days",
+  "Kaydı düzenle":"Edit entry",
+  "Güncellendi":"Updated",
+  "Süreyi girin (ör. 8).":"Enter the amount (e.g. 8).",
+  "Müşteriyi girin.":"Enter the customer.",
+  "Bu kayıt silinsin mi?":"Delete this entry?",
+  "Faturala":"Invoice",
+  "Faturalanmamış kayıt yok.":"Everything has been invoiced.",
+  "Henüz kayıt yok. Her gün çalıştığınız saatleri girin, ay sonunda tek tuşla faturalayın.":"No entries yet. Log your hours every day and invoice them later with one tap.",
+  "Nasıl faturalansın?":"How do you want to invoice?",
+  "Haftalık satırlar (week 34: 40 saat)":"One line per week (week 34: 40 hours)",
+  "Her gün ayrı satır":"One line per day",
+  "Tek satır (toplam)":"One line (total)",
+});
 </script>
 <script>var supabase=(function(e){function t(e,t){var n={};for(var r in e)Object.prototype.hasOwnProperty.call(e,r)&&t.indexOf(r)<0&&(n[r]=e[r]);if(e!=null&&typeof Object.getOwnPropertySymbols==`function`)for(var i=0,r=Object.getOwnPropertySymbols(e);i<r.length;i++)t.indexOf(r[i])<0&&Object.prototype.propertyIsEnumerable.call(e,r[i])&&(n[r[i]]=e[r[i]]);return n}function n(e,t,n,r){function i(e){return e instanceof n?e:new n(function(t){t(e)})}return new(n||=Promise)(function(n,a){function o(e){try{c(r.next(e))}catch(e){a(e)}}function s(e){try{c(r.throw(e))}catch(e){a(e)}}function c(e){e.done?n(e.value):i(e.value).then(o,s)}c((r=r.apply(e,t||[])).next())})}let r=e=>e?(...t)=>e(...t):(...e)=>fetch(...e);var i=class extends Error{constructor(e,t=`FunctionsError`,n){super(e),this.name=t,this.context=n}toJSON(){return{name:this.name,message:this.message,context:this.context}}},a=class extends i{constructor(e){super(`Failed to send a request to the Edge Function`,`FunctionsFetchError`,e)}},o=class extends i{constructor(e){super(`Relay Error invoking the Edge Function`,`FunctionsRelayError`,e)}},s=class extends i{constructor(e){super(`Edge Function returned a non-2xx status code`,`FunctionsHttpError`,e)}},c;(function(e){e.Any=`any`,e.ApNortheast1=`ap-northeast-1`,e.ApNortheast2=`ap-northeast-2`,e.ApSouth1=`ap-south-1`,e.ApSoutheast1=`ap-southeast-1`,e.ApSoutheast2=`ap-southeast-2`,e.CaCentral1=`ca-central-1`,e.EuCentral1=`eu-central-1`,e.EuWest1=`eu-west-1`,e.EuWest2=`eu-west-2`,e.EuWest3=`eu-west-3`,e.SaEast1=`sa-east-1`,e.UsEast1=`us-east-1`,e.UsWest1=`us-west-1`,e.UsWest2=`us-west-2`})(c||={});var l=class{constructor(e,{headers:t={},customFetch:n,region:i=c.Any}={}){this.url=e,this.headers=t,this.region=i,this.fetch=r(n)}setAuth(e){this.headers.Authorization=`Bearer ${e}`}invoke(e){return n(this,arguments,void 0,function*(e,t={}){var n;let r,i,c;try{let{headers:n,method:l,body:u,signal:d,timeout:f}=t,p={},{region:m}=t;m||=this.region;let h=new URL(`${this.url}/${e}`);m&&m!==`any`&&(p[`x-region`]=m,h.searchParams.set(`forceFunctionRegion`,m));let g,ee=!!n&&Object.keys(n).some(e=>e.toLowerCase()===`content-type`);u&&!ee?typeof Blob<`u`&&u instanceof Blob||u instanceof ArrayBuffer?(p[`Content-Type`]=u.type||`application/octet-stream`,g=u):typeof u==`string`?(p[`Content-Type`]=`text/plain`,g=u):typeof FormData<`u`&&u instanceof FormData?g=u:(p[`Content-Type`]=`application/json`,g=JSON.stringify(u)):g=u&&typeof u!=`string`&&!(typeof Blob<`u`&&u instanceof Blob)&&!(u instanceof ArrayBuffer)&&!(typeof FormData<`u`&&u instanceof FormData)?JSON.stringify(u):u;let te=d;f&&(i=new AbortController,r=setTimeout(()=>i.abort(),f),d?(te=i.signal,c=()=>i.abort(),d.addEventListener(`abort`,c)):te=i.signal);let _=yield this.fetch(h.toString(),{method:l||`POST`,headers:Object.assign(Object.assign(Object.assign({},p),this.headers),n),body:g,signal:te}).catch(e=>{throw new a(e)}),ne=_.headers.get(`x-relay-error`);if(ne&&ne===`true`)throw new o(_);if(!_.ok)throw new s(_);let v=(_.headers.get(`Content-Type`)??`text/plain`).split(`;`)[0].trim().toLowerCase(),re;return re=v===`application/json`?yield _.json():v===`application/octet-stream`||v===`application/pdf`?yield _.blob():v===`text/event-stream`?_:v===`multipart/form-data`?yield _.formData():yield _.text(),{data:re,error:null,response:_}}catch(e){return{data:null,error:e,response:e instanceof s||e instanceof o?e.context:void 0}}finally{r&&clearTimeout(r),c&&((n=t.signal)==null||n.removeEventListener(`abort`,c))}})}},u=class extends Error{constructor(e){super(e.message),this.name=`PostgrestError`,this.details=e.details,this.hint=e.hint,this.code=e.code}toJSON(){return{name:this.name,message:this.message,details:this.details,hint:this.hint,code:this.code}}};let d=e=>Math.min(1e3*2**e,3e4),f=[520,503],p=[`GET`,`HEAD`,`OPTIONS`];function m(e){"@babel/helpers - typeof";return m=typeof Symbol==`function`&&typeof Symbol.iterator==`symbol`?function(e){return typeof e}:function(e){return e&&typeof Symbol==`function`&&e.constructor===Symbol&&e!==Symbol.prototype?`symbol`:typeof e},m(e)}function h(e,t){if(m(e)!=`object`||!e)return e;var n=e[Symbol.toPrimitive];if(n!==void 0){var r=n.call(e,t||`default`);if(m(r)!=`object`)return r;throw TypeError(`@@toPrimitive must return a primitive value.`)}return(t===`string`?String:Number)(e)}function g(e){var t=h(e,`string`);return m(t)==`symbol`?t:t+``}function ee(e,t,n){return(t=g(t))in e?Object.defineProperty(e,t,{value:n,enumerable:!0,configurable:!0,writable:!0}):e[t]=n,e}function te(e,t){var n=Object.keys(e);if(Object.getOwnPropertySymbols){var r=Object.getOwnPropertySymbols(e);t&&(r=r.filter(function(t){return Object.getOwnPropertyDescriptor(e,t).enumerable})),n.push.apply(n,r)}return n}function _(e){for(var t=1;t<arguments.length;t++){var n=arguments[t]==null?{}:arguments[t];t%2?te(Object(n),!0).forEach(function(t){ee(e,t,n[t])}):Object.getOwnPropertyDescriptors?Object.defineProperties(e,Object.getOwnPropertyDescriptors(n)):te(Object(n)).forEach(function(t){Object.defineProperty(e,t,Object.getOwnPropertyDescriptor(n,t))})}return e}function ne(e,t){return new Promise(n=>{if(t?.aborted){n();return}let r=setTimeout(()=>{t?.removeEventListener(`abort`,i),n()},e);function i(){clearTimeout(r),n()}t?.addEventListener(`abort`,i)})}function v(e,t,n,r){return!(!r||n>=3||!p.includes(e)||!f.includes(t))}async function re(e,t,n,r){let i=0;for(;;){let a=_({},n.headers);i>0&&(a[`X-Retry-Count`]=String(i));let o;try{o=await e(t,{method:n.method,headers:a,body:n.body,signal:n.signal})}catch(e){if(e?.name===`AbortError`||e?.code===`ABORT_ERR`||e?.name===`TimeoutError`&&n.signal?.aborted||!p.includes(n.method))throw e;if(r&&i<3){let e=d(i);i++,await ne(e,n.signal);continue}throw e}if(v(n.method,o.status,i,r)){let e=o.headers?.get(`Retry-After`)??null,t=e===null?d(i):Math.max(0,parseInt(e,10)||0)*1e3;await o.text(),i++,await ne(t,n.signal);continue}return o}}var ie=class{constructor(e){this.shouldThrowOnError=!1,this.retryEnabled=!0,this.method=e.method,this.url=e.url,this.headers=new Headers(e.headers),this.schema=e.schema,this.body=e.body,this.shouldThrowOnError=e.shouldThrowOnError??!1,this.signal=e.signal,this.isMaybeSingle=e.isMaybeSingle??!1,this.shouldStripNulls=e.shouldStripNulls??!1,this.urlLengthLimit=e.urlLengthLimit??8e3,this.retryEnabled=e.retry??!0,e.fetch?this.fetch=e.fetch:this.fetch=fetch}throwOnError(){return this.shouldThrowOnError=!0,this}stripNulls(){if(this.headers.get(`Accept`)===`text/csv`)throw Error(`stripNulls() cannot be used with csv()`);return this.shouldStripNulls=!0,this}setHeader(e,t){return this.headers=new Headers(this.headers),this.headers.set(e,t),this}retry(e){return this.retryEnabled=e,this}then(e,t){var n=this;if(this.schema===void 0||([`GET`,`HEAD`].includes(this.method)?this.headers.set(`Accept-Profile`,this.schema):this.headers.set(`Content-Profile`,this.schema)),this.method!==`GET`&&this.method!==`HEAD`&&this.headers.set(`Content-Type`,`application/json`),this.shouldStripNulls){let e=this.headers.get(`Accept`);e===`application/vnd.pgrst.object+json`?this.headers.set(`Accept`,`application/vnd.pgrst.object+json;nulls=stripped`):(!e||e===`application/json`)&&this.headers.set(`Accept`,`application/vnd.pgrst.array+json;nulls=stripped`)}let r=this.fetch,i=(async()=>{let e={};n.headers.forEach((t,n)=>{e[n]=t});let t=await re(r,n.url.toString(),{method:n.method,headers:e,body:JSON.stringify(n.body,(e,t)=>typeof t==`bigint`?t.toString():t),signal:n.signal},n.retryEnabled);return await n.processResponse(t)})();return this.shouldThrowOnError||(i=i.catch(e=>{let t=``,n=``,r=``,i=e?.cause;if(i){let n=i?.message??``,r=i?.code??``;t=`${e?.name??`FetchError`}: ${e?.message}`,t+=`\n\nCaused by: ${i?.name??`Error`}: ${n}`,r&&(t+=` (${r})`),i?.stack&&(t+=`\n${i.stack}`)}else t=e?.stack??``;let a=this.url.toString().length;return e?.name===`AbortError`||e?.code===`ABORT_ERR`?(r=``,n=`Request was aborted (timeout or manual cancellation)`,a>this.urlLengthLimit&&(n+=`. Note: Your request URL is ${a} characters, which may exceed server limits. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [many IDs])), consider using an RPC function to pass values server-side.`)):(i?.name===`HeadersOverflowError`||i?.code===`UND_ERR_HEADERS_OVERFLOW`)&&(r=``,n=`HTTP headers exceeded server limits (typically 16KB)`,a>this.urlLengthLimit&&(n+=`. Your request URL is ${a} characters. If selecting many fields, consider using views. If filtering with large arrays (e.g., .in('id', [200+ IDs])), consider using an RPC function instead.`)),{success:!1,error:{message:`${e?.name??`FetchError`}: ${e?.message}`,details:t,hint:n,code:r},data:null,count:null,status:0,statusText:``}})),i.then(e,t)}async processResponse(e){var t=this;let n=null,r=null,i=null,a=e.status,o=e.statusText;if(e.ok){if(t.method!==`HEAD`){let i=await e.text();if(i!==``)if(t.headers.get(`Accept`)===`text/csv`)r=i;else if(t.headers.get(`Accept`)&&t.headers.get(`Accept`)?.includes(`application/vnd.pgrst.plan+text`))r=i;else try{r=JSON.parse(i)}catch{if(n={message:i},r=null,t.shouldThrowOnError)throw new u({message:i,details:``,hint:``,code:``})}}let s=t.headers.get(`Prefer`)?.match(/count=(exact|planned|estimated)/),c=e.headers.get(`content-range`)?.split(`/`);if(s&&c&&c.length>1&&(i=parseInt(c[1])),t.isMaybeSingle&&Array.isArray(r))if(r.length>1){if(n={code:`PGRST116`,details:`Results contain ${r.length} rows, application/vnd.pgrst.object+json requires 1 row`,hint:null,message:`JSON object requested, multiple (or no) rows returned`},r=null,i=null,a=406,o=`Not Acceptable`,t.shouldThrowOnError)throw new u(_(_({},n),{},{hint:n.hint??``}))}else r=r.length===1?r[0]:null}else{let i=await e.text();try{n=JSON.parse(i),Array.isArray(n)&&e.status===404&&(r=[],n=null,a=200,o=`OK`)}catch{e.status===404&&i===``?(a=204,o=`No Content`):n={message:i}}if(n&&t.shouldThrowOnError)throw new u(n)}return{success:n===null,error:n,data:r,count:i,status:a,statusText:o}}returns(){return this}overrideTypes(){return this}},ae=class extends ie{throwOnError(){return super.throwOnError()}select(e){let t=!1,n=(e??`*`).split(``).map(e=>/\s/.test(e)&&!t?``:(e===`"`&&(t=!t),e)).join(``);return this.url.searchParams.set(`select`,n),this.headers.append(`Prefer`,`return=representation`),this}order(e,{ascending:t=!0,nullsFirst:n,foreignTable:r,referencedTable:i=r}={}){let a=i?`${i}.order`:`order`,o=this.url.searchParams.get(a);return this.url.searchParams.set(a,`${o?`${o},`:``}${e}.${t?`asc`:`desc`}${n===void 0?``:n?`.nullsfirst`:`.nullslast`}`),this}limit(e,{foreignTable:t,referencedTable:n=t}={}){let r=n===void 0?`limit`:`${n}.limit`;return this.url.searchParams.set(r,`${e}`),this}range(e,t,{foreignTable:n,referencedTable:r=n}={}){let i=r===void 0?`offset`:`${r}.offset`,a=r===void 0?`limit`:`${r}.limit`;return this.url.searchParams.set(i,`${e}`),this.url.searchParams.set(a,`${t-e+1}`),this}abortSignal(e){return this.signal=e,this}single(){return this.headers.set(`Accept`,`application/vnd.pgrst.object+json`),this}maybeSingle(){return this.isMaybeSingle=!0,this}csv(){return this.headers.set(`Accept`,`text/csv`),this}geojson(){return this.headers.set(`Accept`,`application/geo+json`),this}explain({analyze:e=!1,verbose:t=!1,settings:n=!1,buffers:r=!1,wal:i=!1,format:a=`text`}={}){let o=[e?`analyze`:null,t?`verbose`:null,n?`settings`:null,r?`buffers`:null,i?`wal`:null].filter(Boolean).join(`|`),s=this.headers.get(`Accept`)??`application/json`;return this.headers.set(`Accept`,`application/vnd.pgrst.plan+${a}; for="${s}"; options=${o};`),this}rollback(){return this.headers.append(`Prefer`,`tx=rollback`),this}returns(){return this}maxAffected(e){return this.headers.append(`Prefer`,`handling=strict`),this.headers.append(`Prefer`,`max-affected=${e}`),this}};let oe=RegExp(`[,()]`);var se=class extends ae{throwOnError(){return super.throwOnError()}eq(e,t){return this.url.searchParams.append(e,`eq.${t}`),this}neq(e,t){return this.url.searchParams.append(e,`neq.${t}`),this}gt(e,t){return this.url.searchParams.append(e,`gt.${t}`),this}gte(e,t){return this.url.searchParams.append(e,`gte.${t}`),this}lt(e,t){return this.url.searchParams.append(e,`lt.${t}`),this}lte(e,t){return this.url.searchParams.append(e,`lte.${t}`),this}like(e,t){return this.url.searchParams.append(e,`like.${t}`),this}likeAllOf(e,t){return this.url.searchParams.append(e,`like(all).{${t.join(`,`)}}`),this}likeAnyOf(e,t){return this.url.searchParams.append(e,`like(any).{${t.join(`,`)}}`),this}ilike(e,t){return this.url.searchParams.append(e,`ilike.${t}`),this}ilikeAllOf(e,t){return this.url.searchParams.append(e,`ilike(all).{${t.join(`,`)}}`),this}ilikeAnyOf(e,t){return this.url.searchParams.append(e,`ilike(any).{${t.join(`,`)}}`),this}regexMatch(e,t){return this.url.searchParams.append(e,`match.${t}`),this}regexIMatch(e,t){return this.url.searchParams.append(e,`imatch.${t}`),this}is(e,t){return this.url.searchParams.append(e,`is.${t}`),this}isDistinct(e,t){return this.url.searchParams.append(e,`isdistinct.${t}`),this}in(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&oe.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`in.(${n})`),this}notIn(e,t){let n=Array.from(new Set(t)).map(e=>typeof e==`string`&&oe.test(e)?`"${e}"`:`${e}`).join(`,`);return this.url.searchParams.append(e,`not.in.(${n})`),this}contains(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cs.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cs.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cs.${JSON.stringify(t)}`),this}containedBy(e,t){return typeof t==`string`?this.url.searchParams.append(e,`cd.${t}`):Array.isArray(t)?this.url.searchParams.append(e,`cd.{${t.join(`,`)}}`):this.url.searchParams.append(e,`cd.${JSON.stringify(t)}`),this}rangeGt(e,t){return this.url.searchParams.append(e,`sr.${t}`),this}rangeGte(e,t){return this.url.searchParams.append(e,`nxl.${t}`),this}rangeLt(e,t){return this.url.searchParams.append(e,`sl.${t}`),this}rangeLte(e,t){return this.url.searchParams.append(e,`nxr.${t}`),this}rangeAdjacent(e,t){return this.url.searchParams.append(e,`adj.${t}`),this}overlaps(e,t){return typeof t==`string`?this.url.searchParams.append(e,`ov.${t}`):this.url.searchParams.append(e,`ov.{${t.join(`,`)}}`),this}textSearch(e,t,{config:n,type:r}={}){let i=``;r===`plain`?i=`pl`:r===`phrase`?i=`ph`:r===`websearch`&&(i=`w`);let a=n===void 0?``:`(${n})`;return this.url.searchParams.append(e,`${i}fts${a}.${t}`),this}match(e){return Object.entries(e).filter(([e,t])=>t!==void 0).forEach(([e,t])=>{this.url.searchParams.append(e,`eq.${t}`)}),this}not(e,t,n){return this.url.searchParams.append(e,`not.${t}.${n}`),this}or(e,{foreignTable:t,referencedTable:n=t}={}){let r=n?`${n}.or`:`or`;return this.url.searchParams.append(r,`(${e})`),this}filter(e,t,n){return this.url.searchParams.append(e,`${t}.${n}`),this}},ce=class{constructor(e,{headers:t={},schema:n,fetch:r,urlLengthLimit:i=8e3,retry:a}){this.url=e,this.headers=new Headers(t),this.schema=n,this.fetch=r,this.urlLengthLimit=i,this.retry=a}cloneRequestState(){return{url:new URL(this.url.toString()),headers:new Headers(this.headers)}}select(e,t){let{head:n=!1,count:r}=t??{},i=n?`HEAD`:`GET`,a=!1,o=(e??`*`).split(``).map(e=>/\s/.test(e)&&!a?``:(e===`"`&&(a=!a),e)).join(``),{url:s,headers:c}=this.cloneRequestState();return s.searchParams.set(`select`,o),r&&c.append(`Prefer`,`count=${r}`),new se({method:i,url:s,headers:c,schema:this.schema,fetch:this.fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}insert(e,{count:t,defaultToNull:n=!0}={}){let{url:r,headers:i}=this.cloneRequestState();if(t&&i.append(`Prefer`,`count=${t}`),n||i.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);r.searchParams.set(`columns`,e.join(`,`))}}return new se({method:`POST`,url:r,headers:i,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}upsert(e,{onConflict:t,ignoreDuplicates:n=!1,count:r,defaultToNull:i=!0}={}){let{url:a,headers:o}=this.cloneRequestState();if(o.append(`Prefer`,`resolution=${n?`ignore`:`merge`}-duplicates`),t!==void 0&&a.searchParams.set(`on_conflict`,t),r&&o.append(`Prefer`,`count=${r}`),i||o.append(`Prefer`,`missing=default`),Array.isArray(e)){let t=e.reduce((e,t)=>e.concat(Object.keys(t)),[]);if(t.length>0){let e=[...new Set(t)].map(e=>`"${e}"`);a.searchParams.set(`columns`,e.join(`,`))}}return new se({method:`POST`,url:a,headers:o,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}update(e,{count:t}={}){let{url:n,headers:r}=this.cloneRequestState();return t&&r.append(`Prefer`,`count=${t}`),new se({method:`PATCH`,url:n,headers:r,schema:this.schema,body:e,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}delete({count:e}={}){let{url:t,headers:n}=this.cloneRequestState();return e&&n.append(`Prefer`,`count=${e}`),new se({method:`DELETE`,url:t,headers:n,schema:this.schema,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}};function le(e,t){try{let t=JSON.parse(e);if(t&&typeof t==`object`&&!Array.isArray(t))return new u({message:String(t.message??e),details:t.details??``,hint:t.hint??``,code:t.code??``})}catch{}return new u({message:e||t,details:``,hint:``,code:``})}function ue(e,t,n){let r=e;return{success:!1,error:new u({message:`${r?.name??`FetchError`}: ${r?.message}`,details:``,hint:``,code:``}),data:null,count:null,status:t,statusText:n}}function de(e,t){return t===void 0||t<=0?e:(n,r)=>{let i=new AbortController,a=setTimeout(()=>i.abort(),t),o=r?.signal;if(o){if(o.aborted)return clearTimeout(a),e(n,r);let t=()=>{clearTimeout(a),i.abort()};return o.addEventListener(`abort`,t,{once:!0}),e(n,_(_({},r),{},{signal:i.signal})).finally(()=>{clearTimeout(a),o.removeEventListener(`abort`,t)})}return e(n,_(_({},r),{},{signal:i.signal})).finally(()=>clearTimeout(a))}}var fe=class e{constructor(e,{headers:t={},schema:n,fetch:r,timeout:i,urlLengthLimit:a=8e3,retry:o,wrapFetch:s}={}){this.url=e,this.headers=new Headers(t),this.schemaName=n,this.urlLengthLimit=a,this.timeout=i,this.wrapFetch=s,this.baseFetch=r??globalThis.fetch,this.fetch=this.baseFetch?this.decorateFetch(this.baseFetch):void 0,this.retry=o}decorateFetch(e){return de(this.wrapFetch?this.wrapFetch(e):e,this.timeout)}from(e,t){if(!e||typeof e!=`string`||e.trim()===``)throw Error(`Invalid relation name: relation must be a non-empty string.`);return new ce(new URL(`${this.url}/${e}`),{headers:new Headers(this.headers),schema:this.schemaName,fetch:t?.fetch?this.decorateFetch(t.fetch):this.fetch,urlLengthLimit:t?.urlLengthLimit??this.urlLengthLimit,retry:t?.retry??this.retry})}schema(t){return new e(this.url,{headers:this.headers,schema:t,fetch:this.baseFetch,timeout:this.timeout,wrapFetch:this.wrapFetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}async getOpenApiSpec(){var e=this;let t=new Headers(e.headers);t.set(`Accept`,`application/openapi+json`),e.schemaName&&t.set(`Accept-Profile`,e.schemaName);let n={};t.forEach((e,t)=>{n[t]=e});let r=e.fetch??globalThis.fetch,i;try{i=await re(r,`${e.url}/`,{method:`GET`,headers:n},e.retry??!0)}catch(e){return ue(e,0,``)}let a;try{a=await i.text()}catch(e){return ue(e,i.status,i.statusText)}if(i.ok)try{return{success:!0,error:null,data:JSON.parse(a),count:null,status:i.status,statusText:i.statusText}}catch{}return{success:!1,error:le(a,i.statusText),data:null,count:null,status:i.status,statusText:i.statusText}}rpc(e,t={},{head:n=!1,get:r=!1,count:i}={}){let a,o=new URL(`${this.url}/rpc/${e}`),s,c=e=>typeof e==`object`&&!!e&&(!Array.isArray(e)||e.some(c)),l=n&&Object.values(t).some(c);l?(a=`POST`,s=t):n||r?(a=n?`HEAD`:`GET`,Object.entries(t).filter(([e,t])=>t!==void 0).map(([e,t])=>[e,Array.isArray(t)?`{${t.join(`,`)}}`:`${t}`]).forEach(([e,t])=>{o.searchParams.append(e,t)})):(a=`POST`,s=t);let u=new Headers(this.headers);return l?u.set(`Prefer`,i?`count=${i},return=minimal`:`return=minimal`):i&&u.set(`Prefer`,`count=${i}`),new se({method:a,url:o,headers:u,schema:this.schemaName,body:s,fetch:this.fetch??fetch,urlLengthLimit:this.urlLengthLimit,retry:this.retry})}},pe=class{constructor(){}static detectEnvironment(){if(typeof WebSocket<`u`)return{type:`native`,wsConstructor:WebSocket};let e=globalThis;if(typeof globalThis<`u`&&e.WebSocket!==void 0)return{type:`native`,wsConstructor:e.WebSocket};let t=typeof global<`u`?global:void 0;if(t&&t.WebSocket!==void 0)return{type:`native`,wsConstructor:t.WebSocket};if(typeof globalThis<`u`&&e.WebSocketPair!==void 0&&globalThis.WebSocket===void 0)return{type:`cloudflare`,error:`Cloudflare Workers detected. WebSocket clients are not supported in Cloudflare Workers.`,workaround:`Use Cloudflare Workers WebSocket API for server-side WebSocket handling, or deploy to a different runtime.`};if(typeof globalThis<`u`&&e.EdgeRuntime||typeof navigator<`u`&&navigator.userAgent?.includes(`Vercel-Edge`))return{type:`unsupported`,error:`Edge runtime detected (Vercel Edge/Netlify Edge). WebSockets are not supported in edge functions.`,workaround:`Use serverless functions or a different deployment target for WebSocket functionality.`};let n=globalThis.process;if(n){let e=n.versions;if(e&&e.node)return{type:`unsupported`,error:`Node.js detected but native WebSocket not found.`,workaround:`Ensure you are running Node.js 22+ or provide a WebSocket implementation via the transport option.`}}return{type:`unsupported`,error:`Unknown JavaScript runtime without WebSocket support.`,workaround:`Ensure you're running in a supported environment (browser, Node.js, Deno) or provide a custom WebSocket implementation.`}}static getWebSocketConstructor(){let e=this.detectEnvironment();if(e.wsConstructor)return e.wsConstructor;let t=e.error||`WebSocket not supported in this environment.`;throw e.workaround&&(t+=`\n\nSuggested solution: ${e.workaround}`),Error(t)}static isWebSocketSupported(){try{return this.detectEnvironment().type===`native`}catch{return!1}}};let me=`1.0.0`,y={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},he={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`,access_token:`access_token`},ge={connecting:`connecting`,open:`open`,closing:`closing`,closed:`closed`};var _e=class e{constructor(t){this.HEADER_LENGTH=1,this.USER_BROADCAST_PUSH_META_LENGTH=6,this.KINDS={userBroadcastPush:3,userBroadcast:4},this.BINARY_ENCODING=0,this.JSON_ENCODING=1,this.BROADCAST_EVENT=`broadcast`,this.allowedMetadataKeys=e.DEFAULT_METADATA_KEYS,this.allowedMetadataKeys=t??e.DEFAULT_METADATA_KEYS}encode(e,t){if(e.event===this.BROADCAST_EVENT&&!(e.payload instanceof ArrayBuffer)&&typeof e.payload.event==`string`)return t(this._binaryEncodeUserBroadcastPush(e));let n=[e.join_ref,e.ref,e.topic,e.event,e.payload];return t(JSON.stringify(n))}_binaryEncodeUserBroadcastPush(e){return this._isArrayBuffer(e.payload?.payload)?this._encodeBinaryUserBroadcastPush(e):this._encodeJsonUserBroadcastPush(e)}_encodeBinaryUserBroadcastPush(e){let t=e.payload?.payload??new ArrayBuffer(0);return this._encodeUserBroadcastPush(e,this.BINARY_ENCODING,t)}_encodeJsonUserBroadcastPush(e){let t=e.payload?.payload??{},n=new TextEncoder().encode(JSON.stringify(t)).buffer;return this._encodeUserBroadcastPush(e,this.JSON_ENCODING,n)}_encodeUserBroadcastPush(e,t,n){let r=new TextEncoder,i=r.encode(e.topic),a=r.encode(e.ref??``),o=r.encode(e.join_ref??``),s=r.encode(e.payload.event),c=this.allowedMetadataKeys?this._pick(e.payload,this.allowedMetadataKeys):{},l=r.encode(Object.keys(c).length===0?``:JSON.stringify(c));if(o.length>255)throw Error(`joinRef length ${o.length} exceeds maximum of 255`);if(a.length>255)throw Error(`ref length ${a.length} exceeds maximum of 255`);if(i.length>255)throw Error(`topic length ${i.length} exceeds maximum of 255`);if(s.length>255)throw Error(`userEvent length ${s.length} exceeds maximum of 255`);if(l.length>255)throw Error(`metadata length ${l.length} exceeds maximum of 255`);let u=this.USER_BROADCAST_PUSH_META_LENGTH+o.length+a.length+i.length+s.length+l.length,d=new ArrayBuffer(this.HEADER_LENGTH+u),f=new DataView(d),p=new Uint8Array(d),m=0;f.setUint8(m++,this.KINDS.userBroadcastPush),f.setUint8(m++,o.length),f.setUint8(m++,a.length),f.setUint8(m++,i.length),f.setUint8(m++,s.length),f.setUint8(m++,l.length),f.setUint8(m++,t),p.set(o,m),m+=o.length,p.set(a,m),m+=a.length,p.set(i,m),m+=i.length,p.set(s,m),m+=s.length,p.set(l,m),m+=l.length;var h=new Uint8Array(d.byteLength+n.byteLength);return h.set(new Uint8Array(d),0),h.set(new Uint8Array(n),d.byteLength),h.buffer}decode(e,t){if(this._isArrayBuffer(e))return t(this._binaryDecode(e));if(typeof e==`string`){let[n,r,i,a,o]=JSON.parse(e);return t({join_ref:n,ref:r,topic:i,event:a,payload:o})}return t({})}_binaryDecode(e){let t=new DataView(e),n=t.getUint8(0),r=new TextDecoder;switch(n){case this.KINDS.userBroadcast:return this._decodeUserBroadcast(e,t,r)}}_decodeUserBroadcast(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=t.getUint8(4),s=this.HEADER_LENGTH+4,c=n.decode(e.slice(s,s+r));s+=r;let l=n.decode(e.slice(s,s+i));s+=i;let u=n.decode(e.slice(s,s+a));s+=a;let d=e.slice(s,e.byteLength),f=o===this.JSON_ENCODING?JSON.parse(n.decode(d)):d,p={type:this.BROADCAST_EVENT,event:l,payload:f};return a>0&&(p.meta=JSON.parse(u)),{join_ref:null,ref:null,topic:c,event:this.BROADCAST_EVENT,payload:p}}_isArrayBuffer(e){return e instanceof ArrayBuffer||e?.constructor?.name===`ArrayBuffer`}_pick(e,t){return!e||typeof e!=`object`?{}:Object.fromEntries(Object.entries(e).filter(([e])=>t.includes(e)))}};_e.DEFAULT_METADATA_KEYS=[`persist`];var ve=_e,b;(function(e){e.abstime=`abstime`,e.bool=`bool`,e.date=`date`,e.daterange=`daterange`,e.float4=`float4`,e.float8=`float8`,e.int2=`int2`,e.int4=`int4`,e.int4range=`int4range`,e.int8=`int8`,e.int8range=`int8range`,e.json=`json`,e.jsonb=`jsonb`,e.money=`money`,e.numeric=`numeric`,e.oid=`oid`,e.reltime=`reltime`,e.text=`text`,e.time=`time`,e.timestamp=`timestamp`,e.timestamptz=`timestamptz`,e.timetz=`timetz`,e.tsrange=`tsrange`,e.tstzrange=`tstzrange`})(b||={});let ye=(e,t,n={})=>{let r=n.skipTypes??[];return t?Object.keys(t).reduce((n,i)=>(n[i]=be(i,e,t,r),n),{}):{}},be=(e,t,n,r)=>{let i=t.find(t=>t.name===e)?.type,a=n[e];return i&&!r.includes(i)?xe(i,a):Se(a)},xe=(e,t)=>{if(e.charAt(0)===`_`)return Ee(t,e.slice(1,e.length));switch(e){case b.bool:return Ce(t);case b.float4:case b.float8:case b.int2:case b.int4:case b.int8:case b.numeric:case b.oid:return we(t);case b.json:case b.jsonb:return Te(t);case b.timestamp:return De(t);case b.abstime:case b.date:case b.daterange:case b.int4range:case b.int8range:case b.money:case b.reltime:case b.text:case b.time:case b.timestamptz:case b.timetz:case b.tsrange:case b.tstzrange:return Se(t);default:return Se(t)}},Se=e=>e,Ce=e=>{switch(e){case`t`:return!0;case`f`:return!1;default:return e}},we=e=>{if(typeof e==`string`){let t=parseFloat(e);if(!Number.isNaN(t))return t}return e},Te=e=>{if(typeof e==`string`)try{return JSON.parse(e)}catch{return e}return e},Ee=(e,t)=>{if(typeof e!=`string`)return e;let n=e.length-1,r=e[n];if(e[0]===`{`&&r===`}`){let r,i=e.slice(1,n);try{r=JSON.parse(`[`+i+`]`)}catch{r=i?i.split(`,`):[]}return r.map(e=>xe(t,e))}return e},De=e=>typeof e==`string`?e.replace(` `,`T`):e,Oe=e=>{let t=new URL(e);return t.protocol=t.protocol.replace(/^ws/i,`http`),t.pathname=t.pathname.replace(/\/+$/,``).replace(/\/socket\/websocket$/i,``).replace(/\/socket$/i,``).replace(/\/websocket$/i,``),t.pathname===``||t.pathname===`/`?t.pathname=`/api/broadcast`:t.pathname+=`/api/broadcast`,t.href};var ke=e=>typeof e==`function`?e:function(){return e},Ae=typeof self<`u`?self:null,x=typeof window<`u`?window:null,S=Ae||x||globalThis,je=`2.0.0`,Me=1e4,Ne=1e3,Pe=100,C={connecting:0,open:1,closing:2,closed:3},w={closed:`closed`,errored:`errored`,joined:`joined`,joining:`joining`,leaving:`leaving`},T={close:`phx_close`,error:`phx_error`,join:`phx_join`,reply:`phx_reply`,leave:`phx_leave`},Fe={longpoll:`longpoll`,websocket:`websocket`},Ie={complete:4},Le=`base64url.bearer.phx.`,Re=class{constructor(e,t,n,r){this.channel=e,this.event=t,this.payload=n||function(){return{}},this.receivedResp=null,this.timeout=r,this.timeoutTimer=null,this.recHooks=[],this.sent=!1,this.ref=void 0}resend(e){this.timeout=e,this.reset(),this.send()}send(){this.hasReceived(`timeout`)||(this.startTimeout(),this.sent=!0,this.channel.socket.push({topic:this.channel.topic,event:this.event,payload:this.payload(),ref:this.ref,join_ref:this.channel.joinRef()}))}receive(e,t){return this.hasReceived(e)&&t(this.receivedResp.response),this.recHooks.push({status:e,callback:t}),this}reset(){this.cancelRefEvent(),this.ref=null,this.refEvent=null,this.receivedResp=null,this.sent=!1}destroy(){this.cancelRefEvent(),this.cancelTimeout()}matchReceive({status:e,response:t,_ref:n}){this.recHooks.filter(t=>t.status===e).forEach(e=>e.callback(t))}cancelRefEvent(){this.refEvent&&this.channel.off(this.refEvent)}cancelTimeout(){clearTimeout(this.timeoutTimer),this.timeoutTimer=null}startTimeout(){this.timeoutTimer&&this.cancelTimeout(),this.ref=this.channel.socket.makeRef(),this.refEvent=this.channel.replyEventName(this.ref),this.channel.on(this.refEvent,e=>{this.cancelRefEvent(),this.cancelTimeout(),this.receivedResp=e,this.matchReceive(e)}),this.timeoutTimer=setTimeout(()=>{this.trigger(`timeout`,{})},this.timeout)}hasReceived(e){return this.receivedResp&&this.receivedResp.status===e}trigger(e,t){this.channel.trigger(this.refEvent,{status:e,response:t})}},ze=class{constructor(e,t){this.callback=e,this.timerCalc=t,this.timer=void 0,this.tries=0}reset(){this.tries=0,clearTimeout(this.timer)}scheduleTimeout(){clearTimeout(this.timer),this.timer=setTimeout(()=>{this.tries+=1,this.callback()},this.timerCalc(this.tries+1))}},Be=class{constructor(e,t,n){this.state=w.closed,this.topic=e,this.params=ke(t||{}),this.socket=n,this.bindings=[],this.bindingRef=0,this.timeout=this.socket.timeout,this.joinedOnce=!1,this.joinPush=new Re(this,T.join,this.params,this.timeout),this.pushBuffer=[],this.stateChangeRefs=[],this.rejoinTimer=new ze(()=>{this.socket.isConnected()&&this.rejoin()},this.socket.rejoinAfterMs),this.stateChangeRefs.push(this.socket.onError(()=>this.rejoinTimer.reset())),this.stateChangeRefs.push(this.socket.onOpen(()=>{this.rejoinTimer.reset(),this.isErrored()&&this.rejoin()})),this.joinPush.receive(`ok`,()=>{this.state=w.joined,this.rejoinTimer.reset(),this.pushBuffer.forEach(e=>e.send()),this.pushBuffer=[]}),this.joinPush.receive(`error`,e=>{this.state=w.errored,this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.onClose(()=>{this.rejoinTimer.reset(),this.socket.hasLogger()&&this.socket.log(`channel`,`close ${this.topic}`),this.state=w.closed,this.socket.remove(this)}),this.onError(e=>{this.socket.hasLogger()&&this.socket.log(`channel`,`error ${this.topic}`,e),this.isJoining()&&this.joinPush.reset(),this.state=w.errored,this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.joinPush.receive(`timeout`,()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`timeout ${this.topic}`,this.joinPush.timeout),new Re(this,T.leave,ke({}),this.timeout).send(),this.state=w.errored,this.joinPush.reset(),this.socket.isConnected()&&this.rejoinTimer.scheduleTimeout()}),this.on(T.reply,(e,t)=>{this.trigger(this.replyEventName(t),e)})}join(e=this.timeout){if(this.joinedOnce)throw Error(`tried to join multiple times. 'join' can only be called a single time per channel instance`);return this.timeout=e,this.joinedOnce=!0,this.rejoin(),this.joinPush}teardown(){this.pushBuffer.forEach(e=>e.destroy()),this.pushBuffer=[],this.rejoinTimer.reset(),this.joinPush.destroy(),this.state=w.closed,this.bindings=[]}onClose(e){this.on(T.close,e)}onError(e){return this.on(T.error,t=>e(t))}on(e,t){let n=this.bindingRef++;return this.bindings.push({event:e,ref:n,callback:t}),n}off(e,t){this.bindings=this.bindings.filter(n=>!(n.event===e&&(t===void 0||t===n.ref)))}canPush(){return this.socket.isConnected()&&this.isJoined()}push(e,t,n=this.timeout){if(t||={},!this.joinedOnce)throw Error(`tried to push '${e}' to '${this.topic}' before joining. Use channel.join() before pushing events`);let r=new Re(this,e,function(){return t},n);return this.canPush()?r.send():(r.startTimeout(),this.pushBuffer.push(r)),r}leave(e=this.timeout){this.rejoinTimer.reset(),this.joinPush.cancelTimeout(),this.state=w.leaving;let t=()=>{this.socket.hasLogger()&&this.socket.log(`channel`,`leave ${this.topic}`),this.trigger(T.close,`leave`)},n=new Re(this,T.leave,ke({}),e);return n.receive(`ok`,()=>t()).receive(`timeout`,()=>t()),n.send(),this.canPush()||n.trigger(`ok`,{}),n}onMessage(e,t,n){return t}filterBindings(e,t,n){return!0}isMember(e,t,n,r){return this.topic===e?r&&r!==this.joinRef()?(this.socket.hasLogger()&&this.socket.log(`channel`,`dropping outdated message`,{topic:e,event:t,payload:n,joinRef:r}),!1):!0:!1}joinRef(){return this.joinPush.ref}rejoin(e=this.timeout){this.isLeaving()||(this.socket.leaveOpenTopic(this.topic),this.state=w.joining,this.joinPush.resend(e))}trigger(e,t,n,r){let i=this.onMessage(e,t,n,r);if(t&&!i)throw Error(`channel onMessage callbacks must return the payload, modified or unmodified`);let a=this.bindings.filter(r=>r.event===e&&this.filterBindings(r,t,n));for(let e=0;e<a.length;e++)a[e].callback(i,n,r||this.joinRef())}replyEventName(e){return`chan_reply_${e}`}isClosed(){return this.state===w.closed}isErrored(){return this.state===w.errored}isJoined(){return this.state===w.joined}isJoining(){return this.state===w.joining}isLeaving(){return this.state===w.leaving}},Ve=class{static request(e,t,n,r,i,a,o){if(S.XDomainRequest){let n=new S.XDomainRequest;return this.xdomainRequest(n,e,t,r,i,a,o)}else if(S.XMLHttpRequest){let s=new S.XMLHttpRequest;return this.xhrRequest(s,e,t,n,r,i,a,o)}else if(S.fetch&&S.AbortController)return this.fetchRequest(e,t,n,r,i,a,o);else throw Error(`No suitable XMLHttpRequest implementation found`)}static fetchRequest(e,t,n,r,i,a,o){let s={method:e,headers:n,body:r},c=null;return i&&(c=new AbortController,setTimeout(()=>c.abort(),i),s.signal=c.signal),S.fetch(t,s).then(e=>e.text()).then(e=>this.parseJSON(e)).then(e=>o&&o(e)).catch(e=>{e.name===`AbortError`&&a?a():o&&o(null)}),c}static xdomainRequest(e,t,n,r,i,a,o){return e.timeout=i,e.open(t,n),e.onload=()=>{let t=this.parseJSON(e.responseText);o&&o(t)},a&&(e.ontimeout=a),e.onprogress=()=>{},e.send(r),e}static xhrRequest(e,t,n,r,i,a,o,s){e.open(t,n,!0),e.timeout=a;for(let[t,n]of Object.entries(r))e.setRequestHeader(t,n);return e.onerror=()=>s&&s(null),e.onreadystatechange=()=>{e.readyState===Ie.complete&&s&&s(this.parseJSON(e.responseText))},o&&(e.ontimeout=o),e.send(i),e}static parseJSON(e){if(!e||e===``)return null;try{return JSON.parse(e)}catch{return console&&console.log(`failed to parse JSON response`,e),null}}static serialize(e,t){let n=[];for(var r in e){if(!Object.prototype.hasOwnProperty.call(e,r))continue;let i=t?`${t}[${r}]`:r,a=e[r];typeof a==`object`?n.push(this.serialize(a,i)):n.push(encodeURIComponent(i)+`=`+encodeURIComponent(a))}return n.join(`&`)}static appendParams(e,t){return Object.keys(t).length===0?e:`${e}${e.match(/\?/)?`&`:`?`}${this.serialize(t)}`}},He=e=>{let t=``,n=new Uint8Array(e),r=n.byteLength;for(let e=0;e<r;e++)t+=String.fromCharCode(n[e]);return btoa(t)},Ue=class{constructor(e,t){t&&t.length===2&&t[1].startsWith(Le)&&(this.authToken=atob(t[1].slice(Le.length))),this.endPoint=null,this.token=null,this.skipHeartbeat=!0,this.reqs=new Set,this.awaitingBatchAck=!1,this.currentBatch=null,this.currentBatchTimer=null,this.batchBuffer=[],this.onopen=function(){},this.onerror=function(){},this.onmessage=function(){},this.onclose=function(){},this.pollEndpoint=this.normalizeEndpoint(e),this.readyState=C.connecting,setTimeout(()=>this.poll(),0)}normalizeEndpoint(e){return e.replace(`ws://`,`http://`).replace(`wss://`,`https://`).replace(RegExp(`(.*)/`+Fe.websocket),`$1/`+Fe.longpoll)}endpointURL(){return Ve.appendParams(this.pollEndpoint,{token:this.token})}closeAndRetry(e,t,n){this.close(e,t,n),this.readyState=C.connecting}ontimeout(){this.onerror(`timeout`),this.closeAndRetry(1005,`timeout`,!1)}isActive(){return this.readyState===C.open||this.readyState===C.connecting}poll(){let e={Accept:`application/json`};this.authToken&&(e[`X-Phoenix-AuthToken`]=this.authToken),this.ajax(`GET`,e,null,()=>this.ontimeout(),e=>{if(e){var{status:t,token:n,messages:r}=e;if(t===410&&this.token!==null){this.onerror(410),this.closeAndRetry(3410,`session_gone`,!1);return}this.token=n}else t=0;switch(t){case 200:r.forEach(e=>{setTimeout(()=>this.onmessage({data:e}),0)}),this.poll();break;case 204:this.poll();break;case 410:this.readyState=C.open,this.onopen({}),this.poll();break;case 403:this.onerror(403),this.close(1008,`forbidden`,!1);break;case 0:case 500:this.onerror(500),this.closeAndRetry(1011,`internal server error`,500);break;default:throw Error(`unhandled poll status ${t}`)}})}send(e){typeof e!=`string`&&(e=He(e)),this.currentBatch?this.currentBatch.push(e):this.awaitingBatchAck?this.batchBuffer.push(e):(this.currentBatch=[e],this.currentBatchTimer=setTimeout(()=>{this.batchSend(this.currentBatch),this.currentBatch=null},0))}batchSend(e,t=0){this.awaitingBatchAck=!0;let n=t+Pe,r=e.slice(t,n);this.ajax(`POST`,{"Content-Type":`application/x-ndjson`},r.join(`
 `),()=>this.onerror(`timeout`),t=>{!t||t.status!==200?(this.awaitingBatchAck=!1,this.onerror(t&&t.status),this.closeAndRetry(1011,`internal server error`,!1)):n<e.length?this.batchSend(e,n):this.batchBuffer.length>0?(this.batchSend(this.batchBuffer),this.batchBuffer=[]):this.awaitingBatchAck=!1})}close(e,t,n){for(let e of this.reqs)e.abort();this.readyState=C.closed;let r=Object.assign({code:1e3,reason:void 0,wasClean:!0},{code:e,reason:t,wasClean:n});this.batchBuffer=[],clearTimeout(this.currentBatchTimer),this.currentBatchTimer=null,typeof CloseEvent<`u`?this.onclose(new CloseEvent(`close`,r)):this.onclose(r)}ajax(e,t,n,r,i){let a;a=Ve.request(e,this.endpointURL(),t,n,this.timeout,()=>{this.reqs.delete(a),r()},e=>{this.reqs.delete(a),this.isActive()&&i(e)}),this.reqs.add(a)}},We=class e{constructor(t,n={}){let r=n.events||{state:`presence_state`,diff:`presence_diff`};this.state=Object.create(null),this.pendingDiffs=[],this.channel=t,this.joinRef=null,this.caller={onJoin:function(){},onLeave:function(){},onSync:function(){}},this.channel.on(r.state,t=>{let{onJoin:n,onLeave:r,onSync:i}=this.caller;this.joinRef=this.channel.joinRef(),this.state=e.syncState(this.state,t,n,r),this.pendingDiffs.forEach(t=>{this.state=e.syncDiff(this.state,t,n,r)}),this.pendingDiffs=[],i()}),this.channel.on(r.diff,t=>{let{onJoin:n,onLeave:r,onSync:i}=this.caller;this.inPendingSyncState()?this.pendingDiffs.push(t):(this.state=e.syncDiff(this.state,t,n,r),i())})}onJoin(e){this.caller.onJoin=e}onLeave(e){this.caller.onLeave=e}onSync(e){this.caller.onSync=e}list(t){return e.list(this.state,t)}inPendingSyncState(){return!this.joinRef||this.joinRef!==this.channel.joinRef()}static syncState(e,t,n,r){let i=this.toNullProtoObj(this.clone(e));t=this.toNullProtoObj(t);let a=Object.create(null),o=Object.create(null);return this.map(i,(e,n)=>{t[e]||(o[e]=n)}),this.map(t,(e,t)=>{let n=i[e];if(n){let r=t.metas.map(e=>e.phx_ref),i=n.metas.map(e=>e.phx_ref),s=t.metas.filter(e=>i.indexOf(e.phx_ref)<0),c=n.metas.filter(e=>r.indexOf(e.phx_ref)<0);s.length>0&&(a[e]=t,a[e].metas=s),c.length>0&&(o[e]=this.clone(n),o[e].metas=c)}else a[e]=t}),this.syncDiff(i,{joins:a,leaves:o},n,r)}static syncDiff(e,t,n,r){e=this.toNullProtoObj(e);let{joins:i,leaves:a}=this.clone(t);return n||=function(){},r||=function(){},this.map(i,(t,r)=>{let i=e[t];if(e[t]=this.clone(r),i){let n=e[t].metas.map(e=>e.phx_ref),r=i.metas.filter(e=>n.indexOf(e.phx_ref)<0);e[t].metas.unshift(...r)}n(t,i,r)}),this.map(a,(t,n)=>{let i=e[t];if(!i)return;let a=n.metas.map(e=>e.phx_ref);i.metas=i.metas.filter(e=>a.indexOf(e.phx_ref)<0),r(t,i,n),i.metas.length===0&&delete e[t]}),e}static list(e,t){return t||=function(e,t){return t},this.map(e,(e,n)=>t(e,n))}static map(e,t){return Object.getOwnPropertyNames(e).map(n=>t(n,e[n]))}static toNullProtoObj(e){if(Object.getPrototypeOf(e)===null)return e;let t=Object.create(null);return Object.getOwnPropertyNames(e).forEach(n=>{t[n]=e[n]}),t}static clone(e){return JSON.parse(JSON.stringify(e))}},Ge={HEADER_LENGTH:1,META_LENGTH:4,KINDS:{push:0,reply:1,broadcast:2},encode(e,t){if(e.payload.constructor===ArrayBuffer)return t(this.binaryEncode(e));{let n=[e.join_ref,e.ref,e.topic,e.event,e.payload];return t(JSON.stringify(n))}},decode(e,t){if(e.constructor===ArrayBuffer)return t(this.binaryDecode(e));{let[n,r,i,a,o]=JSON.parse(e);return t({join_ref:n,ref:r,topic:i,event:a,payload:o})}},binaryEncode(e){let{join_ref:t,ref:n,event:r,topic:i,payload:a}=e,o=new TextEncoder,s=o.encode(t),c=o.encode(n),l=o.encode(i),u=o.encode(r);this.assertFieldSize(s.byteLength,`join_ref`),this.assertFieldSize(c.byteLength,`ref`),this.assertFieldSize(l.byteLength,`topic`),this.assertFieldSize(u.byteLength,`event`);let d=this.META_LENGTH+s.byteLength+c.byteLength+l.byteLength+u.byteLength,f=new ArrayBuffer(this.HEADER_LENGTH+d),p=new Uint8Array(f),m=new DataView(f),h=0;m.setUint8(h++,this.KINDS.push),m.setUint8(h++,s.byteLength),m.setUint8(h++,c.byteLength),m.setUint8(h++,l.byteLength),m.setUint8(h++,u.byteLength),p.set(s,h),h+=s.byteLength,p.set(c,h),h+=c.byteLength,p.set(l,h),h+=l.byteLength,p.set(u,h),h+=u.byteLength;var g=new Uint8Array(f.byteLength+a.byteLength);return g.set(p,0),g.set(new Uint8Array(a),f.byteLength),g.buffer},assertFieldSize(e,t){if(e>255)throw Error(`unable to convert ${t} to binary: must be less than or equal to 255 bytes, but is ${e} bytes`)},binaryDecode(e){let t=new DataView(e),n=t.getUint8(0),r=new TextDecoder;switch(n){case this.KINDS.push:return this.decodePush(e,t,r);case this.KINDS.reply:return this.decodeReply(e,t,r);case this.KINDS.broadcast:return this.decodeBroadcast(e,t,r)}},decodePush(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=this.HEADER_LENGTH+this.META_LENGTH-1,s=n.decode(e.slice(o,o+r));o+=r;let c=n.decode(e.slice(o,o+i));o+=i;let l=n.decode(e.slice(o,o+a));return o+=a,{join_ref:s,ref:null,topic:c,event:l,payload:e.slice(o,e.byteLength)}},decodeReply(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=t.getUint8(3),o=t.getUint8(4),s=this.HEADER_LENGTH+this.META_LENGTH,c=n.decode(e.slice(s,s+r));s+=r;let l=n.decode(e.slice(s,s+i));s+=i;let u=n.decode(e.slice(s,s+a));s+=a;let d=n.decode(e.slice(s,s+o));s+=o;let f={status:d,response:e.slice(s,e.byteLength)};return{join_ref:c,ref:l,topic:u,event:T.reply,payload:f}},decodeBroadcast(e,t,n){let r=t.getUint8(1),i=t.getUint8(2),a=this.HEADER_LENGTH+2,o=n.decode(e.slice(a,a+r));a+=r;let s=n.decode(e.slice(a,a+i));return a+=i,{join_ref:null,ref:null,topic:o,event:s,payload:e.slice(a,e.byteLength)}}},Ke=class{constructor(e,t={}){this.stateChangeCallbacks={open:[],close:[],error:[],message:[]},this.channels=[],this.sendBuffer=[],this.ref=0,this.fallbackRef=null,this.timeout=t.timeout||Me,this.transport=t.transport||S.WebSocket||Ue,this.conn=void 0,this.primaryPassedHealthCheck=!1,this.longPollFallbackMs=t.longPollFallbackMs,this.fallbackTimer=null;let n=null;try{n=S&&S.sessionStorage}catch{}this.sessionStore=t.sessionStorage||n,this.establishedConnections=0,this.defaultEncoder=Ge.encode.bind(Ge),this.defaultDecoder=Ge.decode.bind(Ge),this.closeWasClean=!0,this.disconnecting=!1,this.binaryType=t.binaryType||`arraybuffer`,this.connectClock=1,this.pageHidden=!1,this.encode=void 0,this.decode=void 0,this.transport===Ue?(this.encode=this.defaultEncoder,this.decode=this.defaultDecoder):(this.encode=t.encode||this.defaultEncoder,this.decode=t.decode||this.defaultDecoder);let r=null;x&&x.addEventListener&&(x.addEventListener(`pagehide`,e=>{this.conn&&(this.disconnect(),r=this.connectClock)}),x.addEventListener(`pageshow`,e=>{r===this.connectClock&&(r=null,this.connect())}),x.addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`?this.pageHidden=!0:(this.pageHidden=!1,!this.isConnected()&&!this.closeWasClean&&this.teardown(()=>this.connect()))})),this.heartbeatIntervalMs=t.heartbeatIntervalMs||3e4,this.autoSendHeartbeat=t.autoSendHeartbeat??!0,this.heartbeatCallback=t.heartbeatCallback??(()=>{}),this.rejoinAfterMs=e=>t.rejoinAfterMs?t.rejoinAfterMs(e):[1e3,2e3,5e3][e-1]||1e4,this.reconnectAfterMs=e=>t.reconnectAfterMs?t.reconnectAfterMs(e):[10,50,100,150,200,250,500,1e3,2e3][e-1]||5e3,this.logger=t.logger||null,!this.logger&&t.debug&&(this.logger=(e,t,n)=>{console.log(`${e}: ${t}`,n)}),this.longpollerTimeout=t.longpollerTimeout||2e4,this.params=ke(t.params||{}),this.endPoint=`${e}/${Fe.websocket}`,this.vsn=t.vsn||je,this.heartbeatTimeoutTimer=null,this.heartbeatTimer=null,this.heartbeatSentAt=null,this.pendingHeartbeatRef=null,this.reconnectTimer=new ze(()=>{if(this.pageHidden){this.log(`Not reconnecting as page is hidden!`),this.teardown();return}this.teardown(async()=>{t.beforeReconnect&&await t.beforeReconnect(),this.connect()})},this.reconnectAfterMs),this.authToken=t.authToken&&ke(t.authToken)}getLongPollTransport(){return Ue}replaceTransport(e){this.connectClock++,this.closeWasClean=!0,clearTimeout(this.fallbackTimer),this.reconnectTimer.reset(),this.conn&&=(this.conn.close(),null),this.transport=e}protocol(){return location.protocol.match(/^https/)?`wss`:`ws`}endPointURL(){let e=Ve.appendParams(Ve.appendParams(this.endPoint,this.params()),{vsn:this.vsn});return e.charAt(0)===`/`?e.charAt(1)===`/`?`${this.protocol()}:${e}`:`${this.protocol()}://${location.host}${e}`:e}disconnect(e,t,n){this.connectClock++,this.disconnecting=!0,this.closeWasClean=!0,clearTimeout(this.fallbackTimer),this.reconnectTimer.reset(),this.teardown(()=>{this.disconnecting=!1,e&&e()},t,n)}connect(e){e&&(console&&console.log(`passing params to connect is deprecated. Instead pass :params to the Socket constructor`),this.params=ke(e)),!(this.conn&&!this.disconnecting)&&(this.longPollFallbackMs&&this.transport!==Ue?this.connectWithFallback(Ue,this.longPollFallbackMs):this.transportConnect())}log(e,t,n){this.logger&&this.logger(e,t,n)}hasLogger(){return this.logger!==null}onOpen(e){let t=this.makeRef();return this.stateChangeCallbacks.open.push([t,e]),t}onClose(e){let t=this.makeRef();return this.stateChangeCallbacks.close.push([t,e]),t}onError(e){let t=this.makeRef();return this.stateChangeCallbacks.error.push([t,e]),t}onMessage(e){let t=this.makeRef();return this.stateChangeCallbacks.message.push([t,e]),t}onHeartbeat(e){this.heartbeatCallback=e}ping(e){if(!this.isConnected())return!1;let t=this.makeRef(),n=Date.now();this.push({topic:`phoenix`,event:`heartbeat`,payload:{},ref:t});let r=this.onMessage(i=>{i.ref===t&&(this.off([r]),e(Date.now()-n))});return!0}transportName(e){switch(e){case Ue:return`LongPoll`;default:return e.name}}transportConnect(){this.connectClock++,this.closeWasClean=!1;let e;this.authToken&&(e=[`phoenix`,`${Le}${btoa(this.authToken()).replace(/=/g,``)}`]),this.conn=new this.transport(this.endPointURL(),e),this.conn.binaryType=this.binaryType,this.conn.timeout=this.longpollerTimeout,this.conn.onopen=()=>this.onConnOpen(),this.conn.onerror=e=>this.onConnError(e),this.conn.onmessage=e=>this.onConnMessage(e),this.conn.onclose=e=>this.onConnClose(e)}getSession(e){return this.sessionStore&&this.sessionStore.getItem(e)}storeSession(e,t){this.sessionStore&&this.sessionStore.setItem(e,t)}connectWithFallback(e,t=2500){clearTimeout(this.fallbackTimer);let n=!1,r=!0,i,a=this.transportName(e),o=t=>{this.log(`transport`,`falling back to ${a}...`,t),this.off([void 0,i]),r=!1,this.replaceTransport(e),this.transportConnect()};if(this.getSession(`phx:fallback:${a}`))return o(`memorized`);this.fallbackTimer=setTimeout(o,t),i=this.onError(e=>{this.log(`transport`,`error`,e),r&&!n&&(clearTimeout(this.fallbackTimer),o(e))}),this.fallbackRef&&this.off([this.fallbackRef]),this.fallbackRef=this.onOpen(()=>{if(n=!0,!r){let t=this.transportName(e);return this.primaryPassedHealthCheck||this.storeSession(`phx:fallback:${t}`,`true`),this.log(`transport`,`established ${t} fallback`)}clearTimeout(this.fallbackTimer),this.fallbackTimer=setTimeout(o,t),this.ping(e=>{this.log(`transport`,`connected to primary after`,e),this.primaryPassedHealthCheck=!0,clearTimeout(this.fallbackTimer)})}),this.transportConnect()}clearHeartbeats(){clearTimeout(this.heartbeatTimer),clearTimeout(this.heartbeatTimeoutTimer)}onConnOpen(){this.hasLogger()&&this.log(`transport`,`connected to ${this.endPointURL()}`),this.closeWasClean=!1,this.disconnecting=!1,this.establishedConnections++,this.flushSendBuffer(),this.reconnectTimer.reset(),this.autoSendHeartbeat&&this.resetHeartbeat(),this.triggerStateCallbacks(`open`)}heartbeatTimeout(){if(this.pendingHeartbeatRef){this.pendingHeartbeatRef=null,this.heartbeatSentAt=null,this.hasLogger()&&this.log(`transport`,`heartbeat timeout. Attempting to re-establish connection`);try{this.heartbeatCallback(`timeout`)}catch(e){this.log(`error`,`error in heartbeat callback`,e)}this.triggerChanError(Error(`heartbeat timeout`)),this.closeWasClean=!1,this.teardown(()=>this.reconnectTimer.scheduleTimeout(),Ne,`heartbeat timeout`)}}resetHeartbeat(){this.conn&&this.conn.skipHeartbeat||(this.pendingHeartbeatRef=null,this.clearHeartbeats(),this.heartbeatTimer=setTimeout(()=>this.sendHeartbeat(),this.heartbeatIntervalMs))}teardown(e,t,n){if(!this.conn)return e&&e();let r=this.conn;this.waitForBufferDone(r,()=>{t?r.close(t,n||``):r.close(),this.waitForSocketClosed(r,()=>{this.conn===r&&(this.conn.onopen=function(){},this.conn.onerror=function(){},this.conn.onmessage=function(){},this.conn.onclose=function(){},this.conn=null),e&&e()})})}waitForBufferDone(e,t,n=1){if(n===5||!e.bufferedAmount){t();return}setTimeout(()=>{this.waitForBufferDone(e,t,n+1)},150*n)}waitForSocketClosed(e,t,n=1){if(n===5||e.readyState===C.closed){t();return}setTimeout(()=>{this.waitForSocketClosed(e,t,n+1)},150*n)}onConnClose(e){this.conn&&(this.conn.onclose=()=>{}),this.hasLogger()&&this.log(`transport`,`close`,e),this.triggerChanError(e),this.clearHeartbeats(),this.closeWasClean||this.reconnectTimer.scheduleTimeout(),this.triggerStateCallbacks(`close`,e)}onConnError(e){this.hasLogger()&&this.log(`transport`,`error`,e);let t=this.transport,n=this.establishedConnections;this.triggerStateCallbacks(`error`,e,t,n),(t===this.transport||n>0)&&this.triggerChanError(e)}triggerChanError(e){this.channels.forEach(t=>{t.isErrored()||t.isLeaving()||t.isClosed()||t.trigger(T.error,e)})}connectionState(){switch(this.conn&&this.conn.readyState){case C.connecting:return`connecting`;case C.open:return`open`;case C.closing:return`closing`;default:return`closed`}}isConnected(){return this.connectionState()===`open`}remove(e){this.off(e.stateChangeRefs),this.channels=this.channels.filter(t=>t!==e)}off(e){for(let t in this.stateChangeCallbacks)this.stateChangeCallbacks[t]=this.stateChangeCallbacks[t].filter(([t])=>e.indexOf(t)===-1)}channel(e,t={}){let n=new Be(e,t,this);return this.channels.push(n),n}push(e){if(this.hasLogger()){let{topic:t,event:n,payload:r,ref:i,join_ref:a}=e;this.log(`push`,`${t} ${n} (${a}, ${i})`,r)}this.isConnected()?this.encode(e,e=>this.conn.send(e)):this.sendBuffer.push(()=>this.encode(e,e=>this.conn.send(e)))}makeRef(){let e=this.ref+1;return e===this.ref?this.ref=0:this.ref=e,this.ref.toString()}sendHeartbeat(){if(!this.isConnected()){try{this.heartbeatCallback(`disconnected`)}catch(e){this.log(`error`,`error in heartbeat callback`,e)}return}if(this.pendingHeartbeatRef){this.heartbeatTimeout();return}this.pendingHeartbeatRef=this.makeRef(),this.heartbeatSentAt=Date.now(),this.push({topic:`phoenix`,event:`heartbeat`,payload:{},ref:this.pendingHeartbeatRef});try{this.heartbeatCallback(`sent`)}catch(e){this.log(`error`,`error in heartbeat callback`,e)}this.heartbeatTimeoutTimer=setTimeout(()=>this.heartbeatTimeout(),this.heartbeatIntervalMs)}flushSendBuffer(){this.isConnected()&&this.sendBuffer.length>0&&(this.sendBuffer.forEach(e=>e()),this.sendBuffer=[])}onConnMessage(e){this.decode(e.data,e=>{let{topic:t,event:n,payload:r,ref:i,join_ref:a}=e;if(i&&i===this.pendingHeartbeatRef){let e=this.heartbeatSentAt?Date.now()-this.heartbeatSentAt:void 0;this.clearHeartbeats();try{this.heartbeatCallback(r.status===`ok`?`ok`:`error`,e)}catch(e){this.log(`error`,`error in heartbeat callback`,e)}this.pendingHeartbeatRef=null,this.heartbeatSentAt=null,this.autoSendHeartbeat&&(this.heartbeatTimer=setTimeout(()=>this.sendHeartbeat(),this.heartbeatIntervalMs))}this.hasLogger()&&this.log(`receive`,`${r.status||``} ${t} ${n} ${i&&`(`+i+`)`||``}`.trim(),r);for(let e=0;e<this.channels.length;e++){let o=this.channels[e];o.isMember(t,n,r,a)&&o.trigger(n,r,i,a)}this.triggerStateCallbacks(`message`,e)})}triggerStateCallbacks(e,...t){try{this.stateChangeCallbacks[e].forEach(([n,r])=>{try{r(...t)}catch(t){this.log(`error`,`error in ${e} callback`,t)}})}catch(t){this.log(`error`,`error triggering ${e} callbacks`,t)}}leaveOpenTopic(e){let t=this.channels.find(t=>t.topic===e&&(t.isJoined()||t.isJoining()));t&&(this.hasLogger()&&this.log(`transport`,`leaving duplicate topic "${e}"`),t.leave())}},qe=class e{constructor(t,n){let r=Xe(n);this.presence=new We(t.getChannel(),r),this.presence.onJoin((n,r,i)=>{let a=e.onJoinPayload(n,r,i);t.getChannel().trigger(`presence`,a)}),this.presence.onLeave((n,r,i)=>{let a=e.onLeavePayload(n,r,i);t.getChannel().trigger(`presence`,a)}),this.presence.onSync(()=>{t.getChannel().trigger(`presence`,{event:`sync`})})}get state(){return e.transformState(this.presence.state)}static transformState(e){return e=Ye(e),Object.getOwnPropertyNames(e).reduce((t,n)=>{let r=e[n];return t[n]=Je(r),t},{})}static onJoinPayload(e,t,n){return{event:`join`,key:e,currentPresences:Ze(t),newPresences:Je(n)}}static onLeavePayload(e,t,n){return{event:`leave`,key:e,currentPresences:Ze(t),leftPresences:Je(n)}}};function Je(e){return e.metas.map(e=>{let t=Object.getOwnPropertyDescriptors(e),n=Object.defineProperties({},t);return n.presence_ref=n.phx_ref,delete n.phx_ref,delete n.phx_ref_prev,n})}function Ye(e){return JSON.parse(JSON.stringify(e))}function Xe(e){return e?.events&&{events:e.events}}function Ze(e){return e?.metas?Je(e):[]}var Qe;(function(e){e.SYNC=`sync`,e.JOIN=`join`,e.LEAVE=`leave`})(Qe||={});var $e=class{get state(){return this.presenceAdapter.state}constructor(e,t){this.channel=e,this.presenceAdapter=new qe(this.channel.channelAdapter,t)}};function et(e){if(e instanceof Error)return e;if(typeof e==`string`)return Error(e);if(e&&typeof e==`object`){let t=e;if(typeof t.code==`number`){let n=typeof t.reason==`string`&&t.reason?` (${t.reason})`:``;return Error(`socket closed: ${t.code}${n}`,{cause:e})}return Error(`channel error: transport failure`,{cause:e})}return Error(`channel error: connection lost`)}var tt=class{constructor(e,t,n){let r=nt(n);this.channel=e.getSocket().channel(t,r),this.socket=e}get state(){return this.channel.state}set state(e){this.channel.state=e}get joinedOnce(){return this.channel.joinedOnce}get joinPush(){return this.channel.joinPush}get rejoinTimer(){return this.channel.rejoinTimer}on(e,t){return this.channel.on(e,t)}off(e,t){this.channel.off(e,t)}subscribe(e){return this.channel.join(e)}unsubscribe(e){return this.channel.leave(e)}teardown(){this.channel.teardown()}onClose(e){this.channel.onClose(e)}onError(e){return this.channel.onError(e)}push(e,t,n){let r;try{r=this.channel.push(e,t,n)}catch{throw Error(`tried to push '${e}' to '${this.channel.topic}' before joining. Use channel.subscribe() before pushing events`)}if(this.channel.pushBuffer.length>100){let e=this.channel.pushBuffer.shift();e.cancelTimeout(),this.socket.log(`channel`,`discarded push due to buffer overflow: ${e.event}`,e.payload())}return r}updateJoinPayload(e){let t=this.channel.joinPush.payload();this.channel.joinPush.payload=()=>Object.assign(Object.assign({},t),e)}canPush(){return this.socket.isConnected()&&this.state===y.joined}isJoined(){return this.state===y.joined}isJoining(){return this.state===y.joining}isClosed(){return this.state===y.closed}isLeaving(){return this.state===y.leaving}updateFilterBindings(e){this.channel.filterBindings=e}updatePayloadTransform(e){this.channel.onMessage=e}getChannel(){return this.channel}};function nt(e){return{config:Object.assign({broadcast:{ack:!1,self:!1},presence:{key:``,enabled:!1},private:!1},e.config)}}let rt=/[,()"\\]/,it=e=>rt.test(e)||e!==e.trim(),at=e=>`"${e.replace(/\\/g,`\\\\`).replace(/"/g,`\\"`)}"`,ot=e=>{let t=e===null?`null`:String(e);return it(t)?at(t):t},st=e=>e===null?`null`:String(e),ct=(e,t)=>{if(e===`in`){let e=Array.isArray(t)?t:[t];if(e.length===0)throw Error("Realtime `in` filter requires at least one value.");return`in.(${Array.from(new Set(e)).map(e=>ot(e)).join(`,`)})`}return e===`is`?`is.${st(t)}`:`${e}.${ot(t)}`};var lt=class{constructor(){this.filters=[]}add(e,t,n,r=!1){let i=r?`not.`:``;return this.filters.push(`${e}=${i}${ct(t,n)}`),this}eq(e,t){return this.add(e,`eq`,t)}neq(e,t){return this.add(e,`neq`,t)}gt(e,t){return this.add(e,`gt`,t)}gte(e,t){return this.add(e,`gte`,t)}lt(e,t){return this.add(e,`lt`,t)}lte(e,t){return this.add(e,`lte`,t)}in(e,t){return this.add(e,`in`,t)}like(e,t){return this.add(e,`like`,t)}ilike(e,t){return this.add(e,`ilike`,t)}match(e,t){return this.add(e,`match`,t)}imatch(e,t){return this.add(e,`imatch`,t)}is(e,t){return this.add(e,`is`,t)}isDistinct(e,t){return this.add(e,`isdistinct`,t)}not(e,t,n){return this.add(e,t,n,!0)}build(){return this.filters.join(`,`)}toString(){return this.build()}};let ut=()=>new lt;var dt;(function(e){e.ALL=`*`,e.INSERT=`INSERT`,e.UPDATE=`UPDATE`,e.DELETE=`DELETE`})(dt||={});var E;(function(e){e.BROADCAST=`broadcast`,e.PRESENCE=`presence`,e.POSTGRES_CHANGES=`postgres_changes`,e.SYSTEM=`system`})(E||={});var D;(function(e){e.SUBSCRIBED=`SUBSCRIBED`,e.TIMED_OUT=`TIMED_OUT`,e.CLOSED=`CLOSED`,e.CHANNEL_ERROR=`CHANNEL_ERROR`})(D||={});let ft=y;var pt=class e{get state(){return this.channelAdapter.state}set state(e){this.channelAdapter.state=e}get joinedOnce(){return this.channelAdapter.joinedOnce}get timeout(){return this.socket.timeout}get joinPush(){return this.channelAdapter.joinPush}get rejoinTimer(){return this.channelAdapter.rejoinTimer}constructor(e,t={config:{}},n){if(this.topic=e,this.params=t,this.socket=n,this.bindings={},this.subTopic=e.replace(/^realtime:/i,``),this.params.config=Object.assign({broadcast:{ack:!1,self:!1},presence:{key:``,enabled:!1},private:!1},t.config),this.channelAdapter=new tt(this.socket.socketAdapter,e,this.params),this.presence=new $e(this),this._onClose(()=>{this.socket._remove(this)}),this._updateFilterTransform(),this.broadcastEndpointURL=Oe(this.socket.socketAdapter.endPointURL()),this.private=this.params.config.private||!1,!this.private&&this.params.config?.broadcast?.replay)throw Error(`tried to use replay on public channel '${this.topic}'. It must be a private channel.`)}subscribe(e,t=this.timeout){if(this.socket.isConnected()||this.socket.connect(),this.channelAdapter.isClosed()){let{config:{broadcast:n,presence:r,private:i,postgres_changes_options:a}}=this.params,o=this.bindings.postgres_changes?.map(e=>e.filter)??[],s=!!this.bindings[E.PRESENCE]&&this.bindings[E.PRESENCE].length>0||this.params.config.presence?.enabled===!0,c={},l=Object.assign({broadcast:n,presence:Object.assign(Object.assign({},r),{enabled:s}),postgres_changes:o,private:i},a?{postgres_changes_options:a}:{});this.socket.accessTokenValue&&(c.access_token=this.socket.accessTokenValue),this._onError(t=>{e?.(D.CHANNEL_ERROR,et(t))}),this._onClose(()=>e?.(D.CLOSED)),this.updateJoinPayload(Object.assign({config:l},c)),this._updateFilterMessage();let u=a?.wait&&o.length>0?Math.max(t,(a.timeout??15e3)+1e4):t;this.channelAdapter.subscribe(u).receive(`ok`,async({postgres_changes:t})=>{if(this.socket._isManualToken()||this.socket.setAuth(),t===void 0){e?.(D.SUBSCRIBED);return}this._updatePostgresBindings(t,e)}).receive(`error`,t=>{this.state=y.errored;let n=Object.values(t).join(`, `)||`error`;e?.(D.CHANNEL_ERROR,Error(n,{cause:t}))}).receive(`timeout`,()=>{e?.(D.TIMED_OUT)})}return this}_updatePostgresBindings(t,n){let r=this.bindings.postgres_changes,i=r?.length??0,a=[];for(let o=0;o<i;o++){let i=r[o],{filter:{event:s,schema:c,table:l,filter:u}}=i,d=t&&t[o];if(d&&d.event===s&&e.isFilterValueEqual(d.schema,c)&&e.isFilterValueEqual(d.table,l)&&e.isFilterValueEqual(d.filter,u))a.push(Object.assign(Object.assign({},i),{id:d.id}));else{this.unsubscribe(),this.state=y.errored,n?.(D.CHANNEL_ERROR,Error(`mismatch between server and client bindings for postgres changes`));return}}this.bindings.postgres_changes=a,this.state!=y.errored&&n&&n(D.SUBSCRIBED)}presenceState(){return this.presence.state}async track(e,t={}){return await this.send({type:`presence`,event:`track`,payload:e},t)}async untrack(e={}){return await this.send({type:`presence`,event:`untrack`},e)}on(e,t,n){let r=this.channelAdapter.isJoined()||this.channelAdapter.isJoining(),i=e===E.PRESENCE||e===E.POSTGRES_CHANGES;if(r&&i)throw this.socket.log(`channel`,`cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`),Error(`cannot add \`${e}\` callbacks for ${this.topic} after \`subscribe()\`.`);return this._on(e,t,n)}async httpSend(e,t,n={}){if(t==null)return Promise.reject(Error(`Payload is required for httpSend()`));let r=t instanceof ArrayBuffer||ArrayBuffer.isView(t),i={apikey:this.socket.apiKey?this.socket.apiKey:``,"Content-Type":r?`application/octet-stream`:`application/json`};this.socket.accessTokenValue&&(i.Authorization=`Bearer ${this.socket.accessTokenValue}`);let a=new URL(this.broadcastEndpointURL);if(a.pathname+=`/${encodeURIComponent(this.subTopic)}/events/${encodeURIComponent(e)}`,this.private&&a.searchParams.set(`private`,`true`),n.persist){if(!this.private)return Promise.reject(Error(`Realtime httpSend() cannot store a message on a public channel.`));let e=typeof n.persist==`object`?n.persist.ttl:void 0;e===void 0?a.searchParams.set(`persist`,`true`):a.searchParams.set(`persist[ttl]`,String(e))}let o={method:`POST`,headers:i,body:r?t:JSON.stringify(t)},s=await this._fetchWithTimeout(a.toString(),o,n.timeout??this.timeout);if(s.status===202)return{success:!0};if(s.status===404)return Promise.reject(Error(`httpSend() requires Realtime server v2.97.0 or newer; the endpoint returned 404. Update your Supabase CLI to a recent version, or upgrade the Realtime server in your self-hosted setup. See https://github.com/supabase/supabase-js/blob/master/packages/core/realtime-js/migrations/httpsend-server-version.md`));let c=s.statusText;try{let e=await s.json();c=e.error||e.message||c}catch{}return Promise.reject(Error(c))}async send(e,t={}){if(e.type===`broadcast`&&e.persist&&(!this.private||this.socket.vsn===me)){let e=this.private?`Realtime send() cannot store a message with protocol 1.0.0. Use httpSend() or connect with vsn 2.0.0.`:`Realtime send() cannot store a message on a public channel.`;return this.socket.hasLogger()?this.socket.log(`channel`,e):console.error(e),`error`}if(!this.channelAdapter.canPush()&&e.type===`broadcast`){let n=`Realtime send() is automatically falling back to REST API. This behavior will be deprecated in the future. Please use httpSend() explicitly for REST delivery.`;this.socket.hasLogger()?this.socket.log(`channel`,n):console.warn(n);let{event:r,payload:i}=e;if(e.persist){let e=`Realtime send() fell back to REST and cannot store this message. The batch endpoint does not support persistence. Use httpSend() or send after the channel is connected and subscribed.`;return this.socket.hasLogger()?this.socket.log(`channel`,e):console.error(e),`error`}let a={apikey:this.socket.apiKey?this.socket.apiKey:``,"Content-Type":`application/json`};this.socket.accessTokenValue&&(a.Authorization=`Bearer ${this.socket.accessTokenValue}`);let o={method:`POST`,headers:a,body:JSON.stringify({messages:[{topic:this.subTopic,event:r,payload:i,private:this.private}]})};try{let e=await this._fetchWithTimeout(this.broadcastEndpointURL,o,t.timeout??this.timeout);return await e.body?.cancel(),e.ok?`ok`:`error`}catch(e){return e instanceof Error&&e.name===`AbortError`?`timed out`:`error`}}else return new Promise(n=>{let r=this.channelAdapter.push(e.type,e,t.timeout||this.timeout);e.type===`broadcast`&&!this.params?.config?.broadcast?.ack&&n(`ok`),r.receive(`ok`,()=>n(`ok`)),r.receive(`error`,t=>n(e.persist&&typeof t?.error==`string`?t.error:`error`)),r.receive(`timeout`,()=>n(`timed out`))})}updateJoinPayload(e){this.channelAdapter.updateJoinPayload(e)}async unsubscribe(e=this.timeout){return new Promise(t=>{this.channelAdapter.unsubscribe(e).receive(`ok`,()=>t(`ok`)).receive(`timeout`,()=>t(`timed out`)).receive(`error`,()=>t(`error`))})}teardown(){this.channelAdapter.teardown()}async _fetchWithTimeout(e,t,n){let r=new AbortController,i=setTimeout(()=>r.abort(),n),a=await this.socket.fetch(e,Object.assign(Object.assign({},t),{signal:r.signal}));return clearTimeout(i),a}_on(t,n,r){let i=t.toLocaleLowerCase(),a=n?.filter;if((a instanceof lt||typeof a==`object`&&a&&typeof a.build==`function`)&&(n=Object.assign(Object.assign({},n),{filter:a.build()})),i===E.POSTGRES_CHANGES&&this.bindings[i]?.find(t=>e.isSamePostgresFilter(t.filter,n)))return this.socket.log(`error`,`duplicate \`postgres_changes\` binding for ${this.topic} ignored`,n),this;let o=this.channelAdapter.on(t,r),s={type:i,filter:n,callback:r,ref:o};return this.bindings[i]?this.bindings[i].push(s):this.bindings[i]=[s],this._updateFilterMessage(),this}_onClose(e){this.channelAdapter.onClose(e)}_onError(e){this.channelAdapter.onError(e)}_updateFilterMessage(){this.channelAdapter.updateFilterBindings((e,t,n)=>{let r=e.event.toLocaleLowerCase();if(this._notThisChannelEvent(r,n))return!1;let i=this.bindings[r]?.find(t=>t.ref===e.ref);if(!i)return!0;if([`broadcast`,`presence`,`postgres_changes`].includes(r))if(`id`in i){let e=i.id,n=i.filter?.event;return e&&t.ids?.includes(e)&&(n===`*`||n?.toLocaleLowerCase()===t.data?.type.toLocaleLowerCase())}else{let e=(i?.filter?.event)?.toLocaleLowerCase();return e===`*`||e===(t?.event)?.toLocaleLowerCase()}else return i.type.toLocaleLowerCase()===r})}_notThisChannelEvent(e,t){let{close:n,error:r,leave:i,join:a}=he;return t&&[n,r,i,a].includes(e)&&t!==this.joinPush.ref}_updateFilterTransform(){this.channelAdapter.updatePayloadTransform((e,t,n)=>{if(typeof t==`object`&&`ids`in t){let e=t.data,{schema:n,table:r,commit_timestamp:i,type:a,errors:o}=e,s={schema:n,table:r,commit_timestamp:i,eventType:a,new:{},old:{},errors:o};return Object.assign(Object.assign({},s),this._getPayloadRecords(e))}return t})}copyBindings(e){if(this.joinedOnce)throw Error(`cannot copy bindings into joined channel`);for(let t in e.bindings)for(let n of e.bindings[t])this._on(n.type,n.filter,n.callback)}static isFilterValueEqual(e,t){return(e??void 0)===(t??void 0)}static isSamePostgresFilter(t,n){let r=(t?.select)?.join()??void 0,i=(n?.select)?.join()??void 0;return t?.event===n?.event&&e.isFilterValueEqual(t?.schema,n?.schema)&&e.isFilterValueEqual(t?.table,n?.table)&&e.isFilterValueEqual(t?.filter,n?.filter)&&r===i}_getPayloadRecords(e){let t={new:{},old:{}};return(e.type===`INSERT`||e.type===`UPDATE`)&&(t.new=ye(e.columns,e.record)),(e.type===`UPDATE`||e.type===`DELETE`)&&(t.old=ye(e.columns,e.old_record)),t}},mt=class{constructor(e,t){this.socket=new Ke(e,t)}get timeout(){return this.socket.timeout}get endPoint(){return this.socket.endPoint}get transport(){return this.socket.transport}get heartbeatIntervalMs(){return this.socket.heartbeatIntervalMs}get heartbeatCallback(){return this.socket.heartbeatCallback}set heartbeatCallback(e){this.socket.heartbeatCallback=e}get heartbeatTimer(){return this.socket.heartbeatTimer}get pendingHeartbeatRef(){return this.socket.pendingHeartbeatRef}get reconnectTimer(){return this.socket.reconnectTimer}get vsn(){return this.socket.vsn}get encode(){return this.socket.encode}get decode(){return this.socket.decode}get reconnectAfterMs(){return this.socket.reconnectAfterMs}get sendBuffer(){return this.socket.sendBuffer}get stateChangeCallbacks(){return this.socket.stateChangeCallbacks}connect(){this.socket.connect()}disconnect(e,t,n,r=1e4){return new Promise(i=>{setTimeout(()=>i(`timeout`),r),this.socket.disconnect(()=>{e(),i(`ok`)},t,n)})}push(e){this.socket.push(e)}log(e,t,n){this.socket.log(e,t,n)}hasLogger(){return this.socket.hasLogger()}makeRef(){return this.socket.makeRef()}onOpen(e){this.socket.onOpen(e)}onClose(e){this.socket.onClose(e)}onError(e){this.socket.onError(e)}onMessage(e){this.socket.onMessage(e)}isConnected(){return this.socket.isConnected()}isConnecting(){return this.socket.connectionState()==ge.connecting}isDisconnecting(){return this.socket.connectionState()==ge.closing}connectionState(){return this.socket.connectionState()}endPointURL(){return this.socket.endPointURL()}sendHeartbeat(){this.socket.sendHeartbeat()}getSocket(){return this.socket}};let ht={HEARTBEAT_INTERVAL:25e3,RECONNECT_DELAY:10,HEARTBEAT_TIMEOUT_FALLBACK:100},gt=[1e3,2e3,5e3,1e4];function _t(){let e=new Map;return{get length(){return e.size},clear(){e.clear()},getItem(t){return e.has(t)?e.get(t):null},key(t){return Array.from(e.keys())[t]??null},removeItem(t){e.delete(t)},setItem(t,n){e.set(t,String(n))}}}function vt(){try{if(typeof globalThis<`u`&&globalThis.sessionStorage)return globalThis.sessionStorage}catch{}return _t()}var yt=class{get endPoint(){return this.socketAdapter.endPoint}get timeout(){return this.socketAdapter.timeout}get transport(){return this.socketAdapter.transport}get heartbeatCallback(){return this.socketAdapter.heartbeatCallback}get heartbeatIntervalMs(){return this.socketAdapter.heartbeatIntervalMs}get heartbeatTimer(){return this.worker?this._workerHeartbeatTimer:this.socketAdapter.heartbeatTimer}get pendingHeartbeatRef(){return this.worker?this._pendingWorkerHeartbeatRef:this.socketAdapter.pendingHeartbeatRef}get reconnectTimer(){return this.socketAdapter.reconnectTimer}get vsn(){return this.socketAdapter.vsn}get encode(){return this.socketAdapter.encode}get decode(){return this.socketAdapter.decode}get reconnectAfterMs(){return this.socketAdapter.reconnectAfterMs}get sendBuffer(){return this.socketAdapter.sendBuffer}get stateChangeCallbacks(){return this.socketAdapter.stateChangeCallbacks}constructor(e,t){if(this.channels=[],this.accessTokenValue=null,this.accessToken=null,this.apiKey=null,this.httpEndpoint=``,this.headers={},this.params={},this.ref=0,this.serializer=new ve,this._manuallySetToken=!1,this._authPromise=null,this._authGeneration=0,this._workerHeartbeatTimer=void 0,this._pendingWorkerHeartbeatRef=null,this._pendingDisconnectTimer=null,this._disconnectOnEmptyChannelsAfterMs=0,this._resolveFetch=e=>e?(...t)=>e(...t):(...e)=>fetch(...e),!t?.params?.apikey)throw Error(`API key is required to connect to Realtime`);this.apiKey=t.params.apikey,this.socketAdapter=new mt(e,this._initializeOptions(t)),this.httpEndpoint=Oe(e),this.fetch=this._resolveFetch(t?.fetch)}connect(){if(!(this.isConnecting()||this.isDisconnecting()||this.isConnected())){this.accessToken&&!this._authPromise&&this._setAuthSafely(`connect`),this._setupConnectionHandlers();try{this.socketAdapter.connect()}catch(e){let t=e.message;throw Error(`WebSocket not available: ${t}`)}this._handleNodeJsRaceCondition()}}endpointURL(){return this.socketAdapter.endPointURL()}async disconnect(e,t){return this._cancelPendingDisconnect(),this.isDisconnecting()?`ok`:await this.socketAdapter.disconnect(()=>{clearInterval(this._workerHeartbeatTimer),this._terminateWorker()},e,t)}getChannels(){return this.channels}async removeChannel(e){let t=await e.unsubscribe();return t===`ok`&&e.teardown(),t}async removeAllChannels(){let e=this.channels.map(async e=>{let t=await e.unsubscribe();return e.teardown(),t}),t=await Promise.all(e);return await this.disconnect(),t}log(e,t,n){this.socketAdapter.log(e,t,n)}hasLogger(){return this.socketAdapter.hasLogger()}connectionState(){return this.socketAdapter.connectionState()||ge.closed}isConnected(){return this.socketAdapter.isConnected()}isConnecting(){return this.socketAdapter.isConnecting()}isDisconnecting(){return this.socketAdapter.isDisconnecting()}channel(e,t={config:{}}){let n=`realtime:${e}`,r=this.getChannels().find(e=>e.topic===n);if(r)return r;{let n=new pt(`realtime:${e}`,t,this);return this._cancelPendingDisconnect(),this.channels.push(n),n}}push(e){this.socketAdapter.push(e)}async setAuth(e=null){let t=++this._authGeneration,n=this._performAuth(e,t);t===this._authGeneration&&(this._authPromise=n);try{await n}finally{this._authPromise===n&&(this._authPromise=null)}}_isManualToken(){return this._manuallySetToken}async sendHeartbeat(){this.socketAdapter.sendHeartbeat()}onHeartbeat(e){this.socketAdapter.heartbeatCallback=this._wrapHeartbeatCallback(e)}_makeRef(){return this.socketAdapter.makeRef()}_remove(e){this.channels=this.channels.filter(t=>t.topic!==e.topic),this.channels.length===0&&(this.log(`transport`,`no channels remaining, scheduling disconnect`),this._schedulePendingDisconnect())}_schedulePendingDisconnect(){if(this._cancelPendingDisconnect(),this._disconnectOnEmptyChannelsAfterMs===0){this.log(`transport`,`disconnecting immediately - no channels`),this.disconnect();return}this._pendingDisconnectTimer=setTimeout(()=>{this._pendingDisconnectTimer=null,this.channels.length===0&&(this.log(`transport`,`deferred disconnect fired - no channels, disconnecting`),this.disconnect())},this._disconnectOnEmptyChannelsAfterMs),this.log(`transport`,`deferred disconnect scheduled in ${this._disconnectOnEmptyChannelsAfterMs}ms`)}_cancelPendingDisconnect(){this._pendingDisconnectTimer!==null&&(this.log(`transport`,`pending disconnect cancelled - channel activity detected`),clearTimeout(this._pendingDisconnectTimer),this._pendingDisconnectTimer=null)}async _performAuth(e,t){let n,r=!1;if(e)n=e,r=!0;else if(this.accessToken)try{n=await this.accessToken()}catch(e){this.log(`error`,`Error fetching access token from callback`,e),n=this.accessTokenValue}else n=this.accessTokenValue;t===this._authGeneration&&(this.accessToken?this._manuallySetToken=!1:r&&(this._manuallySetToken=!0),this.accessTokenValue!=n&&(this.accessTokenValue=n,this.channels.forEach(e=>{let t={access_token:n,version:`realtime-js/2.120.0`};e.updateJoinPayload(t),e.joinedOnce&&e.channelAdapter.isJoined()&&e.channelAdapter.push(he.access_token,{access_token:n})})))}async _waitForAuthIfNeeded(){this._authPromise&&await this._authPromise}_setAuthSafely(e=`general`){this._isManualToken()||this.setAuth().catch(t=>{this.log(`error`,`Error setting auth in ${e}`,t)})}_setupConnectionHandlers(){this.socketAdapter.onOpen(()=>{(this._authPromise||(this.accessToken&&!this.accessTokenValue?this.setAuth():Promise.resolve())).catch(e=>{this.log(`error`,`error waiting for auth on connect`,e)}),this.worker&&!this.workerRef&&this._startWorkerHeartbeat()}),this.socketAdapter.onClose(()=>{this.worker&&this.workerRef&&this._terminateWorker()}),this.socketAdapter.onMessage(e=>{e.ref&&e.ref===this._pendingWorkerHeartbeatRef&&(this._pendingWorkerHeartbeatRef=null)})}_handleNodeJsRaceCondition(){this.socketAdapter.isConnected()&&this.socketAdapter.getSocket().onConnOpen()}_wrapHeartbeatCallback(e){return(t,n)=>{t!==`disconnected`&&(t==`sent`&&this._setAuthSafely(),e&&e(t,n))}}_startWorkerHeartbeat(){this.workerUrl?this.log(`worker`,`starting worker for from ${this.workerUrl}`):this.log(`worker`,`starting default worker`);let e=this._workerObjectUrl(this.workerUrl);this.workerRef=new Worker(e),this.workerRef.onerror=e=>{this.log(`worker`,`worker error`,e.message),this._terminateWorker(),this.disconnect()},this.workerRef.onmessage=e=>{e.data.event===`keepAlive`&&this.sendHeartbeat()},this.workerRef.postMessage({event:`start`,interval:this.heartbeatIntervalMs})}_terminateWorker(){this.workerRef&&=(this.log(`worker`,`terminating worker`),this.workerRef.terminate(),void 0)}_workerObjectUrl(e){let t;if(e)t=e;else{let e=new Blob([`
@@ -2023,7 +2217,8 @@ let cloud = null, sb = null, cloudOn = false;
 const DEF = {
   name:'', addr:'', zip:'', city:'', phone:'', mail:'', web:'', kvk:'', vat:'', iban:'', ibanName:'',
   logo:'', color:'#1f3a5f', vatMode:'excl', defVat:21, rate:65, term:14, footer:'',
-  seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:''
+  seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:'',
+  sector:'garage', rates:{dag:0, m2:0, m1:0, m3:0, st:0, km:0.23}, gIban:''
 };
 let db = CLOUD ? migrateShape({}) : load();
 function load(){
@@ -2037,6 +2232,8 @@ function migrateShape(d){
   d.invoices = d.invoices || [];
   d.purchases = d.purchases || [];
   d.vehicles = d.vehicles || {};
+  d.hours = d.hours || [];
+  d.settings.rates = Object.assign({}, DEF.rates, d.settings.rates || {});
   return d;
 }
 function persist(){
@@ -2044,6 +2241,7 @@ function persist(){
   catch(e){ alert('Kaydedilemedi. Telefonun depolama alanı dolu olabilir veya logo çok büyük.'); return false; }
 }
 const S = () => db.settings;
+const BOUW = () => S().sector === 'bouw';
 
 /* ---------- Taal (TR/NL) ---------- */
 const LANGS = ['tr','nl','en'];
@@ -2098,6 +2296,17 @@ const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d
 const nlDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}-${m}-${y}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
+const L3 = (tr, nl, en) => LANG === 'nl' ? nl : LANG === 'en' ? en : tr;
+const UNITS = ['uur','dag','m2','m1','m3','st','km','post'];
+const UNIT_NL = {uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'st.', km:'km', post:'post'};
+const UNIT_UI = {tr:{uur:'saat', dag:'gün', m2:'m²', m1:'metre', m3:'m³', st:'adet', km:'km', post:'götürü'},
+  nl:{uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'stuks', km:'km', post:'post'},
+  en:{uur:'hours', dag:'days', m2:'m²', m1:'m', m3:'m³', st:'pcs', km:'km', post:'lump sum'}};
+const UNIT_OPT = {tr:{'':'—', uur:'saat', dag:'gün', m2:'m²', m1:'metre (m¹)', m3:'m³', st:'adet', km:'km', post:'götürü (post)'},
+  nl:{'':'—', uur:'uur', dag:'dag', m2:'m²', m1:'strekkende meter (m¹)', m3:'m³', st:'stuks', km:'km', post:'post (vaste prijs)'},
+  en:{'':'—', uur:'hours', dag:'days', m2:'m²', m1:'linear metre (m¹)', m3:'m³', st:'pieces', km:'km', post:'lump sum'}};
+const unitUi = u => u ? (UNIT_UI[LANG] || UNIT_UI.tr)[u] || u : '';
+const rateOf = u => u === 'uur' ? num(S().rate) : num((S().rates || {})[u]);
 const METHOD_NL = {pin:'pin', contant:'contant', overboeking:'bankoverschrijving', incasso:'automatische incasso'};
 const METHOD_LBL = {overboeking:'Rekening', contant:'Contant', pin:'Pin', incasso:'Automatische incasso'};
 
@@ -2107,8 +2316,8 @@ function lineDisc(l){ const g = lineGross(l), d = Math.abs(num(l.disc)); if(!d |
   return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : Math.abs(g) * d / 100) * Math.sign(g)); }
 function lineAmt(l){ return r2(lineGross(l) - lineDisc(l)); }
 function totals(inv){
-  const by = {};
-  for(const l of inv.lines){ const r = num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
+  const by = {}, rev = !!inv.reverse;
+  for(const l of inv.lines){ const r = rev ? 0 : num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
   const sum = r2(Object.values(by).reduce((a, b) => a + b, 0));
   let disc = 0; const d = num(inv.tdisc);
   if(d && sum) disc = r2(inv.tdt === 'eur' ? Math.sign(sum) * Math.min(Math.abs(sum), d) : sum * d / 100);
@@ -2116,12 +2325,12 @@ function totals(inv){
   let base = 0, vat = 0;
   const rates = Object.keys(by).map(Number).sort((a,b) => b-a).map(r => {
     const g = by[r] * f; let b, v;
-    if(inv.vatMode === 'incl'){ const gross = r2(g); b = r2(gross / (1 + r/100)); v = r2(gross - b); }
+    if(inv.vatMode === 'incl' && !rev){ const gross = r2(g); b = r2(gross / (1 + r/100)); v = r2(gross - b); }
     else { b = r2(g); v = r2(b * r / 100); }
     base += b; vat += v;
     return {rate:r, base:b, vat:v};
   });
-  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat)};
+  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat), reverse:rev};
 }
 const typ = inv => inv.type || 'invoice';
 function isLate(inv){ return typ(inv) === 'invoice' && !inv.paid && inv.number && addDays(inv.date, inv.due) < today(); }
@@ -2132,10 +2341,10 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
+const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours'];
 const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
 const TITLES = {admin:'Yönetim', list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
-  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok'};
+  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler'};
 let backView = 'home';
 function show(v){
   if(v !== 'edit') backView = v;
@@ -2149,6 +2358,7 @@ function show(v){
   window.scrollTo(0,0);
   if(v === 'home') renderHome();
   if(v === 'admin') renderAdmin();
+  if(v === 'hours') renderHours();
   if(v === 'list') renderList();
   if(v === 'cust') renderCust();
   if(v === 'set') renderSet();
@@ -2174,6 +2384,7 @@ function renderHeader(){
   $('hdrName').textContent = s.name || 'Fatura';
   $('homeAv').textContent = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   document.documentElement.style.setProperty('--c', s.color || '#1f3a5f');
+  document.body.classList.toggle('bouw', s.sector === 'bouw');
 }
 
 /* ---------- Lijst ---------- */
@@ -2194,7 +2405,7 @@ function renderList(){
     if(flt === 'open' && i.paid) return false;
     if(flt === 'paid' && !i.paid) return false;
     if(!q) return true;
-    return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin].join(' ').toLowerCase().includes(q);
+    return [i.number, i.customer.name, i.customer.contact, i.vehicle.plate, i.vehicle.make, i.vehicle.vin, (i.project || {}).name, (i.project || {}).ref].join(' ').toLowerCase().includes(q);
   });
   if(!db.invoices.length){ $('invList').innerHTML = '<div class="empty">Henüz belge yok.<br><br><button class="btn" onclick="newInvoice()">+ İlk faturayı oluştur</button></div>'; return; }
   if(!list.length){ $('invList').innerHTML = '<div class="empty">Sonuç bulunamadı.</div>'; return; }
@@ -2207,7 +2418,7 @@ function docRow(i){
       : (T === 'credit' ? '<span class="badge credit">Kredi</span> ' : '') +
         (i.paid ? `<span class="badge paid">${T === 'credit' ? 'Mahsup' : 'Ödendi'}</span>` : isLate(i) ? '<span class="badge late">Gecikmiş</span>' : '<span class="badge open">Açık</span>');
     return `<div class="it" data-id="${i.id}"><div class="main"><div class="t">${esc(i.customer.name || '—')}</div>
-      <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}</div></div>
+      <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}${i.project && i.project.name ? `<span>${esc(i.project.name)}</span>` : ''}${i.reverse ? '<span>verlegd</span>' : ''}</div></div>
       <div><div class="amt">${T === 'order' && !i.lines.length ? '' : eur(totals(i).total)}</div><div style="text-align:right">${st}</div></div></div>`;
 }
 $('invList').addEventListener('click', e => { const it = e.target.closest('.it'); if(it) openInvoice(it.dataset.id); });
@@ -2217,8 +2428,8 @@ let cur = null;
 function blankInvoice(){
   const s = S();
   return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
-    customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:''},
-    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, lines:[],
+    customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:'',reverse:false,gpct:0},
+    vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, project:{name:'',addr:'',ref:'',from:'',to:''}, gpct:0, lines:[],
     notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, created:new Date().toISOString() };
 }
 function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
@@ -2277,6 +2488,9 @@ function fillEditor(){
   const c = cur.customer;
   $('cName').value = c.name; $('cContact').value = c.contact; $('cAddr').value = c.addr; $('cZip').value = c.zip;
   $('cCity').value = c.city; $('cPhone').value = c.phone; $('cMail').value = c.mail; $('cVat').value = c.vat; $('cIban').value = c.iban || '';
+  $('cRev').checked = !!(c.reverse || cur.reverse); $('cGpct').value = num(cur.gpct || c.gpct) ? String(cur.gpct || c.gpct).replace('.', ',') : '';
+  const pj = cur.project || {}; $('pName').value = pj.name || ''; $('pAddr').value = pj.addr || ''; $('pRef').value = pj.ref || ''; $('pFrom').value = pj.from || ''; $('pTo').value = pj.to || '';
+  revState(); renderPChips(); renderProjList();
   $('vPlate').value = cur.vehicle.plate; $('vMake').value = cur.vehicle.make; $('vKm').value = cur.vehicle.km;
   $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
   $('paidBox').classList.toggle('hide', !cur.paid);
@@ -2293,7 +2507,11 @@ function readEditor(){
   cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
   cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
     zip:$('cZip').value.trim().toUpperCase(), city:$('cCity').value.trim(), phone:$('cPhone').value.trim(),
-    mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase() };
+    mail:$('cMail').value.trim(), vat:$('cVat').value.trim().toUpperCase(), iban:$('cIban').value.replace(/\s/g, '').toUpperCase(),
+    reverse:BOUW() && $('cRev').checked, gpct:BOUW() ? num($('cGpct').value) : 0 };
+  cur.reverse = cur.customer.reverse; cur.gpct = cur.customer.gpct;
+  cur.project = BOUW() ? {name:$('pName').value.trim(), addr:$('pAddr').value.trim(), ref:$('pRef').value.trim(), from:$('pFrom').value, to:$('pTo').value}
+    : (cur.project || {name:'',addr:'',ref:'',from:'',to:''});
   cur.vehicle = { plate:fmtPlate($('vPlate').value), make:$('vMake').value.trim(), km:$('vKm').value.trim(),
     vin:$('vVin').value.trim().toUpperCase(), apk:$('vApk').value, year:vExtra.year, fuel:vExtra.fuel };
   cur.tdisc = num($('tDisc').value); cur.tdt = $('tDt').value;
@@ -2348,6 +2566,8 @@ $('vChips').addEventListener('click', e => {
 function applyCustomer(c){
   $('cName').value = c ? c.name : ''; $('cContact').value = c && c.contact || ''; $('cAddr').value = c && c.addr || ''; $('cZip').value = c && c.zip || '';
   $('cCity').value = c && c.city || ''; $('cPhone').value = c && c.phone || ''; $('cMail').value = c && c.mail || ''; $('cVat').value = c && c.vat || ''; $('cIban').value = c && c.iban || '';
+  $('cRev').checked = !!(c && c.reverse); $('cGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : ''; revState();
+  if(BOUW()){ const pr = c ? custProjects(c.name) : []; if(!$('pName').value && pr.length === 1){ $('pName').value = pr[0].name; $('pAddr').value = pr[0].addr || ''; } renderPChips(); }
   const cars = c ? custVehicles(c.name) : [];
   if(cars.length === 1 || (cars.length && !$('vPlate').value)){ const v = cars[0]; $('vPlate').value = v.plate || ''; $('vMake').value = v.make || ''; $('vVin').value = v.vin || ''; $('vApk').value = v.apk || ''; $('vKm').value = ''; }
   if(!c) ['vPlate','vMake','vKm','vVin','vApk'].forEach(id => $(id).value = '');
@@ -2373,7 +2593,32 @@ function pickCustomer(onPick){
 }
 $('cPick').addEventListener('click', () => pickCustomer(c => { applyCustomer(c); if(!c) $('cName').focus(); else { if($('vPlate').value.trim()) custOpen = false; renderCustSum(); toast(c.name + ' seçildi'); } }));
 $('cNew').addEventListener('click', () => { applyCustomer(null); $('cName').focus(); });
-$('cName').addEventListener('input', () => { custState(); renderVChips(); });
+$('cName').addEventListener('input', () => { custState(); renderVChips(); renderPChips(); });
+$('cRev').addEventListener('change', () => { revState(); renderLines(); });
+function revState(){ $('cRevNote').classList.toggle('hide', !$('cRev').checked); if($('cRev').checked){ $('custMore').classList.remove('hide'); $('custMoreBtn').classList.add('hide'); } }
+/* projecten per klant (uit facturen en uren) */
+function custProjects(name){
+  const m = new Map();
+  const put = (n, addr, d) => { if(!n) return; const k = n.trim().toLowerCase(), ex = m.get(k); if(!ex || d > ex.d) m.set(k, {name:n.trim(), addr:addr || (ex && ex.addr) || '', d}); else if(!ex.addr && addr) ex.addr = addr; };
+  db.invoices.filter(i => sameName(i.customer.name, name) && i.project).forEach(i => put(i.project.name, i.project.addr, i.date));
+  db.hours.filter(h => sameName(h.cust, name)).forEach(h => put(h.proj, '', h.date));
+  return [...m.values()].sort((a, b) => b.d.localeCompare(a.d));
+}
+function allProjects(){
+  const set = new Set(); db.invoices.forEach(i => i.project && i.project.name && set.add(i.project.name)); db.hours.forEach(h => h.proj && set.add(h.proj));
+  db.purchases.forEach(x => BOUW() && x.plate && set.add(x.plate)); return [...set].sort((a, b) => a.localeCompare(b));
+}
+function renderProjList(){ $('projList').innerHTML = allProjects().map(n => `<option value="${esc(n)}">`).join(''); }
+function renderPChips(){
+  if(!BOUW()){ $('pChips').innerHTML = ''; return; }
+  const pr = custProjects($('cName').value).slice(0, 6);
+  $('pChips').innerHTML = pr.map((x, k) => `<button class="chip" data-pj="${k}">${esc(x.name)}</button>`).join('');
+}
+$('pChips').addEventListener('click', e => {
+  const b = e.target.closest('[data-pj]'); if(!b) return; const x = custProjects($('cName').value)[b.dataset.pj]; if(!x) return;
+  $('pName').value = x.name; $('pAddr').value = x.addr || ''; renderBuySel();
+});
+$('pName').addEventListener('change', () => renderBuySel());
 $('cSaveOnly').addEventListener('click', () => {
   readEditor(); const c = cur.customer;
   if(!c.name){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
@@ -2383,8 +2628,8 @@ $('cSaveOnly').addEventListener('click', () => {
 });
 
 /* Snelle regels: Nederlandse omschrijving op de factuur, Turks label in de app */
-const QUICK = [
-  ['İşçilik', 'Arbeidsloon', 'rate'],
+const QUICK_G = [
+  ['İşçilik', 'Arbeidsloon', 'uur'],
   ['APK', 'APK-keuring'],
   ['Yağ değişimi', 'Olie verversen'],
   ['Yağ filtresi', 'Oliefilter'],
@@ -2400,12 +2645,31 @@ const QUICK = [
   ['Ufak malzeme', 'Klein materiaal'],
   ['Milieu', 'Milieutoeslag'],
 ];
+/* bouw: [label TR, omschrijving NL, tarief-eenheid, eenheid op de regel, aantal] */
+const QUICK_B = [
+  ['İşçilik (saat)', 'Arbeidsloon', 'uur', 'uur'],
+  ['Günlük ücret', 'Dagloon', 'dag', 'dag'],
+  ['m² iş', 'Werkzaamheden per m²', 'm2', 'm2'],
+  ['Metre iş (m¹)', 'Werkzaamheden per strekkende meter', 'm1', 'm1'],
+  ['m³ iş', 'Werkzaamheden per m³', 'm3', 'm3'],
+  ['Adet işi', 'Werkzaamheden per stuk', 'st', 'st'],
+  ['Götürü (sabit fiyat)', 'Aanneemsom', null, 'post'],
+  ['Hakediş (taksit)', '*termijn'],
+  ['Ek iş (meerwerk)', 'Meerwerk', null, 'post'],
+  ['Eksik iş (minderwerk)', 'Minderwerk', null, 'post', -1],
+  ['Malzeme', 'Materiaal', null, 'post'],
+  ['Küçük malzeme', 'Klein materiaal', null, 'post'],
+  ['Yol masrafı (km)', 'Reiskosten', 'km', 'km'],
+  ['Alet / makine kirası', 'Huur materieel', null, 'dag'],
+  ['Moloz / konteyner', 'Afvoer bouwafval / container', null, 'post'],
+];
+const QUICK = () => BOUW() ? QUICK_B : QUICK_G;
 function renderCatSel(){
   const cat = S().catalog;
   $('catSel').classList.toggle('hide', !cat.length);
   $('catSel').innerHTML = '<option value="">+ Ürün listesinden ekle…</option>' +
     cat.slice().sort((a,b) => a.desc.localeCompare(b.desc)).map(c => `<option value="${c.id}">${esc(c.desc)} — ${eur(toMode(c.px, c.vat, cur.vatMode))}</option>`).join('');
-  $('descList').innerHTML = [...cat.map(c => c.desc), ...QUICK.map(q => q[1])].map(d => `<option value="${esc(d)}">`).join('');
+  $('descList').innerHTML = [...cat.map(c => c.desc), ...QUICK().filter(q => q[1][0] !== '*').map(q => q[1])].map(d => `<option value="${esc(d)}">`).join('');
 }
 function addLine(line){
   syncLines();
@@ -2420,26 +2684,27 @@ $('catSel').addEventListener('change', () => {
   openLineSheet(i);
 });
 function renderQuick(){
-  $('quick').innerHTML = QUICK.map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
+  $('quick').innerHTML = QUICK().map((q,i) => `<button class="chip" data-i="${i}">+ ${esc(q[0])}</button>`).join('');
 }
 $('quick').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if(!b) return; const q = QUICK[b.dataset.i];
+  const b = e.target.closest('.chip'); if(!b) return; const q = QUICK()[b.dataset.i];
   syncLines();
+  if(q[1] === '*termijn'){ openTermijn(); return; }
   let price = '';
-  if(q[2] === 'rate'){ const rate = num(S().rate); price = cur.vatMode === 'incl' ? r2(rate * (1 + S().defVat/100)) : rate; }
+  if(q[2]){ const rate = rateOf(q[2]); if(rate) price = cur.vatMode === 'incl' && !$('cRev').checked ? r2(rate * (1 + S().defVat/100)) : rate; }
   const empty = cur.lines.findIndex(l => !l.desc && !num(l.price));
-  const line = {desc:q[1], qty:1, price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
+  const line = {desc:q[1], qty:q[4] || 1, unit:q[3] || '', price:price === '' ? '' : String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'};
   if(empty >= 0) cur.lines[empty] = line; else cur.lines.push(line);
   renderLines();
-  openLineSheet(empty >= 0 ? empty : cur.lines.length - 1);
+  openLineSheet(empty >= 0 ? empty : cur.lines.length - 1, false, BOUW());
 });
 function renderLines(){
   const rows = cur.lines.map((l, i) => {
     if(!String(l.desc || '').trim() && !num(l.price)) return '';
     const sub = [];
-    if(num(l.qty) !== 1) sub.push(`${nnum(num(l.qty))} × ${eur(num(l.price))}`);
+    if(num(l.qty) !== 1 || l.unit) sub.push(`${nnum(num(l.qty))}${l.unit ? ' ' + unitUi(l.unit) : ''} × ${eur(num(l.price))}`);
     const d = lineDisc(l); if(d) sub.push(`İndirim ${l.dt === 'eur' ? eur(d) : nnum(num(l.disc)) + '%'}`);
-    if(num(l.vat) !== num(S().defVat)) sub.push(`KDV ${num(l.vat)}%`);
+    if(num(l.vat) !== num(S().defVat) && !(BOUW() && $('cRev').checked)) sub.push(`KDV ${num(l.vat)}%`);
     const pr = profitText(l);
     return `<button class="lrow" data-li="${i}"><span class="q">${nnum(num(l.qty))}</span><span class="d">${esc(l.desc || '—')}${sub.length || pr ? `<small>${esc(sub.join(' · '))}${sub.length && pr ? ' · ' : ''}${pr}</small>` : ''}</span><span class="p num">${eur(lineAmt(l))}</span></button>`;
   }).join('');
@@ -2496,21 +2761,23 @@ $('lines').addEventListener('click', e => {
 });
 $('addLine').addEventListener('click', () => { cur.lines.push({desc:'', qty:1, price:'', vat:S().defVat, disc:'', dt:'pct'}); openLineSheet(cur.lines.length - 1, true); });
 function renderTotals(){
-  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
+  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value, reverse:BOUW() && $('cRev').checked});
   $('totBox').innerHTML = (t.disc ? `<div><span>Kalemler toplamı</span><span>${eur(t.lines)}</span></div><div><span>İndirim</span><span>${eur(-t.disc)}</span></div>` : '') +
     `<div><span>Ara toplam (KDV hariç)</span><span>${eur(t.base)}</span></div>` +
+    (t.reverse ? `<div><span>KDV devredildi (btw verlegd)</span><span>${eur(0)}</span></div>` : '') +
     t.rates.filter(r => r.rate > 0).map(r => `<div><span>KDV ${r.rate}%</span><span>${eur(r.vat)}</span></div>`).join('') +
     `<div class="g"><span>Toplam</span><span>${eur(t.total)}</span></div>` +
     (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
       return m ? `<div class="muted"><span>Tahmini kâr</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
   $('ebTot').textContent = eur(t.total);
-  $('ebLbl').textContent = cur.vatMode === 'incl' || true ? 'Toplam (KDV dahil)' : 'Toplam';
+  $('ebLbl').textContent = t.reverse ? 'Toplam (KDV devri)' : 'Toplam (KDV dahil)';
 }
 
 function validate(){
   if(!cur.customer.name){ alert('Müşteri adını girin.'); $('cName').focus(); return false; }
   if(!cur.lines.length && typ(cur) !== 'order'){ alert('En az bir kalem ekleyin.'); return false; }
   for(const l of cur.lines){ if(!l.desc){ alert('Her satıra bir açıklama yazın.'); return false; } }
+  if(cur.reverse && !cur.customer.vat && !isDocOnly(cur)){ alert('KDV devri için müşterinin KDV numarasını girin.'); custOpen = true; renderCustSum(); $('custMore').classList.remove('hide'); $('cVat').focus(); return false; }
   return true;
 }
 function saveCurrent(){
@@ -2519,7 +2786,7 @@ function saveCurrent(){
   if(!validate()){ if(!cur.customer.name){ custOpen = true; renderCustSum(); } renderLines(); return false; }
   if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); renderLines(); return false; }
   cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
-    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; return o; });
+    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; if(l.unit) o.unit = l.unit; return o; });
   if(!cur.number) cur.number = numberFor(cur, true);
   if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
   if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
@@ -2530,6 +2797,7 @@ function saveCurrent(){
   const idx = db.invoices.findIndex(i => i.id === cur.id);
   const copy = JSON.parse(JSON.stringify(cur));
   if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
+  if(cur.hourIds) db.hours.forEach(h => { if(cur.hourIds.includes(h.id)){ h.inv = cur.number; h.invId = cur.id; } });
   if(!persist()) return false;
   dDel.forEach(id => idb.del(id)); dNew = []; dDel = [];
   fillEditor();
@@ -2540,14 +2808,14 @@ $('bConvert').addEventListener('click', () => {
   if(!saveCurrent()) return; const q = cur;
   if(q.converted && !confirm(`Bu belge zaten faturaya dönüştürüldü (${q.converted}). Yine de yeni fatura yapılsın mı?`)) return;
   const qLines = q.lines.length ? q.lines : [{desc:'', qty:1, price:'', vat:S().defVat}];
-  cur = Object.assign(blankInvoice(), {customer:{...q.customer}, vehicle:{...q.vehicle}, lines:strLines(qLines),
+  cur = Object.assign(blankInvoice(), {customer:{...q.customer}, vehicle:{...q.vehicle}, project:{...(q.project || {})}, reverse:q.reverse, gpct:q.gpct, lines:strLines(qLines),
     notes:q.notes, tdisc:q.tdisc, tdt:q.tdt, vatMode:q.vatMode, fromQuote:q.id});
   fillEditor(); show('edit'); toast('Fatura hazır — kontrol edip kaydedin');
 });
 $('bCredit').addEventListener('click', () => {
   const o = cur;
   if(!confirm(`Fatura ${o.number} için kredi faturası (creditnota) oluşturulsun mu?\n\nTüm kalemler eksi olarak kopyalanır. Kısmi iade için satırları değiştirebilirsiniz.`)) return;
-  cur = Object.assign(blankInvoice(), {type:'credit', ref:o.number, customer:{...o.customer}, vehicle:{...o.vehicle},
+  cur = Object.assign(blankInvoice(), {type:'credit', ref:o.number, customer:{...o.customer}, vehicle:{...o.vehicle}, project:{...(o.project || {})}, reverse:o.reverse, gpct:0,
     lines:strLines(o.lines.map(({src, cost, ...l}) => ({...l, qty:-num(l.qty)}))), tdisc:o.tdisc, tdt:o.tdt, vatMode:o.vatMode});
   fillEditor(); show('edit');
 });
@@ -2556,7 +2824,7 @@ $('bPdf').addEventListener('click', () => { if(saveCurrent()) downloadPdf(cur); 
 $('bBack').addEventListener('click', () => { cleanupDoc(); show(backView || 'home'); });
 $('bCopy').addEventListener('click', () => {
   const src = cur; const s = S();
-  cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, complaint:src.complaint || '', customer:{...src.customer}, vehicle:{...src.vehicle, km:''},
+  cur = Object.assign(blankInvoice(), {type:typ(src), due:src.due, complaint:src.complaint || '', customer:{...src.customer}, vehicle:{...src.vehicle, km:''}, project:{...(src.project || {}), from:'', to:''}, reverse:src.reverse, gpct:src.gpct,
     lines:strLines(src.lines.map(({src, ...l}) => l)), notes:src.notes, tdisc:src.tdisc, tdt:src.tdt, vatMode:src.vatMode});
   fillEditor(); show('edit'); toast('Kopya oluşturuldu — henüz kaydedilmedi');
 });
@@ -2568,6 +2836,7 @@ $('bDel').addEventListener('click', () => {
   (gone.files || []).forEach(f => idb.del(f.id)); dNew = []; dDel = [];
   db.invoices = db.invoices.filter(i => i.id !== gone.id);
   db.invoices.forEach(i => { if(i.converted === gone.number) delete i.converted; if(i.creditedBy === gone.number) delete i.creditedBy; });
+  db.hours.forEach(h => { if(h.invId === gone.id){ delete h.inv; delete h.invId; } });
   persist(); toast('Silindi'); show('list');
 });
 
@@ -2583,7 +2852,7 @@ function renderCust(){
     const inv = db.invoices.filter(i => i.customer.name.toLowerCase() === c.name.toLowerCase());
     const tot = inv.reduce((s,i) => s + totals(i).total, 0);
     return `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.name)}</div>
-      <div class="s">${esc([c.city, c.phone].filter(Boolean).join(' · ') || '—')}</div></div>
+      <div class="s">${esc([c.city, c.phone, c.reverse ? 'btw verlegd' : ''].filter(Boolean).join(' · ') || '—')}</div></div>
       <div class="amt">${inv.length} fatura<div class="muted" style="font-weight:400">${eur(tot)}</div></div></div>`;
   }).join('') || '<div class="empty">Sonuç bulunamadı.</div>';
 }
@@ -2596,6 +2865,7 @@ function custForm(c){
   $('ceTitle').textContent = c ? 'Müşteri düzenle' : 'Yeni müşteri';
   $('ceName').value = c ? c.name : ''; $('ceContact').value = c && c.contact || ''; $('ceAddr').value = c && c.addr || ''; $('ceZip').value = c && c.zip || '';
   $('ceCity').value = c && c.city || ''; $('cePhone').value = c && c.phone || ''; $('ceMail').value = c && c.mail || ''; $('ceVat').value = c && c.vat || ''; $('ceIban').value = c && c.iban || '';
+  $('ceRev').checked = !!(c && c.reverse); $('ceGpct').value = c && num(c.gpct) ? String(c.gpct).replace('.', ',') : '';
   const n = c ? db.invoices.filter(i => sameName(i.customer.name, c.name)).length : 0;
   $('ceInfo').textContent = n ? `${n} fatura/teklif.` : '';
   const cars = c ? custVehicles(c.name) : [];
@@ -2611,7 +2881,8 @@ $('ceSave').addEventListener('click', () => {
     curCust = {id:uid(), name}; db.customers.push(curCust);
   } else if(db.customers.some(c => c !== curCust && sameName(c.name, name))){ alert('Bu isimde bir müşteri zaten var.'); return; }
   Object.assign(curCust, {name, contact:$('ceContact').value.trim(), addr:$('ceAddr').value.trim(), zip:$('ceZip').value.trim().toUpperCase(),
-    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase()});
+    city:$('ceCity').value.trim(), phone:$('cePhone').value.trim(), mail:$('ceMail').value.trim(), vat:$('ceVat').value.trim().toUpperCase(), iban:$('ceIban').value.replace(/\s/g, '').toUpperCase(), reverse:$('ceRev').checked, gpct:num($('ceGpct').value)});
+  if(curCust.reverse && !curCust.vat) alert('KDV devri için müşterinin KDV numarasını girin.');
   persist(); toast('Müşteri kaydedildi'); const keep = curCust; renderCust(); custForm(keep);
 });
 $('ceDel').addEventListener('click', () => {
@@ -2635,10 +2906,14 @@ function renderSet(){
   $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
   $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
+  [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
+  const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
+  $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km);
+  $('sGIban').value = s.gIban || '';
   renderCatView();
   $('sLang').value = LANG;
   $('accCard').classList.toggle('hide', !cloudOn); $('demoCard').classList.toggle('hide', !!CLOUD);
-  if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${cloud.plan === 'pro' ? 'Pro' : 'Basis'}`; showSyncInfo(); }
+  if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${PLAN_LBL[cloud.plan] || 'Basis'}`; showSyncInfo(); }
   $('sAcName').value = s.acName || ''; $('sAcMail').value = s.acMail || '';
   $('sNumFmt').value = s.numFmt || 'year'; $('sMethod').value = s.method || 'overboeking';
   $('sNextInfo').textContent = s.numFmt === 'plain'
@@ -2649,6 +2924,10 @@ function renderSet(){
   $('sLogoDel').classList.toggle('hide', !s.logo);
   $('lastBackup').textContent = s.lastBackup ? 'Son yedek: ' + nlDate(s.lastBackup) : 'Henüz yedek indirilmedi.';
 }
+$('sectorSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b || b.dataset.s === (S().sector || 'garage')) return;
+  S().sector = b.dataset.s; if(persist()){ renderHeader(); renderSet(); toast(b.dataset.s === 'bouw' ? 'İnşaat / ZZP modu' : 'Garaj modu'); }
+});
 $('vatModeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; setVatMode = b.dataset.m;
   [...$('vatModeSeg').children].forEach(x => x.classList.toggle('on', x === b)); });
 $('sSave').addEventListener('click', () => {
@@ -2659,6 +2938,8 @@ $('sSave').addEventListener('click', () => {
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
   s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value;
+  s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value)};
+  s.gIban = $('sGIban').value.replace(/\s/g, '').toUpperCase();
   const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
   if(persist()){ renderHeader(); renderSet(); toast('Ayarlar kaydedildi'); }
 });
@@ -2735,6 +3016,9 @@ function dl(blob, name){
 
 /* ---------- PDF (Nederlands) ---------- */
 function hexRgb(h){ const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); const n = parseInt(m ? m[1] : '1f3a5f', 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+function isoWeek(iso){ const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const w1 = new Date(d.getFullYear(), 0, 4);
+  return 1 + Math.round(((d - w1) / 864e5 - 3 + (w1.getDay() + 6) % 7) / 7); }
+function periodWeeks(a, b){ if(!a) return ''; const wa = isoWeek(a), wb = b ? isoWeek(b) : wa; return wa === wb ? ` (week ${wa})` : ` (week ${wa}–${wb})`; }
 function makePdf(inv){
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({unit:'mm', format:'a4'});
@@ -2778,6 +3062,7 @@ function makePdf(inv){
   font('bold', 8.5, grey); doc.text(T === 'quote' ? 'OFFERTE VOOR' : T === 'order' ? 'OPDRACHTGEVER' : 'FACTUUR AAN', M, y);
   font('normal', 10.5);
   const cl = [c.name, c.contact && 't.a.v. ' + c.contact, c.addr, [c.zip, c.city].filter(Boolean).join(' '), c.vat && 'Btw-nr: ' + c.vat].filter(Boolean);
+  const rev = !!inv.reverse, pj = inv.project || {};
   cl.forEach((l, i) => { if(i === 0) font('bold', 10.5); else font('normal', 10); doc.text(doc.splitTextToSize(l, 85)[0], M, y + 5.5 + i * 5); });
 
   const meta = T === 'order' ? [['Werkordernummer', inv.number], ['Datum', nlDate(inv.date)]]
@@ -2793,6 +3078,15 @@ function makePdf(inv){
   const mx = 118;
   meta.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, mx, y + 5.5 + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - mx - 32)[0], R, y + 5.5 + i * 5, {align:'right'}); });
   y += 5.5 + Math.max(cl.length, meta.length) * 5 + 8;
+
+  // Project / werk (bouw)
+  const pr = [['Project', pj.name], ['Werkadres', pj.addr], ['Uw referentie', pj.ref],
+    ['Periode', pj.from || pj.to ? (pj.from && pj.to && pj.from !== pj.to ? `${nlDate(pj.from)} t/m ${nlDate(pj.to)}` : nlDate(pj.from || pj.to)) + periodWeeks(pj.from, pj.to) : '']].filter(x => x[1]);
+  if(pr.length){
+    doc.setFillColor(246,248,251); doc.rect(M, y - 4.5, R - M, pr.length * 5 + 4, 'F');
+    pr.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, M + 3, y + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - M - 38)[0], M + 33, y + i * 5); });
+    y += pr.length * 5 + 6;
+  }
 
   const footerY = H - 22;
   // Werkorder: klacht
@@ -2812,7 +3106,7 @@ function makePdf(inv){
     doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F');
     font('bold', 9, [255,255,255]);
     doc.text('Omschrijving', X.desc, y + 5.4); doc.text('Aantal', X.qty, y + 5.4, {align:'right'});
-    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); doc.text('Btw', X.vat, y + 5.4, {align:'right'});
+    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); if(!rev) doc.text('Btw', X.vat, y + 5.4, {align:'right'});
     if(hasDisc) doc.text('Korting', X.disc, y + 5.4, {align:'right'});
     doc.text('Bedrag', X.amt, y + 5.4, {align:'right'});
     y += 8;
@@ -2826,9 +3120,9 @@ function makePdf(inv){
     if(i % 2 === 1){ doc.setFillColor(246,248,251); doc.rect(M, y, R - M, h, 'F'); }
     font('normal', 9.8);
     doc.text(d, X.desc, y + 4.8);
-    doc.text(nnum(l.qty), X.qty, y + 4.8, {align:'right'});
+    doc.text(nnum(l.qty) + (l.unit ? ' ' + (UNIT_NL[l.unit] || l.unit) : ''), X.qty, y + 4.8, {align:'right'});
     doc.text(eur(l.price), X.price, y + 4.8, {align:'right'});
-    doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
+    if(!rev) doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
     if(hasDisc && lineDisc(l)) doc.text(l.dt === 'eur' ? eur(-lineDisc(l)) : '-' + nnum(l.disc) + '%', X.disc, y + 4.8, {align:'right'});
     doc.text(eur(lineAmt(l)), X.amt, y + 4.8, {align:'right'});
     y += h;
@@ -2849,7 +3143,8 @@ function makePdf(inv){
     rowsT.push([`Korting${inv.tdt === 'eur' ? '' : ' ' + nnum(inv.tdisc) + '%'}`, eur(-t.disc)]);
   }
   rowsT.push(['Subtotaal excl. btw', eur(t.base)]);
-  t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
+  if(rev) rowsT.push(['Btw verlegd', eur(0)]);
+  else t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
   const needT = rowsT.length * 5.5 + 14;
   if(y + needT > footerY - 4){ doc.addPage(); y = M; }
   y += 5;
@@ -2876,6 +3171,8 @@ function makePdf(inv){
   }
   // Betaling + opmerking
   const blocks = [];
+  if(rev) blocks.push(['bold2', `Btw verlegd naar ${c.name}${c.vat ? ', btw-nummer ' + c.vat : ''}.${s.vat ? ' Ons btw-nummer: ' + s.vat + '.' : ''}`]);
+  const gp = num(inv.gpct), gAmt = gp > 0 && s.gIban && T === 'invoice' ? r2(t.total * gp / 100) : 0;
   if(T === 'order'){
     blocks.push(['normal', 'Opdrachtgever geeft hierbij opdracht tot het uitvoeren van bovenstaande werkzaamheden. Aanvullende werkzaamheden worden alleen na overleg met de opdrachtgever uitgevoerd.']);
   } else if(T === 'quote'){
@@ -2890,17 +3187,22 @@ function makePdf(inv){
     blocks.push(['normal', `Het totaalbedrag van ${eur(t.total)} wordt omstreeks ${nlDate(addDays(inv.date, inv.due))} automatisch afgeschreven van uw rekening${c.iban ? ' ' + c.iban : ''}, o.v.v. factuurnummer ${inv.number}.`]);
   } else if(inv.method === 'contant' || inv.method === 'pin'){
     blocks.push(['normal', `Wij verzoeken u het totaalbedrag van ${eur(t.total)} ${inv.method === 'pin' ? 'per pin' : 'contant'} te voldoen, o.v.v. factuurnummer ${inv.number}.`]);
+  } else if(gAmt){
+    const who = s.ibanName || s.name;
+    blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} als volgt te voldoen, onder vermelding van factuurnummer ${inv.number}:`]);
+    blocks.push(['normal', `•  ${eur(gAmt)} (${nnum(gp)}%) op onze G-rekening ${s.gIban}${who ? ' t.n.v. ' + who : ''}\n•  ${eur(r2(t.total - gAmt))} op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}`]);
   } else {
     const who = s.ibanName || s.name;
     blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}, onder vermelding van factuurnummer ${inv.number}.`]);
   }
   if(inv.notes) blocks.push(['normal', 'Opmerking: ' + inv.notes]);
   if(s.footer && !isDocOnly(inv)) blocks.push(['normal', s.footer]);
-  blocks.forEach(([st, txt]) => {
-    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+  blocks.forEach(([st0, txt]) => {
+    const st = st0 === 'bold2' ? 'bold' : st0, cc = st0 === 'bold' ? [21,128,61] : dark;
+    font(st, 9.5, cc);
     const lines = doc.splitTextToSize(txt, R - M);
     if(y + lines.length * 4.6 > footerY - 2){ doc.addPage(); y = M; }
-    font(st, 9.5, st === 'bold' ? [21,128,61] : dark);
+    font(st, 9.5, cc);
     doc.text(lines, M, y); y += lines.length * 4.6 + 3;
   });
   // Werkorder: handtekening
@@ -3053,7 +3355,7 @@ function fmtPlate(p){
 }
 function renderBuySel(){
   if(!cur) return;
-  const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey($('vPlate').value);
+  const used = usedMap(), inCur = new Set(cur.lines.map(l => l.src).filter(Boolean)), pk = plateKey(BOUW() ? $('pName').value : $('vPlate').value);
   const opts = [];
   for(const pu of db.purchases) for(const l of pu.lines){
     const key = pu.id + ':' + l.id;
@@ -3101,7 +3403,7 @@ const isSavedBuy = () => db.purchases.some(x => x.id === pcur.id);
 const dstr = v => num(v) ? String(v).replace('.', ',') : '';
 function fillBuy(){
   $('beTitle').textContent = isSavedBuy() ? 'Alış faturası' : 'Yeni alış faturası';
-  $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate;
+  $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate; $('beProj').value = pcur.plate || ''; renderProjList();
   $('beEx').value = dstr(pcur.ex); $('beVat').value = dstr(pcur.vat); $('beVat').dataset.manual = num(pcur.vat) ? '1' : '';
   $('bePaid').checked = !!pcur.paid; $('beNotes').value = pcur.notes || '';
   $('supList').innerHTML = [...new Set(db.purchases.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
@@ -3110,7 +3412,7 @@ function fillBuy(){
 }
 function readBuy(){
   pcur.supplier = $('beSup').value.trim(); pcur.ref = $('beRef').value.trim(); pcur.date = $('beDate').value || today();
-  pcur.plate = fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
+  pcur.plate = BOUW() ? $('beProj').value.trim() : fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
   pcur.paid = $('bePaid').checked; pcur.notes = $('beNotes').value.trim();
 }
 function renderBLines(){
@@ -3264,7 +3566,7 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('');
 }
 $('menuList').addEventListener('click', e => {
@@ -3331,11 +3633,11 @@ $('exGo').addEventListener('click', async () => {
     if(wB) for(let k = 0; k < buys.length; k++){ $('exStatus').textContent = `Alış faturaları: ${k + 1}/${buys.length}`;
       for(const d of await purchaseDocs(buys[k])) add('Inkoopfacturen', d.name, d.blob); }
     if(wC){
-      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant','Kenteken','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
+      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant',BOUW() ? 'Project' : 'Kenteken','Btw verlegd','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
         ...sales.map(i => { const t = totals(i), v = r => (t.rates.find(x => x.rate === r) || {vat:0}).vat;
-          return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, i.vehicle.plate,
+          return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, BOUW() ? (i.project || {}).name || '' : i.vehicle.plate, i.reverse ? 'ja' : 'nee',
             dec(t.base), dec(v(21)), dec(v(9)), dec(t.vat), dec(t.total), i.paid ? 'ja' : 'nee', METHOD_LBL[i.method] || '', i.paid ? nlDate(i.paidDate) : '', i.ref || '']; })]));
-      zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer','Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
+      zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer',BOUW() ? 'Project' : 'Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
         ...buys.map(x => [nlDate(x.date), x.supplier, x.ref, x.plate, dec(x.ex), dec(x.vat), dec(num(x.ex) + num(x.vat)), x.paid ? 'ja' : 'nee', (x.files || []).length ? 'ja' : 'ONTBREEKT'])]));
     }
     if(wC) zip.file('Btw-overzicht.csv', vatCsv(from, to));
@@ -3359,6 +3661,18 @@ $('sAcSave').addEventListener('click', () => { S().acName = $('sAcName').value.t
 function menuItems(){
   const win = 60, apkN = apkDue(win).length, dunN = overdue().length, cars = allVehicles().length, st = stockItems();
   const stVal = st.reduce((a, x) => a + x.l.net * x.l.qty, 0);
+  if(BOUW()){ const oh = db.hours.filter(h => !h.inv);
+    return [
+    ['hours', '', 'Saatler', L3(`${oh.length} faturalanmamış kayıt`, `${oh.length} nog niet gefactureerd`, `${oh.length} not invoiced yet`)],
+    ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
+    ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
+    ['order', '📝', 'Yeni iş emri', L3('Opdrachtbon: işi yazılı onaylatın, foto, imza', 'Opdrachtbon: werk laten aftekenen, foto\'s, handtekening', 'Work order: get sign-off, photos, signature')],
+    ['dun', '💶', 'Ödeme hatırlatmaları', `${dunN} gecikmiş fatura`],
+    ['vat', '📊', 'KDV raporu', 'Çeyrek dönem KDV beyanı için'],
+    ['stock', '📦', 'Stok', `${st.length} parça · ${eur(stVal)}`],
+    ['exp', '📤', 'Muhasebeye gönder', 'Dönem seçin, ZIP ile e-posta'],
+    ['set', '⚙️', 'Ayarlar', 'Firma, fatura, dil, yedekleme'],
+  ].concat(cloud && cloud.is_admin ? [['admin', '', 'Yönetim', 'Garajlar, kullanıcılar, paketler']] : []); }
   return [
     ['cust', '', 'Müşteriler', `${db.customers.length} müşteri`],
     ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
@@ -3619,11 +3933,101 @@ $('dunList').addEventListener('click', e => {
   const m = e.target.closest('[data-id]'); if(m) openInvoice(m.dataset.id);
 });
 
+
+/* ---------- Uren / dagen ---------- */
+let hEdit = null;
+const hKey = h => (h.cust || '').trim().toLowerCase() + '|' + (h.proj || '').trim().toLowerCase();
+function hoursSum(list){ const t = {}; list.forEach(h => t[h.unit] = (t[h.unit] || 0) + num(h.qty)); return Object.entries(t).map(([u, q]) => nnum(q) + ' ' + unitUi(u)).join(' · '); }
+const nextWorkday = iso => { let d = addDays(iso, 1); while([0, 6].includes(new Date(d + 'T12:00:00').getDay())) d = addDays(d, 1); return d; };
+function hReset(keep){
+  hEdit = null; $('hTitle').textContent = 'Saat / gün gir';
+  $('hQty').value = ''; $('hDesc').value = '';
+  if(!keep){ const last = db.hours.slice().sort((a, b) => (b.created || '').localeCompare(a.created || ''))[0];
+    $('hDate').value = today(); $('hCust').value = last ? last.cust : ''; $('hProj').value = last ? last.proj || '' : ''; $('hUnit').value = last ? last.unit : 'uur'; }
+  $('hCancel').classList.add('hide'); $('hDel').classList.add('hide'); $('hSave').textContent = 'Kaydet';
+}
+function renderHours(){
+  const uo = UNIT_OPT[LANG] || UNIT_OPT.tr, uv = $('hUnit').value;
+  $('hUnit').innerHTML = ['uur','dag'].map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); if(uv) $('hUnit').value = uv;
+  if(!hEdit && !$('hDate').value) hReset(false);
+  $('custList2').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
+  renderProjList();
+  const groups = new Map();
+  db.hours.filter(h => !h.inv).forEach(h => { const k = hKey(h); if(!groups.has(k)) groups.set(k, []); groups.get(k).push(h); });
+  $('hOpen').innerHTML = [...groups.entries()].map(([k, hs]) => {
+    const ds = hs.map(h => h.date).sort(), est = hs.reduce((a, h) => a + num(h.qty) * rateOf(h.unit), 0);
+    return `<div class="it hrow"><div class="main"><div class="t">${esc(hs[0].cust)}${hs[0].proj ? ` <small>· ${esc(hs[0].proj)}</small>` : ''}</div>
+      <div class="s">${esc(hoursSum(hs))} · ${nlDate(ds[0])}${ds.length > 1 && ds[ds.length - 1] !== ds[0] ? ' – ' + nlDate(ds[ds.length - 1]) : ''}</div></div>
+      <div class="acts"><div class="amt">${eur(est)}</div><button class="mini" data-hinv="${esc(k)}">Faturala</button></div></div>`;
+  }).join('') || '<div class="empty">Faturalanmamış kayıt yok.</div>';
+  const list = db.hours.slice().sort((a, b) => (b.date + (b.created || '')).localeCompare(a.date + (a.created || ''))).slice(0, 60);
+  $('hList').innerHTML = list.map(h => `<div class="it" data-hid="${h.id}"><div class="main"><div class="t">${nlDate(h.date)} · ${nnum(num(h.qty))} ${esc(unitUi(h.unit))}</div>
+    <div class="s">${esc([h.cust, h.proj, h.desc].filter(Boolean).join(' · '))}</div></div>${h.inv ? `<span class="badge paid">${esc(h.inv)}</span>` : '<div class="go">›</div>'}</div>`).join('')
+    || '<div class="empty">Henüz kayıt yok. Her gün çalıştığınız saatleri girin, ay sonunda tek tuşla faturalayın.</div>';
+}
+$('hSave').addEventListener('click', () => {
+  const qty = num($('hQty').value), cust = $('hCust').value.trim();
+  if(!qty){ alert('Süreyi girin (ör. 8).'); $('hQty').focus(); return; }
+  if(!cust){ alert('Müşteriyi girin.'); $('hCust').focus(); return; }
+  const rec = {date:$('hDate').value || today(), qty, unit:$('hUnit').value, cust, proj:$('hProj').value.trim(), desc:$('hDesc').value.trim()};
+  if(hEdit) Object.assign(hEdit, rec); else db.hours.push(Object.assign({id:uid(), created:new Date().toISOString()}, rec));
+  const wasEdit = !!hEdit;
+  if(!persist()) return;
+  toast(wasEdit ? 'Güncellendi' : 'Kaydedildi');
+  hReset(true); if(!wasEdit) $('hDate').value = nextWorkday(rec.date); else $('hDate').value = today();
+  renderHours();
+});
+$('hCancel').addEventListener('click', () => { hReset(false); renderHours(); });
+$('hDel').addEventListener('click', () => {
+  if(!hEdit || !confirm('Bu kayıt silinsin mi?')) return;
+  db.hours = db.hours.filter(h => h !== hEdit); persist(); hReset(false); renderHours(); toast('Silindi');
+});
+$('hList').addEventListener('click', e => {
+  const it = e.target.closest('[data-hid]'); if(!it) return; const h = db.hours.find(x => x.id === it.dataset.hid); if(!h) return;
+  if(h.inv){ if(h.invId) openInvoice(h.invId); return; }
+  hEdit = h; $('hTitle').textContent = 'Kaydı düzenle';
+  $('hDate').value = h.date; $('hQty').value = String(h.qty).replace('.', ','); $('hUnit').value = h.unit; $('hCust').value = h.cust; $('hProj').value = h.proj || ''; $('hDesc').value = h.desc || '';
+  $('hCancel').classList.remove('hide'); $('hDel').classList.remove('hide'); $('hSave').textContent = 'Güncelle';
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+$('hOpen').addEventListener('click', e => {
+  const b = e.target.closest('[data-hinv]'); if(!b) return; const k = b.dataset.hinv;
+  openSheet('Nasıl faturalansın?', null, [
+    {label:'Haftalık satırlar (week 34: 40 saat)', fn:() => { closeSheet(); invoiceHours(k, 'week'); }},
+    {label:'Her gün ayrı satır', cls:'sec', fn:() => { closeSheet(); invoiceHours(k, 'day'); }},
+    {label:'Tek satır (toplam)', cls:'sec', fn:() => { closeSheet(); invoiceHours(k, 'sum'); }},
+  ]);
+});
+function invoiceHours(k, mode){
+  const hs = db.hours.filter(h => !h.inv && hKey(h) === k).sort((a, b) => a.date.localeCompare(b.date)); if(!hs.length) return;
+  const c = db.customers.find(x => sameName(x.name, hs[0].cust));
+  cur = blankInvoice();
+  if(c){ const {id, ...x} = c; Object.assign(cur.customer, x); cur.reverse = !!c.reverse; cur.gpct = num(c.gpct); } else cur.customer.name = hs[0].cust;
+  const from = hs[0].date, to = hs[hs.length - 1].date, pa = hs[0].proj ? (custProjects(hs[0].cust).find(p => sameName(p.name, hs[0].proj)) || {}).addr || '' : '';
+  cur.project = {name:hs[0].proj || '', addr:pa, ref:'', from, to};
+  const px = u => { const r = rateOf(u); return r ? String(cur.vatMode === 'incl' && !cur.reverse ? r2(r * (1 + S().defVat/100)) : r).replace('.', ',') : ''; };
+  const L = (desc, qty, unit) => ({desc, qty:String(r2(qty)).replace('.', ','), unit, price:px(unit), vat:S().defVat, disc:'', dt:'pct'});
+  const uniq = arr => [...new Set(arr.filter(Boolean))];
+  if(mode === 'day') cur.lines = hs.map(h => L(`${nlDate(h.date)}${h.desc ? ' – ' + h.desc : ''}`, num(h.qty), h.unit));
+  else if(mode === 'week'){
+    const g = new Map();
+    hs.forEach(h => { const key = h.date.slice(0, 4) + '-' + isoWeek(h.date) + '|' + h.unit; if(!g.has(key)) g.set(key, []); g.get(key).push(h); });
+    cur.lines = [...g.values()].map(w => { const ds = uniq(w.map(h => h.desc)).slice(0, 3);
+      return L(`Week ${isoWeek(w[0].date)}${ds.length ? ' – ' + ds.join(', ') : ''}`, w.reduce((a, h) => a + num(h.qty), 0), w[0].unit); });
+  } else {
+    const units = uniq(hs.map(h => h.unit)), ds = uniq(hs.map(h => h.desc)).slice(0, 3);
+    cur.lines = units.map(u => L(`Werkzaamheden${ds.length ? ' (' + ds.join(', ') + ')' : ''}`, hs.filter(h => h.unit === u).reduce((a, h) => a + num(h.qty), 0), u));
+  }
+  cur.hourIds = hs.map(h => h.id);
+  fillEditor(); show('edit'); toast(L3('Fatura hazır: kontrol edip kaydedin', 'Factuur klaar: controleer en sla op', 'Invoice ready: check and save'));
+}
+
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){
   const sales = db.invoices.filter(i => !isDocOnly(i) && i.number && i.date >= from && i.date <= to);
-  const r = {h:{b:0, v:0}, l:{b:0, v:0}, z:{b:0}, n:sales.length};
+  const r = {h:{b:0, v:0}, l:{b:0, v:0}, z:{b:0}, rv:0, n:sales.length};
   for(const i of sales) for(const x of totals(i).rates){
+    if(i.reverse){ r.z.b += x.base; r.rv += x.base; continue; }
     if(x.rate >= 21){ r.h.b += x.base; r.h.v += x.vat; } else if(x.rate > 0){ r.l.b += x.base; r.l.v += x.vat; } else r.z.b += x.base;
   }
   const buys = db.purchases.filter(x => x.date >= from && x.date <= to);
@@ -3637,7 +4041,7 @@ function renderVat(){
   $('vatBox').innerHTML = `<table class="vtab">
     <tr><td><span class="code">1a</span>Yüksek oran (21%)<br><span class="muted">Ciro ${E(r.h.b)}</span></td><td class="n">${E(r.h.v)}</td></tr>
     <tr><td><span class="code">1b</span>Düşük oran (9%)<br><span class="muted">Ciro ${E(r.l.b)}</span></td><td class="n">${E(r.l.v)}</td></tr>
-    <tr><td><span class="code">1e</span>0% / KDV'siz<br><span class="muted">Ciro ${E(r.z.b)}</span></td><td class="n">€ 0,00</td></tr>
+    <tr><td><span class="code">1e</span>0% / KDV'siz<br><span class="muted">Ciro ${E(r.z.b)}</span>${r.rv ? `<br><span class="muted">${L3('Bunun KDV devri (verlegd)', 'Waarvan btw verlegd', 'Of which reverse-charged')}: ${E(r.rv)}</span>` : ''}</td><td class="n">€ 0,00</td></tr>
     <tr><td><span class="code">5a</span>Ödenecek KDV (satış)</td><td class="n">${E(r.due)}</td></tr>
     <tr><td><span class="code">5b</span>İndirilecek KDV (alış faturaları)</td><td class="n">${E(-r.pv)}</td></tr>
     <tr class="tot"><td>${r.pay >= 0 ? 'Ödenecek KDV' : 'İade alınacak KDV'}</td><td class="n">${E(Math.abs(r.pay))}</td></tr>
@@ -3651,7 +4055,7 @@ function vatCsv(from, to){
   const r = vatReport(from, to);
   return csv([['Btw-overzicht', `${nlDate(from)} t/m ${nlDate(to)}`, ''], ['Rubriek', 'Omzet / grondslag', 'Btw'],
     ['1a Leveringen/diensten belast met hoog tarief', dec(r.h.b), dec(r.h.v)], ['1b Leveringen/diensten belast met laag tarief', dec(r.l.b), dec(r.l.v)],
-    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
+    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['   waarvan btw verlegd naar afnemer', dec(r.rv), ''], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
     ['5b Voorbelasting', dec(r.pb), dec(r.pv)], ['Totaal te betalen (+) / terug te vragen (-)', '', dec(r.pay)],
     ['Aantal verkoopfacturen', r.n, ''], ['Aantal inkoopfacturen', r.nb, '']]);
 }
@@ -3669,6 +4073,7 @@ function loadDemo(){
   if(!db.demo){ db.demoSeq = {}; SEQ_KEYS.forEach(k => db.demoSeq[k] = S()[k]); }
   db.demo = true;
   const d = n => addDays(today(), n), s = S();
+  if(BOUW()){ demoBouw(d, s); persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi'); return; }
   const C = [
     {name:'Ahmet Yılmaz', addr:'Kerkstraat 12', zip:'1012 AB', city:'Amsterdam', phone:'06-12345678', mail:'ahmet@example.com'},
     {name:'Jan de Vries', addr:'Dorpsweg 4', zip:'1511 KK', city:'Oostzaan', phone:'06-23456789', mail:'jan@example.com'},
@@ -3714,10 +4119,54 @@ function loadDemo(){
   Object.entries(V).forEach(([k, v]) => { db.vehicles[plateKey(v.plate)] = Object.assign(db.vehicles[plateKey(v.plate)] || {}, {plate:v.plate, make:v.make, apk:v.apk, year:v.year, fuel:v.fuel}); });
   persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi');
 }
+function demoBouw(d, s){
+  if(!num(s.rate)) s.rate = 37.5;
+  s.rates = Object.assign({dag:300, m2:32, m1:14, m3:0, st:0, km:0.23}, Object.fromEntries(Object.entries(s.rates || {}).filter(([k, v]) => num(v))));
+  const C = [
+    {name:'Bouwbedrijf Van Dijk B.V.', contact:'Afd. inkoop', addr:'Industrieweg 40', zip:'1521 ND', city:'Wormerveer', phone:'075-6401234', mail:'inkoop@vandijkbouw.example', vat:'NL812345678B01', reverse:true, gpct:35},
+    {name:'Aannemersbedrijf De Ruiter', addr:'Westzijde 210', zip:'1506 GE', city:'Zaandam', phone:'075-6159876', mail:'facturen@deruiter.example', vat:'NL856781234B01', reverse:true, gpct:0},
+    {name:'Fam. Bakker', addr:'Lindenlaan 7', zip:'1441 RT', city:'Purmerend', phone:'06-55443322', mail:'bakker@example.com'},
+  ].map(c => Object.assign({id:uid(), contact:'', addr:'', zip:'', city:'', phone:'', mail:'', vat:'', iban:'', reverse:false, gpct:0}, c));
+  db.customers.push(...C);
+  const plain = c => (({id, ...x}) => x)(c);
+  const rate = num(s.rate);
+  const mk = (type, c, date, lines, extra) => {
+    const inv = Object.assign(blankInvoice(), {type, date, customer:plain(c), reverse:!!c.reverse, gpct:num(c.gpct), lines}, extra || {});
+    if(type === 'quote') inv.due = s.validity;
+    inv.number = numberFor(inv, true); db.invoices.push(inv); return inv;
+  };
+  const L = (desc, qty, unit, price, extra) => Object.assign({desc, qty, unit, price, vat:21, disc:0, dt:'pct'}, extra || {});
+  // werkdagen van de afgelopen twee weken
+  const days = []; for(let k = 1; days.length < 10 && k < 30; k++){ const x = d(-k); if(![0, 6].includes(new Date(x + 'T12:00:00').getDay())) days.unshift(x); }
+  const proj = 'Nieuwbouw Stadhouderskade';
+  const H = days.map((x, k) => ({id:uid(), created:new Date(Date.now() - (20 - k) * 864e5).toISOString(), date:x, qty:k === 4 ? 6 : 8, unit:'uur', cust:C[0].name, proj, desc:k < 5 ? 'Timmerwerk' : 'Kozijnen plaatsen'}));
+  db.hours.push(...H);
+  const w1 = H.slice(0, 5);
+  const inv1 = mk('invoice', C[0], w1[4].date, [L(`Week ${isoWeek(w1[0].date)} – Timmerwerk`, w1.reduce((a, h) => a + h.qty, 0), 'uur', rate)],
+    {project:{name:proj, addr:'Stadhouderskade 52, Amsterdam', ref:'Werk 24-118', from:w1[0].date, to:w1[4].date}, paid:false, method:'overboeking', due:14});
+  w1.forEach(h => { h.inv = inv1.number; h.invId = inv1.id; }); inv1.hourIds = w1.map(h => h.id);
+  mk('invoice', C[1], d(-34), [L('Tegelwerk vloer badkamer', 18.5, 'm2', s.rates.m2), L('Tegelwerk wanden badkamer', 42, 'm2', s.rates.m2), L('Kitwerk', 26, 'm1', s.rates.m1), L('Afvoer bouwafval / container', 1, 'post', 145)],
+    {project:{name:'Renovatie appartementen Westzijde', addr:'Westzijde 88, Zaandam', ref:'PO-5531', from:d(-48), to:d(-36)}, paid:true, paidDate:d(-20), method:'overboeking'});
+  const q = mk('quote', C[2], d(-30), [L('Aanneemsom: badkamer volledig vernieuwen (slopen, leidingwerk, tegelwerk, sanitair plaatsen)', 1, 'post', 9500), L('Stelpost sanitair', 1, 'post', 1800)],
+    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:'', to:''}});
+  const inv3 = mk('invoice', C[2], d(-12), [L('Termijn 1: 40% van de aanneemsom van € 9.500,00 excl. btw', 1, 'post', 3800)],
+    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:d(-25), to:d(-12)}, paid:false, method:'overboeking', fromQuote:q.id});
+  q.converted = inv3.number;
+  const pu = {id:uid(), supplier:'Bouwmaat', ref:'BM-2291045', date:d(-24), plate:'Badkamer Lindenlaan 7', files:[], paid:true, notes:'', lines:[
+    {id:uid(), desc:'Tegellijm flexibel 25 kg', qty:6, list:24.95, disc:15, net:21.21},
+    {id:uid(), desc:'Voegmiddel grijs 5 kg', qty:3, list:16.50, disc:15, net:14.03},
+    {id:uid(), desc:'Kimband + hoeken set', qty:1, list:39.95, disc:15, net:33.96},
+  ]};
+  pu.ex = r2(pu.lines.reduce((a, l) => a + l.net * l.qty, 0)); pu.vat = r2(pu.ex * 0.21); db.purchases.push(pu);
+  db.purchases.push({id:uid(), supplier:'Hornbach', ref:'HB-778120', date:d(-9), plate:proj, files:[], paid:false, notes:'', lines:[], ex:186.40, vat:39.14});
+  const cat = [['Tegelwerk vloer', s.rates.m2, 'm2'], ['Stucwerk wanden', 18, 'm2'], ['Plinten plaatsen', 9.5, 'm1'], ['Binnendeur afhangen', 95, 'st']];
+  db.demoCat = db.demoCat || [];
+  cat.forEach(([desc, px]) => { if(!s.catalog.some(c => c.desc === desc)){ const id = uid(); db.demoCat.push(id); s.catalog.push({id, desc, px, vat:21}); } });
+}
 function clearDemo(){
   if(!confirm('Tüm müşteriler, faturalar, alışlar ve araçlar silinsin mi? (Firma ayarları kalır.)')) return;
   for(const x of [...db.purchases, ...db.invoices]) (x.files || []).forEach(f => idb.del(f.id));
-  db.customers = []; db.invoices = []; db.purchases = []; db.vehicles = {};
+  db.customers = []; db.invoices = []; db.purchases = []; db.vehicles = {}; db.hours = [];
   if(db.demoSeq) Object.assign(S(), db.demoSeq);
   if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
   delete db.demoCat;
@@ -3740,7 +4189,9 @@ function renderHome(){
   const od = overdue(), ap = apkDue(30), oo = db.invoices.filter(i => typ(i) === 'order' && !i.converted), up = db.purchases.filter(x => !x.paid);
   const items = [];
   if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + totals(i).total, 0))}`]);
-  if(ap.length) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
+  if(ap.length && !BOUW()) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
+  const oh = db.hours.filter(h => !h.inv);
+  if(oh.length && BOUW()) items.push(['hours', 'var(--accent)', L3('Faturalanmamış saatler', 'Uren nog niet gefactureerd', 'Hours not invoiced yet'), hoursSum(oh)]);
   if(oo.length) items.push(['orders', 'var(--accent)', 'Açık iş emri', `${oo.length}`]);
   if(up.length) items.push(['buy', '#98A2B3', 'Ödenmemiş alış faturası', `${up.length}`]);
   $('todo').innerHTML = items.map(([go, c, t, n]) => `<button class="r" data-go="${go}"><span class="dot" style="background:${c}"></span><span class="t">${esc(t)}</span><span class="c">${esc(n)}</span><span class="chev">›</span></button>`).join('')
@@ -3757,11 +4208,13 @@ $('recentList').addEventListener('click', e => { const it = e.target.closest('.i
 $('toList').addEventListener('click', () => { flt = 'all'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'all')); show('list'); });
 function newDoc(type){ cur = blankInvoice(); cur.type = type; cur.due = type === 'quote' ? S().validity : type === 'order' ? 0 : S().term; fillEditor(); show('edit'); }
 document.querySelectorAll('[data-new]').forEach(b => b.addEventListener('click', () => newDoc(b.dataset.new)));
+document.querySelectorAll('.act[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
 function openPlus(){
   openSheet('Yeni', null, [
     {label:'Fatura', fn:() => { closeSheet(); newDoc('invoice'); }},
     {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
     {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
+    ...(BOUW() ? [{label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : []),
     {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
     {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
   ]);
@@ -3787,7 +4240,7 @@ function renderEdHead(){
 }
 $('edDate').addEventListener('click', () => { detOpen = !detOpen; renderEdHead(); });
 ['fDate','fDue'].forEach(id => $(id).addEventListener('input', renderEdHead));
-function custMoreState(){ const any = ['cContact','cVat','cIban'].some(id => $(id).value.trim()); $('custMore').classList.toggle('hide', !any); $('custMoreBtn').classList.toggle('hide', any); }
+function custMoreState(){ const any = ['cContact','cVat','cIban'].some(id => $(id).value.trim()) || $('cRev').checked; $('custMore').classList.toggle('hide', !any); $('custMoreBtn').classList.toggle('hide', any); }
 $('custMoreBtn').addEventListener('click', () => { $('custMore').classList.remove('hide'); $('custMoreBtn').classList.add('hide'); });
 function renderCustSum(){
   custMoreState();
@@ -3797,6 +4250,12 @@ function renderCustSum(){
   const ini = n.split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
   const addr = [$('cAddr').value.trim(), $('cCity').value.trim()].filter(Boolean).join(', ');
   const plate = $('vPlate').value.trim(), make = $('vMake').value.trim(), km = $('vKm').value.trim();
+  if(BOUW()){
+    const pn = $('pName').value.trim(), pa = $('pAddr').value.trim();
+    $('custSum').innerHTML = `<div class="who"><div class="av">${esc(ini)}</div><div class="wm"><div class="n">${esc(n)}</div><div class="muted">${esc(addr || $('cPhone').value)}</div></div><div class="chev">›</div></div>` +
+      `<div class="carrow">${pn ? `<span><b>${esc(pn)}</b></span><span class="muted">${esc(pa)}</span>` : `<span class="muted">+ Proje ekle</span>`}${$('cRev').checked ? '<span class="muted km">btw verlegd</span>' : ''}</div>`;
+    return;
+  }
   $('custSum').innerHTML = `<div class="who"><div class="av">${esc(ini)}</div><div class="wm"><div class="n">${esc(n)}</div><div class="muted">${esc(addr || $('cPhone').value)}</div></div><div class="chev">›</div></div>` +
     (plate || make ? `<div class="carrow">${plate ? `<span class="kt">${esc(fmtPlate(plate))}</span>` : ''}<span>${esc(make)}</span><span class="muted km">${km ? esc(Number(km.replace(/\D/g, '') || 0).toLocaleString('nl-NL')) + ' km' : 'km ?'}</span></div>`
       : `<div class="carrow muted">+ Araç ekle</div>`);
@@ -3804,6 +4263,7 @@ function renderCustSum(){
 $('custSum').addEventListener('click', () => { custOpen = true; renderCustSum(); $('custWrap').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('custDone').addEventListener('click', () => {
   if(!$('cName').value.trim()){ alert('Müşteri adını girin.'); $('cName').focus(); return; }
+  if(BOUW() && $('cRev').checked && !$('cVat').value.trim()){ alert('KDV devri için müşterinin KDV numarasını girin.'); $('cVat').focus(); return; }
   custOpen = false; renderCustSum(); window.scrollTo({top:0, behavior:'smooth'});
 });
 $('discToggle').addEventListener('click', () => { $('discRow').classList.remove('hide'); $('discToggle').classList.add('hide'); $('tDisc').focus(); });
@@ -3836,7 +4296,8 @@ function openPicker(title, items, onPick, emptyMsg){
 }
 $('addCat').addEventListener('click', () => {
   const cat = S().catalog.slice().sort((a, b) => a.desc.localeCompare(b.desc)).map(c => ({kind:'cat', id:c.id, label:c.desc, right:eur(toMode(c.px, c.vat, cur.vatMode))}));
-  const quick = QUICK.map((q, k) => ({kind:'quick', k, label:q[1], sub:LANG === 'tr' ? q[0] : '', right:q[2] === 'rate' ? eur(num(S().rate)) + ' / saat' : ''}));
+  const quick = QUICK().map((q, k) => ({kind:'quick', k, label:q[1][0] === '*' ? L3('Hakediş (taksit)', 'Termijn (deel van aanneemsom)', 'Instalment (part of contract sum)') : q[1], sub:LANG === 'tr' && q[1][0] !== '*' ? q[0] : '',
+    right:q[2] && rateOf(q[2]) ? eur(rateOf(q[2])) + ' / ' + unitUi(q[2]).replace(/^(saat|hours|days)$/, m => ({saat:'saat', hours:'hour', days:'day'})[m]) : ''}));
   openPicker('Listeden ekle', [...cat, ...quick], x => {
     if(x.kind === 'cat'){ $('catSel').value = x.id; $('catSel').dispatchEvent(new Event('change')); }
     else { const b = $('quick').querySelector(`[data-i="${x.k}"]`); if(b) b.click(); }
@@ -3849,26 +4310,30 @@ $('addBuy').addEventListener('click', () => {
 });
 
 /* regel bewerken */
-function openLineSheet(i, isNew){
+function openLineSheet(i, isNew, selDesc){
   const l = cur.lines[i]; if(!l) return;
+  const rev = BOUW() && $('cRev').checked, uo = UNIT_OPT[LANG] || UNIT_OPT.tr;
   const v = x => num(x) ? esc(String(x).replace('.', ',')) : '';
   showSheet(`<h2>${isNew || !l.desc ? 'Yeni kalem' : 'Kalemi düzenle'}</h2>
     <label>Açıklama (faturada görünür)</label><input id="lsDesc" list="descList" value="${esc(l.desc || '')}" placeholder="Omschrijving">
     <div class="row">
       <div><label>Adet</label><input id="lsQty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
+      <div><label>Birim</label><select id="lsUnit">${['', ...UNITS].map(u => `<option value="${u}" ${(l.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
       <div><label>Birim fiyat €</label><input id="lsPrice" inputmode="decimal" value="${v(l.price)}" placeholder="0,00"></div>
-      <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
     </div>
     <div class="row">
       <div><label>İndirim</label><input id="lsDisc" inputmode="decimal" value="${v(l.disc)}" placeholder="0"></div>
       <div><label>İndirim türü</label><select id="lsDt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
-      <div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div>
+      <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
     </div>
+    ${rev ? '<div class="rev-note">KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).</div>' : ''}
+    <div class="row"><div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div><div></div></div>
     <div class="ls-tot" id="lsTot"></div>
     <button class="btn" id="lsOk">Tamam</button>
     <div class="row"><button class="btn sec sm" id="lsCat">☆ Listeye kaydet</button><button class="btn del sm" id="lsDel">Kalemi sil</button></div>`,
     () => { const x = cur.lines[i]; if(x && !String(x.desc || '').trim() && !num(x.price)) cur.lines.splice(i, 1); renderLines(); });
-  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, unit:$('lsUnit').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  $('lsUnit').addEventListener('change', () => { const r = rateOf($('lsUnit').value); if(r && !num($('lsPrice').value)){ $('lsPrice').value = String(cur.vatMode === 'incl' && !rev ? r2(r * (1 + num($('lsVat').value)/100)) : r).replace('.', ','); upd(); } });
   const upd = () => { if(!$('lsDesc')) return; const t = read(); $('lsTot').innerHTML = lineText(t) + (profitText(t) ? '<br>' + profitText(t) : ''); };
   $('sheetBox').addEventListener('input', upd); upd();
   $('lsDesc').addEventListener('change', () => {
@@ -3884,7 +4349,34 @@ function openLineSheet(i, isNew){
     if(ex) Object.assign(ex, {px, vat:num(t.vat)}); else cat.push({id:uid(), desc:t.desc.trim(), px, vat:num(t.vat)});
     persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi');
   });
-  setTimeout(() => { const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
+  setTimeout(() => { if(selDesc && $('lsDesc')){ $('lsDesc').focus(); $('lsDesc').select(); return; } const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
+}
+/* termijnfactuur: deel van de aanneemsom */
+function openTermijn(){
+  const prev = db.invoices.filter(i => i.project && cur.project && $('pName').value.trim() && sameName(i.project.name, $('pName').value) && i.lines.some(l => /^Termijn \d+/.test(l.desc))).length;
+  showSheet(`<h2>Hakediş (termijn)</h2>
+    <div class="muted">Toplam anlaşma bedelinin (aanneemsom) bir kısmını faturalayın.</div>
+    <label>Anlaşma bedeli / aanneemsom € (KDV hariç)</label><input id="tmSum" inputmode="decimal" placeholder="0,00">
+    <div class="row">
+      <div><label>Taksit no</label><input id="tmNo" inputmode="numeric" value="${prev + 1}"></div>
+      <div><label>Yüzde %</label><input id="tmPct" inputmode="decimal" placeholder="30"></div>
+      <div><label>veya tutar €</label><input id="tmAmt" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <div class="ls-tot" id="tmTot"></div>
+    <button class="btn" id="tmOk">Ekle</button><button class="btn ghost" id="tmClose">Kapat</button>`);
+  const calc = () => { const sum = num($('tmSum').value), pct = num($('tmPct').value), amt = num($('tmAmt').value);
+    const a = amt || r2(sum * pct / 100), p = amt && sum ? r2(amt / sum * 100) : pct; return {sum, a, p, no:parseInt($('tmNo').value) || 1}; };
+  const upd = () => { const c = calc(); $('tmTot').innerHTML = c.a ? `<b>${eur(c.a)}</b>${c.sum ? ` · ${nnum(c.p)}% / ${eur(c.sum)}` : ''}` : ''; };
+  $('sheetBox').addEventListener('input', upd);
+  $('tmClose').addEventListener('click', closeSheet);
+  $('tmOk').addEventListener('click', () => {
+    const c = calc(); if(!c.a){ alert('Yüzde veya tutar girin.'); return; }
+    const desc = c.sum ? `Termijn ${c.no}: ${nnum(c.p)}% van de aanneemsom van ${eur(c.sum)} excl. btw` : `Termijn ${c.no}`;
+    const price = cur.vatMode === 'incl' && !$('cRev').checked ? r2(c.a * (1 + S().defVat/100)) : c.a;
+    sheetOnClose = null; _closeSheet();
+    addLine({desc, qty:1, unit:'post', price:String(price).replace('.', ','), vat:S().defVat, disc:'', dt:'pct'});
+  });
+  setTimeout(() => $('tmSum').focus(), 60);
 }
 $('lines').addEventListener('click', e => { const r = e.target.closest('[data-li]'); if(r) openLineSheet(+r.dataset.li); });
 
@@ -3903,15 +4395,17 @@ function entityOf(k){
   if(kind === 'invoice') return db.invoices.find(x => x.id === id);
   if(kind === 'purchase') return db.purchases.find(x => x.id === id);
   if(kind === 'vehicle') return db.vehicles[id];
+  if(kind === 'hour') return db.hours.find(x => x.id === id);
 }
 function entityKeys(){
   return ['settings:main', ...db.customers.map(x => 'customer:' + x.id), ...db.invoices.map(x => 'invoice:' + x.id),
-    ...db.purchases.map(x => 'purchase:' + x.id), ...Object.keys(db.vehicles).map(k => 'vehicle:' + k)];
+    ...db.purchases.map(x => 'purchase:' + x.id), ...Object.keys(db.vehicles).map(k => 'vehicle:' + k), ...db.hours.map(x => 'hour:' + x.id)];
 }
 function applyEntity(k, data){
   const [kind, ...r] = k.split(':'), id = r.join(':');
   const put = (arr) => { const i = arr.findIndex(x => x.id === id); if(data === null){ if(i >= 0) arr.splice(i, 1); } else if(i >= 0) arr[i] = data; else arr.push(data); };
-  if(kind === 'settings'){ if(data) db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); }
+  if(kind === 'settings'){ if(data){ db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); db.settings.rates = Object.assign({}, DEF.rates, data.rates || {}); document.body.classList.toggle('bouw', db.settings.sector === 'bouw'); } }
+  else if(kind === 'hour') put(db.hours);
   else if(kind === 'customer') put(db.customers);
   else if(kind === 'invoice') put(db.invoices);
   else if(kind === 'purchase') put(db.purchases);
@@ -4064,6 +4558,7 @@ async function enterApp(session){
   $('authScreen').classList.add('hide'); authMsg('');
   if(cloudOn){
     try { await pull(); lastSyncAt = new Date(); } catch(e){ syncErr = e; }
+    if(!db.settings.name && cloud.sector === 'bouw') db.settings.sector = 'bouw';
     if(!db.settings.name && cloud.garage_name){ db.settings.name = cloud.garage_name; }
     if(!db.settings.lang) db.settings.lang = LANG;
     const lang = normLang(db.settings.lang);
@@ -4129,6 +4624,7 @@ if(CLOUD){
 
 /* beheer */
 let adRows = [];
+const PLAN_LBL = {basis:'Basis', pro:'Pro', gratis:'Gratis'};
 async function renderAdmin(){
   if(!sb){ return; }
   try { $('adUsersLink').href = 'https://supabase.com/dashboard/project/' + new URL(CLOUD.url).hostname.split('.')[0] + '/auth/users'; } catch(e){}
@@ -4137,14 +4633,14 @@ async function renderAdmin(){
   if(error){ $('adList').innerHTML = '<div class="empty">Yüklenemedi: ' + esc(error.message) + '</div>'; return; }
   adRows = data || [];
   $('adList').innerHTML = adRows.map(g => `<div class="it" data-g="${g.id}"><div class="main"><div class="t">${esc(g.name)}</div>
-    <div class="s">${g.plan === 'pro' ? 'Pro' : 'Basis'} · ${g.invoices} fatura${g.last_activity ? ' · son: ' + nlDate(String(g.last_activity).slice(0, 10)) : ''}</div>
+    <div class="s">${PLAN_LBL[g.plan] || 'Basis'}${g.sector === 'bouw' ? ' · ' + L3('İnşaat', 'Bouw', 'Construction') : ''} · ${g.invoices} fatura${g.last_activity ? ' · son: ' + nlDate(String(g.last_activity).slice(0, 10)) : ''}</div>
     <div class="s">${esc(g.users || 'Kullanıcı yok')}</div></div>
     <span class="badge ${g.active ? 'paid' : 'late'}">${g.active ? 'Aktif' : 'Askıda'}</span></div>`).join('') || '<div class="empty">Henüz garaj yok.</div>';
 }
 $('adReload').addEventListener('click', renderAdmin);
 $('adCreate').addEventListener('click', async () => {
   const name = $('adName').value.trim(); if(!name){ alert('Garaj adını girin.'); return; }
-  const { error } = await sb.from('garages').insert({name, plan:$('adPlan').value});
+  const { error } = await sb.from('garages').insert({name, plan:$('adPlan').value, sector:$('adSector').value});
   if(error){ alert('Oluşturulamadı: ' + error.message); return; }
   $('adName').value = ''; toast('Garaj oluşturuldu'); renderAdmin();
 });
@@ -4152,7 +4648,7 @@ $('adList').addEventListener('click', e => {
   const it = e.target.closest('[data-g]'); if(!it) return; const g = adRows.find(x => x.id === it.dataset.g); if(!g) return;
   showSheet(`<h2>${esc(g.name)}</h2>
     <div class="muted">${esc(g.users || 'Kullanıcı yok')}</div>
-    <label>Paket</label><select id="agPlan"><option value="basis" ${g.plan !== 'pro' ? 'selected' : ''}>Basis</option><option value="pro" ${g.plan === 'pro' ? 'selected' : ''}>Pro</option></select>
+    <label>Paket</label><select id="agPlan">${['basis','pro','gratis'].map(x => `<option value="${x}" ${(g.plan || 'basis') === x ? 'selected' : ''}>${PLAN_LBL[x]}</option>`).join('')}</select>
     <label>Kullanıcı bağla (e-posta)</label><input id="agEmail" type="email" inputmode="email" placeholder="garaj@ornek.nl">
     <div class="row"><button class="btn sec sm" id="agLink">Bağla</button><button class="btn sec sm" id="agUnlink">Ayır</button></div>
     <button class="btn ${g.active ? 'del' : ''}" id="agActive">${g.active ? 'Hesabı askıya al' : 'Hesabı etkinleştir'}</button>
