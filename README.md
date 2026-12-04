@@ -2,7 +2,7 @@
 
 Factuurprogramma voor garages: de interface is in het Turks of Nederlands (instelbaar), de PDF-factuur in het Nederlands. Het is één HTML-bestand dat werkt op iPhone, Android en computer, ook offline.
 
-**Online:** https://many-tools.github.io/Fatura-tool/
+**Online:** https://app.manytools.nl/
 
 ## Functies
 - Bedrijfsgegevens, logo en factuurkleur stel je in de app zelf in (Ayarlar).
@@ -44,4 +44,4 @@ Bibliotheken: jsPDF 2.5.1 (MIT), JSZip 3.10.1 (MIT) en DejaVu Sans (vrije licent
 ## Versies per garage
 In `presets/<naam>/` staan de voorinstellingen voor een klant (`preset.json`, `logo.jpg`, iconen). `tools/build.py` maakt daarvan `<naam>/index.html`. Elke versie heeft een eigen opslag op het toestel.
 
-- Garage Em-Sa: https://many-tools.github.io/Fatura-tool/emsa/
+- Garage Em-Sa: https://app.manytools.nl/emsa/
