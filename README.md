@@ -45,3 +45,10 @@ Bibliotheken: jsPDF 2.5.1 (MIT), JSZip 3.10.1 (MIT) en DejaVu Sans (vrije licent
 In `presets/<naam>/` staan de voorinstellingen voor een klant (`preset.json`, `logo.jpg`, iconen). `tools/build.py` maakt daarvan `<naam>/index.html`. Elke versie heeft een eigen opslag op het toestel.
 
 - Garage Em-Sa: https://app.manytools.nl/emsa/
+
+## Accounts en cloud (Supabase)
+- `app.manytools.nl` is de versie met inloggen. Gegevens per garage staan in Supabase (regio Frankfurt) en synchroniseren tussen apparaten; de app werkt ook offline door.
+- `supabase/schema.sql`: tabellen, beveiliging per garage (Row Level Security), opslag voor scans en beheerfuncties. Eén keer uitvoeren in de SQL Editor.
+- `supabase/make_admin.sql`: maakt een gebruiker beheerder.
+- `supabase/config.json`: Project URL en publishable key (openbaar, hoort in de app).
+- Beheer in de app: Menu → Yönetim (garages aanmaken, gebruikers koppelen, blokkeren, pakket).

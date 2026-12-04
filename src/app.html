@@ -271,6 +271,14 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 .sheet-box .ls-tot{text-align:right;color:var(--steel);font-size:14px;margin-top:6px}
 @media (min-width:700px){ .editbar{padding-left:calc(50% - 344px);padding-right:calc(50% - 344px)} }
 #totBox{font-size:14px} #totBox div{font-size:14px;color:var(--steel);padding:2px 0} #totBox .g{display:none}
+
+.auth{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+.auth-box{width:100%;max-width:380px}
+.auth-logo{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.auth-logo .kt{font-size:24px;padding:4px 12px 4px 22px;background:linear-gradient(90deg,var(--eu) 0 12px,var(--kt) 12px)}
+.auth-logo .by{color:var(--steel);font-weight:500}
+.auth h1{font-size:28px;font-weight:600;margin:0 0 6px;letter-spacing:-.015em}
+.adm .it{cursor:pointer}
 </style>
 </head>
 <body>
@@ -597,6 +605,25 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
     <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
   </section>
 
+  <!-- YÖNETİM -->
+  <section id="v-admin" class="hide">
+    <div class="card">
+      <h2>Yeni garaj</h2>
+      <div class="row"><div style="flex:2"><label>Garaj adı</label><input id="adName" placeholder="Garage …"></div>
+        <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option></select></div></div>
+      <div class="btns"><button class="btn" id="adCreate">Garaj oluştur</button></div>
+    </div>
+    <div class="h3row"><h3>Garajlar</h3><button class="link" id="adReload">Yenile</button></div>
+    <div class="card list" id="adList"></div>
+    <div class="card">
+      <h2>Yeni kullanıcı nasıl eklenir?</h2>
+      <div class="muted">1. Supabase'de kullanıcıyı davet edin (Authentication → Users → Add user → Send invitation).<br>
+        2. Burada garaja dokunun ve e-posta adresini bağlayın.<br>3. Kullanıcı e-postadaki bağlantıyla şifresini belirler.</div>
+      <div class="btns"><a class="btn sec sm" id="adUsersLink" target="_blank" rel="noopener">Supabase kullanıcılarını aç</a></div>
+    </div>
+    <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
+  </section>
+
   <!-- MÜŞTERİLER -->
   <section id="v-cust" class="hide">
     <div class="btns" style="margin:0 0 10px"><button class="btn" id="custNew">+ Yeni müşteri</button></div>
@@ -623,6 +650,17 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 
   <!-- AYARLAR -->
   <section id="v-set" class="hide">
+    <div class="card hide" id="accCard">
+      <h2>Hesap</h2>
+      <div id="accInfo" class="muted"></div>
+      <div class="muted" id="syncInfo" style="margin-top:6px"></div>
+      <div class="btns">
+        <button class="btn sec sm" id="accSync">Şimdi senkronize et</button>
+        <button class="btn sec sm" id="accPw">Şifreyi değiştir</button>
+        <button class="btn sec sm" id="accMigrate">Bu cihazdaki eski verileri aktar</button>
+        <button class="btn del sm" data-logout>Çıkış yap</button>
+      </div>
+    </div>
     <div class="card">
       <h2>Dil / Taal</h2>
       <select id="sLang"><option value="tr">Türkçe</option><option value="nl">Nederlands</option></select>
@@ -697,7 +735,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       </div>
       <div class="btns"><button class="btn" id="kSave">Listeye kaydet</button><button class="btn sec hide" id="kCancel">Vazgeç</button></div>
     </div>
-    <div class="card">
+    <div class="card" id="demoCard">
       <h2>Demo</h2>
       <div class="muted">Programı denemek veya göstermek için örnek müşteriler, araçlar ve faturalar yükleyin. Sonra tek tuşla silinir.</div>
       <div class="btns"><button class="btn sec" id="demoLoad">Örnek verileri yükle</button></div>
@@ -731,11 +769,49 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
   <button class="b1 s" id="bSave">Kaydet</button><button class="b1 p" id="bShare">Gönder</button>
 </div>
 <div class="toast" id="toast"></div>
+<div class="auth hide" id="authScreen">
+  <div class="auth-box">
+    <div class="auth-logo"><span class="kt">FATURA</span><span class="by">manytools</span></div>
+    <div id="authLogin">
+      <h1>Giriş yap</h1>
+      <label>E-posta</label><input id="auEmail" type="email" autocomplete="username" inputmode="email">
+      <label>Şifre</label><input id="auPw" type="password" autocomplete="current-password">
+      <button class="btn" id="auGo" style="width:100%;margin-top:16px">Giriş yap</button>
+      <button class="link" id="auForgotBtn" style="margin-top:12px">Şifremi unuttum</button>
+    </div>
+    <div id="authForgot" class="hide">
+      <h1>Şifremi unuttum</h1>
+      <div class="muted">E-posta adresinizi girin. Yeni şifre belirlemek için bir bağlantı gönderiyoruz.</div>
+      <label>E-posta</label><input id="auEmail2" type="email" inputmode="email">
+      <button class="btn" id="auSend" style="width:100%;margin-top:16px">Bağlantı gönder</button>
+      <button class="link" id="auBack" style="margin-top:12px">Giriş ekranına dön</button>
+    </div>
+    <div id="authSetPw" class="hide">
+      <h1>Şifre belirleyin</h1>
+      <div class="muted">En az 8 karakter.</div>
+      <label>Yeni şifre</label><input id="auNew1" type="password" autocomplete="new-password">
+      <label>Yeni şifre (tekrar)</label><input id="auNew2" type="password" autocomplete="new-password">
+      <button class="btn" id="auSetGo" style="width:100%;margin-top:16px">Şifreyi kaydet</button>
+    </div>
+    <div id="authBlocked" class="hide">
+      <h1>Hesap askıya alındı</h1>
+      <div class="muted">Bu garajın erişimi şu anda kapalı. Lütfen sizinle iletişime geçen kişiyle görüşün.</div>
+      <button class="btn sec" data-logout style="width:100%;margin-top:16px">Çıkış yap</button>
+    </div>
+    <div id="authNoGarage" class="hide">
+      <h1>Hesap henüz hazır değil</h1>
+      <div class="muted">Giriş yaptınız, ancak hesabınız henüz bir garaja bağlı değil.</div>
+      <button class="btn sec" data-logout style="width:100%;margin-top:16px">Çıkış yap</button>
+    </div>
+    <div class="muted" id="authMsg" style="margin-top:12px;min-height:20px"></div>
+  </div>
+</div>
 <div class="sheet hide" id="sheet"><div class="sheet-bg" id="sheetBg"></div><div class="sheet-box" id="sheetBox"></div></div>
 
 <script>/*JSPDF*/</script>
 <script>/*JSZIP*/</script>
 <script>/*I18N*/</script>
+<script>/*SUPABASE*/</script>
 <script>
 const FONT_REG = "/*FONT_REG*/";
 const FONT_BOLD = "/*FONT_BOLD*/";
@@ -744,17 +820,22 @@ const FONT_BOLD = "/*FONT_BOLD*/";
 "use strict";
 /* ---------- Opslag ---------- */
 const PRESET = /*PRESET*/null;
-const KEY = 'fatura_tool_v1' + (PRESET ? '_' + PRESET.id : '');
+const CLOUD = /*CLOUD*/null;
+let KEY = CLOUD ? 'fatura_cloud_pending' : 'fatura_tool_v1' + (PRESET ? '_' + PRESET.id : '');
+let IDB_NAME = 'fatura_files' + (PRESET ? '_' + PRESET.id : '');
+let cloud = null, sb = null, cloudOn = false;
 const DEF = {
   name:'', addr:'', zip:'', city:'', phone:'', mail:'', web:'', kvk:'', vat:'', iban:'', ibanName:'',
   logo:'', color:'#1f3a5f', vatMode:'excl', defVat:21, rate:65, term:14, footer:'',
   seqYear:new Date().getFullYear(), nextSeq:1, qSeqYear:new Date().getFullYear(), qNextSeq:1, oSeqYear:new Date().getFullYear(), oNextSeq:1, validity:30, msgLang:'nl', catalog:[], acName:'', acMail:'', numFmt:'year', method:'overboeking', lastBackup:''
 };
-let db = load();
+let db = CLOUD ? migrateShape({}) : load();
 function load(){
   let d = null;
   try { d = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
-  d = d || {};
+  return migrateShape(d || {});
+}
+function migrateShape(d){
   d.settings = Object.assign({}, DEF, (!d.settings && PRESET) ? PRESET.settings : {}, d.settings || {});
   d.customers = d.customers || [];
   d.invoices = d.invoices || [];
@@ -763,13 +844,13 @@ function load(){
   return d;
 }
 function persist(){
-  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  try { localStorage.setItem(KEY, JSON.stringify(db)); if(cloudOn) scheduleSync(); return true; }
   catch(e){ alert('Kaydedilemedi. Telefonun depolama alanı dolu olabilir veya logo çok büyük.'); return false; }
 }
 const S = () => db.settings;
 
 /* ---------- Taal (TR/NL) ---------- */
-const LANG = S().lang === 'nl' ? 'nl' : 'tr';
+const LANG = (CLOUD ? (localStorage.getItem('mt_lang') || 'tr') : S().lang) === 'nl' ? 'nl' : 'tr';
 function trs(str){
   if(LANG !== 'nl' || !str || !/\S/.test(str)) return str;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(str), core = m[2];
@@ -849,9 +930,9 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
-const MENU_VIEWS = ['set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
-const TITLES = {list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
+const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock'];
+const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit'];
+const TITLES = {admin:'Yönetim', list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
   apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok'};
 let backView = 'home';
 function show(v){
@@ -865,6 +946,7 @@ function show(v){
   $('nav').classList.toggle('hide', v === 'edit'); $('editBar').classList.toggle('hide', v !== 'edit');
   window.scrollTo(0,0);
   if(v === 'home') renderHome();
+  if(v === 'admin') renderAdmin();
   if(v === 'list') renderList();
   if(v === 'cust') renderCust();
   if(v === 'set') renderSet();
@@ -1353,6 +1435,8 @@ function renderSet(){
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
   renderCatView();
   $('sLang').value = LANG;
+  $('accCard').classList.toggle('hide', !cloudOn); $('demoCard').classList.toggle('hide', !!CLOUD);
+  if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${cloud.plan === 'pro' ? 'Pro' : 'Basis'}`; showSyncInfo(); }
   $('sAcName').value = s.acName || ''; $('sAcMail').value = s.acMail || '';
   $('sNumFmt').value = s.numFmt || 'year'; $('sMethod').value = s.method || 'overboeking';
   $('sNextInfo').textContent = s.numFmt === 'plain'
@@ -1660,7 +1744,7 @@ async function sharePdf(inv){
 const idb = (() => {
   let pr;
   const open = () => pr || (pr = new Promise((res, rej) => {
-    const r = indexedDB.open('fatura_files' + (PRESET ? '_' + PRESET.id : ''), 1);
+    const r = indexedDB.open(IDB_NAME, 1);
     r.onupgradeneeded = () => r.result.createObjectStore('f');
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));
@@ -1978,7 +2062,7 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('');
 }
 $('menuList').addEventListener('click', e => {
@@ -2066,7 +2150,8 @@ $('exGo').addEventListener('click', async () => {
   } catch(e){ alert('ZIP oluşturulamadı: ' + e.message); $('exStatus').textContent = ''; }
   finally { btn.disabled = false; }
 });
-$('sLang').addEventListener('change', () => { S().lang = $('sLang').value; if(persist()) location.reload(); });
+$('sLang').addEventListener('change', () => { S().lang = $('sLang').value; try { localStorage.setItem('mt_lang', S().lang); } catch(e){}
+  if(persist()){ if(cloudOn) setTimeout(() => location.reload(), 900); else location.reload(); } });
 $('sAcSave').addEventListener('click', () => { S().acName = $('sAcName').value.trim(); S().acMail = $('sAcMail').value.trim(); persist(); toast('Kaydedildi'); });
 
 function menuItems(){
@@ -2083,7 +2168,7 @@ function menuItems(){
     ['stock', '📦', 'Stok', `${st.length} parça · ${eur(stVal)}`],
     ['exp', '📤', 'Muhasebeye gönder', 'Dönem seçin, ZIP ile e-posta'],
     ['set', '⚙️', 'Ayarlar', 'Firma, fatura, dil, yedekleme'],
-  ];
+  ].concat(cloud && cloud.is_admin ? [['admin', '', 'Yönetim', 'Garajlar, kullanıcılar, paketler']] : []);
 }
 
 /* ---------- RDW ---------- */
@@ -2601,14 +2686,301 @@ function openLineSheet(i, isNew){
 }
 $('lines').addEventListener('click', e => { const r = e.target.closest('[data-li]'); if(r) openLineSheet(+r.dataset.li); });
 
+/* ---------- Cloud: inloggen, synchronisatie, beheer ---------- */
+const $auth = part => { ['authLogin','authForgot','authSetPw','authBlocked','authNoGarage'].forEach(id => $(id).classList.toggle('hide', id !== part)); $('authScreen').classList.remove('hide'); };
+const authMsg = (m, bad) => { $('authMsg').textContent = m || ''; $('authMsg').style.color = bad ? 'var(--er)' : ''; };
+const SYNC_KEY = () => KEY + '_sync';
+let syncMeta = {h:{}, last:null, pf:[]}, syncTimer = null, syncing = false, syncAgain = false, syncErr = null, lastSyncAt = null;
+function loadSyncMeta(){ try { syncMeta = Object.assign({h:{}, last:null, pf:[]}, JSON.parse(localStorage.getItem(SYNC_KEY())) || {}); } catch(e){ syncMeta = {h:{}, last:null, pf:[]}; } }
+function saveSyncMeta(){ try { localStorage.setItem(SYNC_KEY(), JSON.stringify(syncMeta)); } catch(e){} }
+function hashStr(x){ let h = 0x811c9dc5; for(let i = 0; i < x.length; i++){ h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + '.' + x.length; }
+function entityOf(k){
+  const [kind, ...r] = k.split(':'), id = r.join(':');
+  if(kind === 'settings'){ const st = {...db.settings}; delete st.lastBackup; return st; }
+  if(kind === 'customer') return db.customers.find(x => x.id === id);
+  if(kind === 'invoice') return db.invoices.find(x => x.id === id);
+  if(kind === 'purchase') return db.purchases.find(x => x.id === id);
+  if(kind === 'vehicle') return db.vehicles[id];
+}
+function entityKeys(){
+  return ['settings:main', ...db.customers.map(x => 'customer:' + x.id), ...db.invoices.map(x => 'invoice:' + x.id),
+    ...db.purchases.map(x => 'purchase:' + x.id), ...Object.keys(db.vehicles).map(k => 'vehicle:' + k)];
+}
+function applyEntity(k, data){
+  const [kind, ...r] = k.split(':'), id = r.join(':');
+  const put = (arr) => { const i = arr.findIndex(x => x.id === id); if(data === null){ if(i >= 0) arr.splice(i, 1); } else if(i >= 0) arr[i] = data; else arr.push(data); };
+  if(kind === 'settings'){ if(data) db.settings = Object.assign({}, DEF, data, {lastBackup:db.settings.lastBackup || ''}); }
+  else if(kind === 'customer') put(db.customers);
+  else if(kind === 'invoice') put(db.invoices);
+  else if(kind === 'purchase') put(db.purchases);
+  else if(kind === 'vehicle'){ if(data === null) delete db.vehicles[id]; else db.vehicles[id] = data; }
+}
+function saveLocal(){ try { localStorage.setItem(KEY, JSON.stringify(db)); } catch(e){} }
+async function push(){
+  const rows = [], keys = entityKeys(), have = new Set(keys);
+  for(const k of keys){ const e = entityOf(k); if(!e) continue; const h = hashStr(JSON.stringify(e));
+    if(syncMeta.h[k] !== h){ const [kind, ...r] = k.split(':'); rows.push({k, h, row:{garage_id:cloud.garage_id, kind, id:r.join(':'), data:e, deleted:false}}); } }
+  for(const k in syncMeta.h) if(!have.has(k)){ const [kind, ...r] = k.split(':'); rows.push({k, h:null, row:{garage_id:cloud.garage_id, kind, id:r.join(':'), data:null, deleted:true}}); }
+  for(let i = 0; i < rows.length; i += 100){
+    const chunk = rows.slice(i, i + 100);
+    const { error } = await sb.from('records').upsert(chunk.map(x => x.row), {onConflict:'garage_id,kind,id'});
+    if(error) throw error;
+    chunk.forEach(x => { if(x.h) syncMeta.h[x.k] = x.h; else delete syncMeta.h[x.k]; });
+    saveSyncMeta();
+  }
+  // bestanden die nog niet geüpload konden worden
+  for(const id of [...(syncMeta.pf || [])]){ const b = await idbRaw.get(id).catch(() => null); if(!b){ syncMeta.pf = syncMeta.pf.filter(x => x !== id); continue; }
+    if(await upFile(id, b, true)) syncMeta.pf = syncMeta.pf.filter(x => x !== id); }
+  saveSyncMeta();
+  return rows.length;
+}
+async function pull(){
+  // Eerste keer op dit apparaat: alles uit de cloud is leidend (lokaal staat nog niets eigens).
+  const pending = !syncMeta.last ? new Set() : new Set(entityKeys().filter(k => { const e = entityOf(k); return e && syncMeta.h[k] !== hashStr(JSON.stringify(e)); }));
+  let changed = 0, from = 0, last = syncMeta.last; const page = 500;
+  for(;;){
+    let q = sb.from('records').select('kind,id,data,deleted,updated_at').eq('garage_id', cloud.garage_id).order('updated_at', {ascending:true}).range(from, from + page - 1);
+    if(syncMeta.last) q = q.gt('updated_at', syncMeta.last);
+    const { data, error } = await q; if(error) throw error;
+    for(const r of data){
+      const k = r.kind + ':' + r.id; if(!last || r.updated_at > last) last = r.updated_at;
+      if(pending.has(k)) continue;
+      applyEntity(k, r.deleted ? null : r.data); changed++;
+      const e = entityOf(k); if(e) syncMeta.h[k] = hashStr(JSON.stringify(e)); else delete syncMeta.h[k];
+    }
+    if(data.length < page) break; from += page;
+  }
+  syncMeta.last = last; saveSyncMeta();
+  if(changed) saveLocal();
+  return changed;
+}
+function scheduleSync(){ clearTimeout(syncTimer); syncTimer = setTimeout(runSync, 700); setSyncState('pending'); }
+async function runSync(withPull){
+  if(!cloudOn) return;
+  if(syncing){ syncAgain = true; return; }
+  syncing = true;
+  try {
+    let changed = 0;
+    if(withPull) changed = await pull();
+    await push(); syncErr = null; lastSyncAt = new Date(); setSyncState('ok');
+    if(changed && !['edit','bedit'].includes(view)) show(view);
+  } catch(e){ syncErr = e; setSyncState('error'); }
+  finally { syncing = false; if(syncAgain){ syncAgain = false; runSync(); } }
+}
+function setSyncState(st){
+  const av = $('homeAv'); if(!av) return;
+  av.style.boxShadow = st === 'error' ? '0 0 0 3px #F6C7C3' : st === 'pending' ? '0 0 0 3px #FFE58A' : 'none';
+  av.title = st === 'error' ? 'Senkronizasyon hatası — internet bağlantısını kontrol edin' : st === 'pending' ? 'Kaydediliyor…' : 'Senkronize';
+  if(view === 'set') showSyncInfo();
+}
+function showSyncInfo(){
+  $('syncInfo').textContent = syncErr ? 'Senkronizasyon hatası — internet bağlantısını kontrol edin' :
+    lastSyncAt ? 'Son senkronizasyon: ' + lastSyncAt.toLocaleTimeString('nl-NL', {hour:'2-digit', minute:'2-digit'}) : '';
+}
+
+/* bestanden: lokaal in IndexedDB, kopie in Supabase Storage */
+const idbRaw = {put:idb.put, get:idb.get, del:idb.del};
+async function upFile(id, blob, quiet){
+  try {
+    const { error } = await sb.storage.from('files').upload(cloud.garage_id + '/' + id, blob, {upsert:true, contentType:blob.type || 'application/octet-stream'});
+    if(error) throw error; return true;
+  } catch(e){ if(!quiet){ syncMeta.pf = [...new Set([...(syncMeta.pf || []), id])]; saveSyncMeta(); } return false; }
+}
+function wrapIdbForCloud(){
+  idb.put = async (k, v) => { await idbRaw.put(k, v); if(cloudOn) upFile(k, v); };
+  idb.get = async k => {
+    let v = await idbRaw.get(k).catch(() => null);
+    if(!v && cloudOn){ try { const { data } = await sb.storage.from('files').download(cloud.garage_id + '/' + k); if(data){ v = data; await idbRaw.put(k, v); } } catch(e){} }
+    return v;
+  };
+  idb.del = async k => { await idbRaw.del(k).catch(() => {}); if(cloudOn) sb.storage.from('files').remove([cloud.garage_id + '/' + k]).catch(() => {}); };
+}
+
+/* oude lokale gegevens (bijv. /emsa/) overzetten */
+function localSources(){
+  const out = [];
+  for(let i = 0; i < localStorage.length; i++){
+    const k = localStorage.key(i), m = /^fatura_tool_v1(_[a-z0-9-]+)?$/.exec(k || ''); if(!m) continue;
+    try { const d = JSON.parse(localStorage.getItem(k)); const n = (d.invoices || []).length, c = (d.customers || []).length;
+      if(n || c) out.push({key:k, idb:'fatura_files' + (m[1] || ''), d, n, c, p:(d.purchases || []).length}); } catch(e){}
+  }
+  return out;
+}
+function idbReadAll(name){
+  return new Promise(res => {
+    const r = indexedDB.open(name, 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('f');
+    r.onerror = () => res([]);
+    r.onsuccess = () => { const d = r.result; try { const t = d.transaction('f', 'readonly'), st = t.objectStore('f'), out = [];
+      const c = st.openCursor(); c.onsuccess = () => { const cur = c.result; if(cur){ out.push([cur.key, cur.value]); cur.continue(); } else res(out); }; c.onerror = () => res(out); } catch(e){ res([]); } };
+  });
+}
+async function migrateLocal(ask){
+  const src = localSources().sort((a, b) => b.n - a.n)[0];
+  if(!src){ if(!ask) toast('Bu cihazda aktarılacak eski veri yok'); return; }
+  if(!confirm(`Bu cihazda eski veriler bulundu: ${src.n} fatura, ${src.c} müşteri, ${src.p} alış faturası.\n\nHesabınıza aktarılsın mı?`)) return;
+  const d = migrateShape(JSON.parse(JSON.stringify(src.d)));
+  const merge = (a, b) => { const ids = new Set(a.map(x => x.id)); b.forEach(x => { if(!ids.has(x.id)) a.push(x); }); };
+  merge(db.customers, d.customers); merge(db.invoices, d.invoices); merge(db.purchases, d.purchases);
+  db.vehicles = Object.assign({}, d.vehicles, db.vehicles);
+  const keepName = db.settings.name;
+  db.settings = Object.assign({}, d.settings, {lang:db.settings.lang || d.settings.lang});
+  if(!db.settings.name) db.settings.name = keepName || cloud.garage_name || '';
+  const files = await idbReadAll(src.idb);
+  for(const [k, v] of files) await idb.put(k, v);
+  persist(); renderHeader(); show('home');
+  toast(`${src.n} fatura ve ${files.length} belge aktarıldı`);
+}
+
+/* inloggen */
+async function cloudStart(){
+  $auth('authLogin'); authMsg('');
+  try { sb = supabase.createClient(CLOUD.url, CLOUD.key, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:'mt-auth', flowType:'implicit'}}); }
+  catch(e){ authMsg('Sunucuya bağlanılamadı.', true); return; }
+  const invite = /type=(invite|recovery|signup)/.test(location.hash);
+  sb.auth.onAuthStateChange(ev => { if(ev === 'PASSWORD_RECOVERY') $auth('authSetPw'); });
+  const { data } = await sb.auth.getSession();
+  if(!data.session) return;
+  if(invite){ $auth('authSetPw'); return; }
+  await enterApp(data.session);
+}
+async function enterApp(session){
+  authMsg('Yükleniyor…');
+  const { data:ctx, error } = await sb.rpc('my_context');
+  if(error){ authMsg('Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.', true); $auth('authLogin'); return; }
+  cloud = Object.assign({email:session.user.email}, ctx || {});
+  if(!cloud.garage_id && !cloud.is_admin){ authMsg(''); $auth('authNoGarage'); return; }
+  if(cloud.garage_id && !cloud.active && !cloud.is_admin){ authMsg(''); $auth('authBlocked'); return; }
+  const gid = cloud.garage_id || 'admin';
+  KEY = 'fatura_cloud_' + gid; IDB_NAME = 'fatura_files_cloud_' + gid;
+  db = load(); loadSyncMeta(); wrapIdbForCloud();
+  cloudOn = !!cloud.garage_id;
+  $('authScreen').classList.add('hide'); authMsg('');
+  if(cloudOn){
+    try { await pull(); lastSyncAt = new Date(); } catch(e){ syncErr = e; }
+    if(!db.settings.name && cloud.garage_name){ db.settings.name = cloud.garage_name; }
+    const lang = db.settings.lang === 'nl' ? 'nl' : 'tr';
+    if(db.settings.lang && lang !== LANG){ localStorage.setItem('mt_lang', lang); location.reload(); return; }
+    renderHeader(); setSyncState(syncErr ? 'error' : 'ok');
+    show(db.settings.iban ? 'home' : 'set');
+    if(!db.invoices.length && !db.customers.length && localSources().length) setTimeout(() => migrateLocal(true), 400);
+    runSync();
+    setInterval(() => runSync(true), 60000);
+    document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') runSync(true); });
+  } else {
+    renderHeader(); show('admin');
+  }
+}
+$('auGo').addEventListener('click', async () => {
+  const email = $('auEmail').value.trim(), password = $('auPw').value;
+  if(!email || !password){ authMsg('E-posta ve şifreyi girin.', true); return; }
+  $('auGo').disabled = true; authMsg('Giriş yapılıyor…');
+  const { data, error } = await sb.auth.signInWithPassword({email, password});
+  $('auGo').disabled = false;
+  if(error){ authMsg(/invalid/i.test(error.message) ? 'E-posta veya şifre hatalı.' : 'Giriş yapılamadı: ' + error.message, true); return; }
+  await enterApp(data.session);
+});
+$('auPw').addEventListener('keydown', e => { if(e.key === 'Enter') $('auGo').click(); });
+$('auForgotBtn').addEventListener('click', () => { $('auEmail2').value = $('auEmail').value; authMsg(''); $auth('authForgot'); });
+$('auBack').addEventListener('click', () => { authMsg(''); $auth('authLogin'); });
+$('auSend').addEventListener('click', async () => {
+  const email = $('auEmail2').value.trim(); if(!email){ authMsg('E-posta adresini girin.', true); return; }
+  const { error } = await sb.auth.resetPasswordForEmail(email, {redirectTo:location.origin + location.pathname});
+  authMsg(error ? 'Gönderilemedi: ' + error.message : 'Bağlantı gönderildi. E-postanızı kontrol edin.', !!error);
+});
+$('auSetGo').addEventListener('click', async () => {
+  const a = $('auNew1').value, b = $('auNew2').value;
+  if(a.length < 8){ authMsg('Şifre en az 8 karakter olmalı.', true); return; }
+  if(a !== b){ authMsg('Şifreler aynı değil.', true); return; }
+  const { error } = await sb.auth.updateUser({password:a});
+  if(error){ authMsg('Kaydedilemedi: ' + error.message, true); return; }
+  history.replaceState(null, '', location.pathname); authMsg('Şifre kaydedildi.');
+  const { data } = await sb.auth.getSession(); if(data.session) await enterApp(data.session);
+});
+document.addEventListener('click', async e => {
+  if(!e.target.closest('[data-logout]')) return;
+  if(cloudOn){ try { await push(); } catch(err){ if(!confirm('Bazı değişiklikler henüz buluta gönderilemedi. Yine de çıkış yapılsın mı?')) return; } }
+  try { localStorage.removeItem(KEY); localStorage.removeItem(SYNC_KEY()); indexedDB.deleteDatabase(IDB_NAME); } catch(err){}
+  if(sb) await sb.auth.signOut().catch(() => {});
+  location.replace(location.pathname);
+});
+if(CLOUD){
+  $('accSync').addEventListener('click', async () => { await runSync(true); showSyncInfo(); toast(syncErr ? 'Senkronizasyon hatası' : 'Senkronize edildi'); });
+  $('accMigrate').addEventListener('click', () => migrateLocal(false));
+  $('accPw').addEventListener('click', () => {
+    showSheet(`<h2>Şifreyi değiştir</h2><label>Yeni şifre</label><input id="pw1" type="password" autocomplete="new-password"><label>Yeni şifre (tekrar)</label><input id="pw2" type="password" autocomplete="new-password"><button class="btn" id="pwGo">Şifreyi kaydet</button>`);
+    $('pwGo').addEventListener('click', async () => {
+      const a = $('pw1').value, b = $('pw2').value;
+      if(a.length < 8){ alert('Şifre en az 8 karakter olmalı.'); return; } if(a !== b){ alert('Şifreler aynı değil.'); return; }
+      const { error } = await sb.auth.updateUser({password:a}); if(error){ alert('Kaydedilemedi: ' + error.message); return; }
+      closeSheet(); toast('Şifre kaydedildi');
+    });
+  });
+  $('homeAv').style.cursor = 'pointer';
+  $('homeAv').addEventListener('click', () => show('set'));
+}
+
+/* beheer */
+let adRows = [];
+async function renderAdmin(){
+  if(!sb){ return; }
+  try { $('adUsersLink').href = 'https://supabase.com/dashboard/project/' + new URL(CLOUD.url).hostname.split('.')[0] + '/auth/users'; } catch(e){}
+  $('adList').innerHTML = '<div class="empty">Yükleniyor…</div>';
+  const { data, error } = await sb.rpc('admin_overview');
+  if(error){ $('adList').innerHTML = '<div class="empty">Yüklenemedi: ' + esc(error.message) + '</div>'; return; }
+  adRows = data || [];
+  $('adList').innerHTML = adRows.map(g => `<div class="it" data-g="${g.id}"><div class="main"><div class="t">${esc(g.name)}</div>
+    <div class="s">${g.plan === 'pro' ? 'Pro' : 'Basis'} · ${g.invoices} fatura${g.last_activity ? ' · son: ' + nlDate(String(g.last_activity).slice(0, 10)) : ''}</div>
+    <div class="s">${esc(g.users || 'Kullanıcı yok')}</div></div>
+    <span class="badge ${g.active ? 'paid' : 'late'}">${g.active ? 'Aktif' : 'Askıda'}</span></div>`).join('') || '<div class="empty">Henüz garaj yok.</div>';
+}
+$('adReload').addEventListener('click', renderAdmin);
+$('adCreate').addEventListener('click', async () => {
+  const name = $('adName').value.trim(); if(!name){ alert('Garaj adını girin.'); return; }
+  const { error } = await sb.from('garages').insert({name, plan:$('adPlan').value});
+  if(error){ alert('Oluşturulamadı: ' + error.message); return; }
+  $('adName').value = ''; toast('Garaj oluşturuldu'); renderAdmin();
+});
+$('adList').addEventListener('click', e => {
+  const it = e.target.closest('[data-g]'); if(!it) return; const g = adRows.find(x => x.id === it.dataset.g); if(!g) return;
+  showSheet(`<h2>${esc(g.name)}</h2>
+    <div class="muted">${esc(g.users || 'Kullanıcı yok')}</div>
+    <label>Paket</label><select id="agPlan"><option value="basis" ${g.plan !== 'pro' ? 'selected' : ''}>Basis</option><option value="pro" ${g.plan === 'pro' ? 'selected' : ''}>Pro</option></select>
+    <label>Kullanıcı bağla (e-posta)</label><input id="agEmail" type="email" inputmode="email" placeholder="garaj@ornek.nl">
+    <div class="row"><button class="btn sec sm" id="agLink">Bağla</button><button class="btn sec sm" id="agUnlink">Ayır</button></div>
+    <button class="btn ${g.active ? 'del' : ''}" id="agActive">${g.active ? 'Hesabı askıya al' : 'Hesabı etkinleştir'}</button>
+    <button class="btn sec" id="agSave">Paketi kaydet</button>
+    <button class="btn ghost" id="agClose">Kapat</button>`);
+  const done = m => { toast(m); closeSheet(); renderAdmin(); };
+  $('agClose').addEventListener('click', () => closeSheet());
+  $('agSave').addEventListener('click', async () => { const { error } = await sb.from('garages').update({plan:$('agPlan').value}).eq('id', g.id); if(error) return alert(error.message); done('Kaydedildi'); });
+  $('agActive').addEventListener('click', async () => {
+    if(g.active && !confirm(`${g.name} askıya alınsın mı? Kullanıcılar giriş yapamaz, veriler korunur.`)) return;
+    const { error } = await sb.from('garages').update({active:!g.active}).eq('id', g.id); if(error) return alert(error.message); done(g.active ? 'Askıya alındı' : 'Etkinleştirildi');
+  });
+  $('agLink').addEventListener('click', async () => {
+    const em = $('agEmail').value.trim(); if(!em) return alert('E-posta adresini girin.');
+    const { data, error } = await sb.rpc('admin_link_user', {p_email:em, p_garage:g.id}); if(error) return alert(error.message);
+    if(data === 'not_found') return alert('Bu e-posta ile kullanıcı yok. Önce Supabase\'de davet edin (Authentication → Users → Add user → Send invitation).');
+    done('Kullanıcı bağlandı');
+  });
+  $('agUnlink').addEventListener('click', async () => {
+    const em = $('agEmail').value.trim(); if(!em) return alert('E-posta adresini girin.');
+    const { error } = await sb.rpc('admin_unlink_user', {p_email:em}); if(error) return alert(error.message); done('Kullanıcı ayrıldı');
+  });
+});
+
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 window.newInvoice = newInvoice;
 window.__fatura = {db:() => db, makePdf, totals, margin, idb};
+if(CLOUD){ cloudStart(); }
+else {
 renderHeader();
 if(/[?&]demo\b/.test(location.search) && !db.invoices.length && !db.purchases.length){ show('home'); loadDemo(); }
 else show(db.settings.name ? 'home' : 'set');
 if(!db.settings.name) toast('Hoş geldiniz! Önce firma bilgilerinizi girin.');
+}
 </script>
 </body>
 </html>

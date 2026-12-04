@@ -42,8 +42,12 @@ def manifest(name, color):
     }, indent=2, ensure_ascii=False)
 
 
-# Algemene versie
-(root / "index.html").write_text(base.replace("/*PRESET*/null", "null", 1), encoding="utf-8")
+# Algemene versie = cloudversie met inloggen (Supabase)
+cloud_cfg = json.loads((root / "supabase/config.json").read_text(encoding="utf-8"))
+cloud_html = (base.replace("/*PRESET*/null", "null", 1)
+                  .replace("/*CLOUD*/null", json.dumps(cloud_cfg), 1)
+                  .replace("/*SUPABASE*/", safe_js("vendor/supabase.umd.js"), 1))
+(root / "index.html").write_text(cloud_html, encoding="utf-8")
 (root / "manifest.webmanifest").write_text(manifest("Fatura", "#1f3a5f"), encoding="utf-8")
 print("index.html", (root / "index.html").stat().st_size // 1024, "KB")
 
@@ -57,6 +61,7 @@ for pj in sorted((root / "presets").glob("*/preset.json")):
     color = preset["settings"].get("color", "#1f3a5f")
     name = preset.get("appName", "Fatura")
     html = (base.replace("/*PRESET*/null", json.dumps(preset, ensure_ascii=False).replace("</", "<\\/"), 1)
+                .replace("/*SUPABASE*/", "", 1)
                 .replace('content="#1f3a5f"', f'content="{color}"', 1)
                 .replace('<meta name="apple-mobile-web-app-title" content="Fatura">',
                          f'<meta name="apple-mobile-web-app-title" content="{name}">', 1)
