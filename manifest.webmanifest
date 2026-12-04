@@ -1,12 +1,12 @@
 {
-  "name": "Fatura",
-  "short_name": "Fatura",
+  "name": "Many Tools",
+  "short_name": "Many Tools",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f5f8",
-  "theme_color": "#1f3a5f",
+  "theme_color": "#0F1B2D",
   "icons": [
     {
       "src": "icon-192.png",

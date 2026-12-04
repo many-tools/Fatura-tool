@@ -50,8 +50,9 @@ cloud_cfg = json.loads((root / "supabase/config.json").read_text(encoding="utf-8
 cloud_html = (base.replace("/*PRESET*/null", "null", 1)
                   .replace("/*CLOUD*/null", json.dumps(cloud_cfg), 1)
                   .replace("/*SUPABASE*/", safe_js("vendor/supabase.umd.js"), 1))
+cloud_html = cloud_html.replace('<link rel="icon" href="icon-192.png">', '<link rel="icon" href="favicon-32.png" sizes="32x32"><link rel="icon" href="icon-192.png" sizes="192x192">', 1).replace("<title>Fatura", "<title>Many Tools", 1)
 (root / "index.html").write_text(cloud_html, encoding="utf-8")
-(root / "manifest.webmanifest").write_text(manifest("Fatura", "#1f3a5f"), encoding="utf-8")
+(root / "manifest.webmanifest").write_text(manifest("Many Tools", "#0F1B2D"), encoding="utf-8")
 print("index.html", (root / "index.html").stat().st_size // 1024, "KB")
 
 # Versies per klant
