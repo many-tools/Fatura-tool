@@ -17,10 +17,35 @@
     "vatMode": "excl",
     "defVat": 21,
     "rate": 37.5,
-    "rates": {"dag": 300, "m2": 0, "m1": 0, "m3": 0, "st": 0, "km": 0.23},
+    "rates": {
+      "dag": 300,
+      "m2": 0,
+      "m1": 0,
+      "m3": 0,
+      "st": 0,
+      "km": 0.23
+    },
     "term": 14,
     "numFmt": "year",
     "method": "overboeking",
     "footer": "U wordt vriendelijk verzocht het factuurbedrag binnen 14 dagen op onze rekening te storten."
+  },
+  "demoClient": {
+    "customer": {
+      "name": "Bouwbedrijf Van Dijk B.V.",
+      "contact": "",
+      "addr": "Industrieweg 40",
+      "zip": "1521 ND",
+      "city": "Den Ilp",
+      "phone": "06-12345678",
+      "mail": "inkoop@voorbeeld.example",
+      "vat": "NL123456789B01",
+      "reverse": true,
+      "gpct": 0
+    },
+    "project": "Stadhouderskade",
+    "projectAddr": "Stadhouderskade, Amsterdam",
+    "work": "Timmerwerk",
+    "ref": ""
   }
 }

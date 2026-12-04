@@ -4121,45 +4121,51 @@ function loadDemo(){
 }
 function demoBouw(d, s){
   if(!num(s.rate)) s.rate = 37.5;
-  s.rates = Object.assign({dag:300, m2:32, m1:14, m3:0, st:0, km:0.23}, Object.fromEntries(Object.entries(s.rates || {}).filter(([k, v]) => num(v))));
-  const C = [
-    {name:'Bouwbedrijf Van Dijk B.V.', contact:'Afd. inkoop', addr:'Industrieweg 40', zip:'1521 ND', city:'Wormerveer', phone:'075-6401234', mail:'inkoop@vandijkbouw.example', vat:'NL812345678B01', reverse:true, gpct:35},
+  s.rates = Object.assign({dag:300, m2:32, m1:9.5, m3:0, st:95, km:0.23}, Object.fromEntries(Object.entries(s.rates || {}).filter(([k, v]) => num(v))));
+  const dc = (PRESET && PRESET.demoClient) || {};
+  const main = Object.assign({name:'Bouwbedrijf Van Dijk B.V.', contact:'Afd. inkoop', addr:'Industrieweg 40', zip:'1521 ND', city:'Wormerveer', phone:'075-6401234', mail:'inkoop@vandijkbouw.example', vat:'NL812345678B01', reverse:true, gpct:0}, dc.customer || {});
+  const proj = dc.project || 'Nieuwbouw Stadhouderskade', paddr = dc.projectAddr || 'Stadhouderskade 52, Amsterdam', work = dc.work || 'Timmerwerk', ref = dc.ref || '';
+  const C = [main,
     {name:'Aannemersbedrijf De Ruiter', addr:'Westzijde 210', zip:'1506 GE', city:'Zaandam', phone:'075-6159876', mail:'facturen@deruiter.example', vat:'NL856781234B01', reverse:true, gpct:0},
     {name:'Fam. Bakker', addr:'Lindenlaan 7', zip:'1441 RT', city:'Purmerend', phone:'06-55443322', mail:'bakker@example.com'},
   ].map(c => Object.assign({id:uid(), contact:'', addr:'', zip:'', city:'', phone:'', mail:'', vat:'', iban:'', reverse:false, gpct:0}, c));
   db.customers.push(...C);
-  const plain = c => (({id, ...x}) => x)(c);
-  const rate = num(s.rate);
+  const plain = c => (({id, ...x}) => x)(c), rate = num(s.rate);
   const mk = (type, c, date, lines, extra) => {
     const inv = Object.assign(blankInvoice(), {type, date, customer:plain(c), reverse:!!c.reverse, gpct:num(c.gpct), lines}, extra || {});
     if(type === 'quote') inv.due = s.validity;
     inv.number = numberFor(inv, true); db.invoices.push(inv); return inv;
   };
   const L = (desc, qty, unit, price, extra) => Object.assign({desc, qty, unit, price, vat:21, disc:0, dt:'pct'}, extra || {});
-  // werkdagen van de afgelopen twee weken
-  const days = []; for(let k = 1; days.length < 10 && k < 30; k++){ const x = d(-k); if(![0, 6].includes(new Date(x + 'T12:00:00').getDay())) days.unshift(x); }
-  const proj = 'Nieuwbouw Stadhouderskade';
-  const H = days.map((x, k) => ({id:uid(), created:new Date(Date.now() - (20 - k) * 864e5).toISOString(), date:x, qty:k === 4 ? 6 : 8, unit:'uur', cust:C[0].name, proj, desc:k < 5 ? 'Timmerwerk' : 'Kozijnen plaatsen'}));
-  db.hours.push(...H);
-  const w1 = H.slice(0, 5);
-  const inv1 = mk('invoice', C[0], w1[4].date, [L(`Week ${isoWeek(w1[0].date)} – Timmerwerk`, w1.reduce((a, h) => a + h.qty, 0), 'uur', rate)],
-    {project:{name:proj, addr:'Stadhouderskade 52, Amsterdam', ref:'Werk 24-118', from:w1[0].date, to:w1[4].date}, paid:false, method:'overboeking', due:14});
-  w1.forEach(h => { h.inv = inv1.number; h.invId = inv1.id; }); inv1.hourIds = w1.map(h => h.id);
-  mk('invoice', C[1], d(-34), [L('Tegelwerk vloer badkamer', 18.5, 'm2', s.rates.m2), L('Tegelwerk wanden badkamer', 42, 'm2', s.rates.m2), L('Kitwerk', 26, 'm1', s.rates.m1), L('Afvoer bouwafval / container', 1, 'post', 145)],
-    {project:{name:'Renovatie appartementen Westzijde', addr:'Westzijde 88, Zaandam', ref:'PO-5531', from:d(-48), to:d(-36)}, paid:true, paidDate:d(-20), method:'overboeking'});
-  const q = mk('quote', C[2], d(-30), [L('Aanneemsom: badkamer volledig vernieuwen (slopen, leidingwerk, tegelwerk, sanitair plaatsen)', 1, 'post', 9500), L('Stelpost sanitair', 1, 'post', 1800)],
-    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:'', to:''}});
-  const inv3 = mk('invoice', C[2], d(-12), [L('Termijn 1: 40% van de aanneemsom van € 9.500,00 excl. btw', 1, 'post', 3800)],
-    {project:{name:'Badkamer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:d(-25), to:d(-12)}, paid:false, method:'overboeking', fromQuote:q.id});
+  // hele werkweken: 3 weken terug t/m gisteren
+  const t = today(), dow = (new Date(t + 'T12:00:00').getDay() + 6) % 7, mon0 = addDays(t, -dow);
+  const week = k => [0, 1, 2, 3, 4].map(i => addDays(mon0, -7 * k + i));
+  const H = (date, qty, desc) => ({id:uid(), created:date + 'T17:00:00Z', date, qty, unit:'uur', cust:main.name, proj, desc});
+  // weken 3, 2, 1 terug: gefactureerd op de maandag erna (zoals per week factureren)
+  [3, 2, 1].forEach((k, n) => {
+    const hs = week(k).map((x, i) => H(x, n === 1 && i === 4 ? 6 : 8, work)); db.hours.push(...hs);
+    const tot = hs.reduce((a, h) => a + h.qty, 0), ds = week(k);
+    const inv = mk('invoice', main, addDays(mon0, -7 * (k - 1)), [L(`Week ${isoWeek(ds[0])} – ${work}`, tot, 'uur', rate)],
+      {project:{name:proj, addr:paddr, ref, from:ds[0], to:ds[4]}, hourIds:hs.map(h => h.id), paid:k > 1, paidDate:addDays(mon0, -7 * (k - 1) + 9), method:'overboeking', due:14});
+    hs.forEach(h => { h.inv = inv.number; h.invId = inv.id; });
+  });
+  // deze week t/m gisteren: nog te factureren
+  week(0).filter(x => x < t).forEach(x => db.hours.push(H(x, 8, work)));
+  mk('invoice', C[1], d(-26), [L('Binnendeuren afhangen incl. sloten', 6, 'st', s.rates.st), L('Plinten plaatsen', 48, 'm1', s.rates.m1), L('Reiskosten', 64, 'km', s.rates.km)],
+    {project:{name:'Renovatie appartementen Westzijde', addr:'Westzijde 88, Zaandam', ref:'PO-5531', from:d(-33), to:d(-28)}, paid:true, paidDate:d(-12), method:'overboeking'});
+  const q = mk('quote', C[2], d(-20), [L('Aanneemsom: eiken vloer leggen woonkamer en hal, incl. ondervloer', 1, 'post', 2850), L('Plinten plaatsen', 36, 'm1', s.rates.m1)],
+    {project:{name:'Vloer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:'', to:''}});
+  const inv3 = mk('invoice', C[2], d(-3), [L('Termijn 1: 50% van de aanneemsom van € 2.850,00 excl. btw', 1, 'post', 1425)],
+    {project:{name:'Vloer Lindenlaan 7', addr:'Lindenlaan 7, Purmerend', ref:'', from:d(-6), to:d(-4)}, paid:false, method:'overboeking', fromQuote:q.id});
   q.converted = inv3.number;
-  const pu = {id:uid(), supplier:'Bouwmaat', ref:'BM-2291045', date:d(-24), plate:'Badkamer Lindenlaan 7', files:[], paid:true, notes:'', lines:[
-    {id:uid(), desc:'Tegellijm flexibel 25 kg', qty:6, list:24.95, disc:15, net:21.21},
-    {id:uid(), desc:'Voegmiddel grijs 5 kg', qty:3, list:16.50, disc:15, net:14.03},
-    {id:uid(), desc:'Kimband + hoeken set', qty:1, list:39.95, disc:15, net:33.96},
+  const pu = {id:uid(), supplier:'Bouwmaat', ref:'BM-2291045', date:d(-8), plate:'Vloer Lindenlaan 7', files:[], paid:true, notes:'', lines:[
+    {id:uid(), desc:'Ondervloer 15 m²', qty:3, list:34.95, disc:15, net:29.71},
+    {id:uid(), desc:'Plinten eiken 240 cm', qty:16, list:12.50, disc:15, net:10.63},
+    {id:uid(), desc:'Montagekit', qty:4, list:8.95, disc:15, net:7.61},
   ]};
   pu.ex = r2(pu.lines.reduce((a, l) => a + l.net * l.qty, 0)); pu.vat = r2(pu.ex * 0.21); db.purchases.push(pu);
-  db.purchases.push({id:uid(), supplier:'Hornbach', ref:'HB-778120', date:d(-9), plate:proj, files:[], paid:false, notes:'', lines:[], ex:186.40, vat:39.14});
-  const cat = [['Tegelwerk vloer', s.rates.m2, 'm2'], ['Stucwerk wanden', 18, 'm2'], ['Plinten plaatsen', 9.5, 'm1'], ['Binnendeur afhangen', 95, 'st']];
+  db.purchases.push({id:uid(), supplier:'Hornbach', ref:'HB-778120', date:d(-5), plate:proj, files:[], paid:false, notes:'', lines:[], ex:186.40, vat:39.14});
+  const cat = [['Binnendeur afhangen', s.rates.st], ['Plinten plaatsen', s.rates.m1], ['Kozijn plaatsen', 165], ['Laminaat / vloer leggen', 14]];
   db.demoCat = db.demoCat || [];
   cat.forEach(([desc, px]) => { if(!s.catalog.some(c => c.desc === desc)){ const id = uid(); db.demoCat.push(id); s.catalog.push({id, desc, px, vat:21}); } });
 }
@@ -4179,7 +4185,7 @@ $('demoClear').addEventListener('click', clearDemo);
 function renderHome(){
   const s = S();
   $('demoBar').classList.toggle('hide', !db.demo);
-  $('setupWarn').classList.toggle('hide', !!(s.name && s.iban && s.kvk));
+  $('setupWarn').classList.toggle('hide', !!(db.demo || (s.name && s.iban && s.kvk)));
   let dt = new Date().toLocaleDateString(LOCALE, {weekday:'long', day:'numeric', month:'long'});
   $('homeDate').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
