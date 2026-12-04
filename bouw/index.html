@@ -106,6 +106,15 @@ textarea{min-height:76px;resize:vertical;line-height:1.45}
 #vPlate::placeholder,#bePlate::placeholder{color:rgba(20,23,26,.35)}
 body:not(.bouw) .bouw-only{display:none!important}body.bouw .garage-only{display:none!important}
 .rev-note{font-size:12.5px;color:var(--wa);margin-top:4px}
+.lays{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lay{border:1.5px solid var(--rule);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.lay.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}.lay b{font-size:13px;font-weight:600;text-align:center}
+.mp{aspect-ratio:210/240;background:#fff;border:1px solid #e3e6ea;border-radius:4px;position:relative;overflow:hidden;padding:7%;display:flex;flex-direction:column;gap:5%}
+.mp i{display:block;border-radius:1px;background:#cfd4da}.mp .c{background:var(--pc)}.mp .t{background:color-mix(in srgb,var(--pc) 14%,#fff)}
+.pals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pal{border:1.5px solid var(--rule);background:var(--surface);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:var(--ink);display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.pal.on{border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink) inset}.pal .sw{width:26px;height:26px;border-radius:7px;flex:none;background:linear-gradient(135deg,var(--pc) 55%,color-mix(in srgb,var(--pc) 14%,#fff) 55%)}
+.pals-own{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px;color:var(--mute)}.pals-own input{width:64px;height:40px;padding:3px;flex:none}
 .chips .chip.tg{display:inline-flex;align-items:center;gap:6px}.chips .chip.tg::before{content:'';width:14px;height:14px;border-radius:4px;border:1.5px solid var(--rule);flex:none}
 .chips .chip.tg.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}.chips .chip.tg.on::before{border-color:var(--surface);background:var(--accent)}
 body.nof-hours .f-hours{display:none!important}body.nof-gacc .f-gacc{display:none!important}
@@ -228,6 +237,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 .hello h1{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0}
 .avatar{width:42px;height:42px;border-radius:13px;background:var(--hero);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:contain;background:#fff}
+.avatar.logo{background:#fff;border:1px solid var(--rule);padding:3px}
 .hero{background:var(--hero);color:#fff;border-radius:22px;padding:18px 18px 16px;margin-bottom:14px}
 .hero .lbl{font-size:13.5px;color:rgba(255,255,255,.72)}
 .hero .big{font-size:42px;line-height:1.05;margin:2px 0 14px}
@@ -794,7 +804,14 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <label class="btn sec sm" style="margin:0;color:var(--c)">Logo seç<input type="file" id="sLogo" accept="image/*" class="hide"></label>
         <button class="btn del sm" id="sLogoDel">Logoyu kaldır</button>
       </div>
-      <label>Fatura rengi</label><input type="color" id="sColor" style="height:44px;padding:4px">
+    </div>
+    <div class="card">
+      <h2>Fatura görünümü</h2>
+      <div class="muted">Faturanızın düzenini ve rengini seçin.</div>
+      <label>Düzen</label><div class="lays" id="layPick"></div>
+      <label>Renk</label><div class="pals" id="palPick"></div>
+      <div class="pals-own"><span>Kendi renginiz (ör. logonuzun rengi)</span><input type="color" id="sColor"></div>
+      <div class="btns"><button class="btn sec sm" id="layPreview">Örnek faturayı gör</button></div>
     </div>
     <div class="card">
       <h2>Fatura ayarları</h2>
@@ -830,6 +847,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
         <option value="plain">Sürekli numara (eski programdaki gibi, ör. 196062)</option>
         <option value="year">Yıl + numara (2026-0001, her yıl yeniden başlar)</option>
       </select>
+      <label>Eski programdaki son fatura numarası</label>
+      <div class="plate-row"><input id="sLastNo" autocomplete="off" placeholder="Bijv. 2026-034 of 196061"><button class="mini" id="sLastGo">Uygula</button></div>
       <div class="muted" id="sNextInfo"></div>
       <label>Varsayılan ödeme şekli</label>
       <select id="sMethod">
@@ -1707,6 +1726,20 @@ Object.assign(I18N_NL_EXACT, {
   "Önizle":"Bekijken",
   "Faturayı gör":"Factuur bekijken",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Eski programdaki son fatura numarası":"Laatste factuurnummer uit uw oude programma",
+  "Uygula":"Toepassen",
+});
+
+Object.assign(I18N_NL_EXACT, {
+  "Fatura görünümü":"Uiterlijk van de factuur",
+  "Faturanızın düzenini ve rengini seçin.":"Kies de lay-out en kleur van uw factuur.",
+  "Düzen":"Lay-out",
+  "Renk":"Kleur",
+  "Kendi renginiz (ör. logonuzun rengi)":"Eigen kleur (bijv. de kleur van uw logo)",
+  "Örnek faturayı gör":"Voorbeeldfactuur bekijken",
+});
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
 const I18N_EN_EXACT = {
@@ -2315,6 +2348,20 @@ Object.assign(I18N_EN_EXACT, {
   "Önizle":"Preview",
   "Faturayı gör":"View invoice",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Eski programdaki son fatura numarası":"Last invoice number from your old program",
+  "Uygula":"Apply",
+});
+
+Object.assign(I18N_EN_EXACT, {
+  "Fatura görünümü":"Invoice appearance",
+  "Faturanızın düzenini ve rengini seçin.":"Choose the layout and colour of your invoice.",
+  "Düzen":"Layout",
+  "Renk":"Colour",
+  "Kendi renginiz (ör. logonuzun rengi)":"Your own colour (e.g. your logo colour)",
+  "Örnek faturayı gör":"View sample invoice",
+});
 </script>
 <script></script>
 <script>
@@ -2349,6 +2396,15 @@ function migrateShape(d){
   d.purchases = d.purchases || [];
   d.vehicles = d.vehicles || {};
   d.hours = d.hours || [];
+  if(PRESET && !CLOUD){
+    const base = d.presetBase || {}, hv = v => hashStr(JSON.stringify(v === undefined ? null : v));
+    for(const [k, v] of Object.entries(PRESET.settings)){
+      const nh = hv(v); if(base[k] === nh) continue;
+      const cv = d.settings[k], kept = base[k] ? hv(cv) === base[k] : (d.demo || cv === undefined || cv === '');
+      if(kept) d.settings[k] = v; base[k] = nh;
+    }
+    d.presetBase = base;
+  }
   d.settings.rates = Object.assign({}, DEF.rates, d.settings.rates || {});
   d.settings.projects = d.settings.projects || [];
   return d;
@@ -2500,7 +2556,13 @@ $('nav').addEventListener('click', e => {
 function renderHeader(){
   const s = S();
   $('hdrName').textContent = s.name || 'Fatura';
-  $('homeAv').textContent = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const av = $('homeAv');
+  if(s.logo){ av.innerHTML = ''; const im = new Image(); im.src = s.logo; im.alt = ''; av.appendChild(im); av.classList.add('logo'); }
+  else {
+    av.classList.remove('logo');
+    const words = (s.name || 'F').replace(/^garage\s+/i, '').split(/[\s-]+/).filter(Boolean);
+    av.textContent = /^[A-ZÇĞİÖŞÜ0-9]{2,4}$/.test(words[0] || '') ? words[0] : words.map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
   document.documentElement.style.setProperty('--c', s.color || '#1f3a5f');
   document.body.classList.toggle('bouw', s.sector === 'bouw');
   if(typeof applyOpts === 'function') applyOpts();
@@ -2556,17 +2618,19 @@ function openInvoice(id){ const i = db.invoices.find(x => x.id === id); if(!i) r
 function numberFor(inv, commit){
   const s = S(), y = parseInt((inv.date || today()).slice(0,4)), q = typ(inv) === 'quote';
   if(!q && typ(inv) !== 'order' && s.numFmt === 'plain'){
+    const fp = n => (s.numPre || '') + String(n).padStart(parseInt(s.numPad) || 0, '0');
     let seq = parseInt(s.nextSeq) || 1;
-    while(db.invoices.some(i => i.number === String(seq))) seq++;
+    while(db.invoices.some(i => i.number === fp(seq))) seq++;
     if(commit) s.nextSeq = seq + 1;
-    return String(seq);
+    return fp(seq);
   }
-  const o = typ(inv) === 'order';
-  const yk = o ? 'oSeqYear' : q ? 'qSeqYear' : 'seqYear', nk = o ? 'oNextSeq' : q ? 'qNextSeq' : 'nextSeq', pre = o ? 'WO-' : q ? 'OF-' : '';
+  const o = typ(inv) === 'order', isInv = !o && !q;
+  const yk = o ? 'oSeqYear' : q ? 'qSeqYear' : 'seqYear', nk = o ? 'oNextSeq' : q ? 'qNextSeq' : 'nextSeq', pre = o ? 'WO-' : q ? 'OF-' : (s.numPre || '');
+  const sep = isInv && s.numSep !== undefined ? s.numSep : '-', pad = isInv && parseInt(s.numPad) ? parseInt(s.numPad) : 4;
   let sy = s[yk], sn = s[nk];
   if(y > sy){ sy = y; sn = 1; }
   let seq = y === sy ? sn : 1;
-  const fmt = n => `${pre}${y}-${String(n).padStart(4,'0')}`;
+  const fmt = n => `${pre}${y}${sep}${String(n).padStart(pad,'0')}`;
   while(db.invoices.some(i => i.number === fmt(seq))) seq++;
   const nr = fmt(seq);
   if(commit){ s[yk] = sy; if(y === sy) s[nk] = seq + 1; }
@@ -3065,7 +3129,7 @@ function renderSet(){
   $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
   $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
-  renderOpts(); applyOpts();
+  renderOpts(); applyOpts(); renderLook();
   [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
   const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
   $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km);
@@ -3076,9 +3140,7 @@ function renderSet(){
   if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${PLAN_LBL[cloud.plan] || 'Basis'}`; showSyncInfo(); }
   $('sAcName').value = s.acName || ''; $('sAcMail').value = s.acMail || '';
   $('sNumFmt').value = s.numFmt || 'year'; $('sMethod').value = s.method || 'overboeking';
-  $('sNextInfo').textContent = s.numFmt === 'plain'
-    ? `Sonraki fatura: ${s.nextSeq}. Eski programınızdaki SON fatura numarasını + 1 girin.`
-    : `Sonraki fatura: ${s.seqYear}-${String(s.nextSeq).padStart(4,'0')} (her yıl 0001'den başlar)`;
+  $('sNextInfo').textContent = L3('Sonraki fatura numarası: ', 'Volgende factuurnummer: ', 'Next invoice number: ') + numberFor({type:'invoice', date:today()}, false);
   setVatMode = s.vatMode; [...$('vatModeSeg').children].forEach(b => b.classList.toggle('on', b.dataset.m === setVatMode));
   $('sLogoPrev').classList.toggle('hide', !s.logo); if(s.logo) $('sLogoPrev').src = s.logo;
   $('sLogoDel').classList.toggle('hide', !s.logo);
@@ -3192,33 +3254,40 @@ function makePdf(inv){
   const font = (st, sz, c) => { doc.setFont(F, st); doc.setFontSize(sz); doc.setTextColor(...(c || dark)); };
   let y = M;
 
-  // Logo links, bedrijfsgegevens rechts
-  let logoH = 0;
-  if(s.logo){
-    try { const p = doc.getImageProperties(s.logo); const ratio = p.width / p.height;
-      let w = 62, h = w / ratio; if(h > 26){ h = 26; w = h * ratio; }
-      doc.addImage(s.logo, 'JPEG', M, y, w, h); logoH = h; } catch(e){}
-  } else if(s.name){
-    font('bold', 18, col); doc.text(s.name, M, y + 7); logoH = 10;
-  }
-  font('bold', 10.5); doc.text(s.name || '', R, y + 4, {align:'right'});
-  font('normal', 8.8, grey);
+  const LAY = s.pdfLayout || 'klassiek', mix = (c, f) => c.map(v => Math.round(v * f + 255 * (1 - f))), tint = mix(col, 0.07);
+  const T = typ(inv), TITLE = {invoice:'FACTUUR', quote:'OFFERTE', credit:'CREDITFACTUUR', order:'WERKORDER'}[T];
   const comp = [s.addr, [s.zip, s.city].filter(Boolean).join(' '), s.phone && 'Tel: ' + s.phone, s.mail, s.web].filter(Boolean);
-  comp.forEach((l, i) => doc.text(l, R, y + 9 + i * 4.2, {align:'right'}));
-  y = Math.max(y + logoH, y + 9 + comp.length * 4.2) + 10;
-
-  // Titel
-  const T = typ(inv);
-  font('bold', 24, col); doc.text({invoice:'FACTUUR', quote:'OFFERTE', credit:'CREDITFACTUUR', order:'WERKORDER'}[T], M, y);
-  if(inv._draft){
-    doc.setDrawColor(150,150,150); doc.setLineWidth(0.8); doc.roundedRect(R - 44, y - 8, 44, 11, 2, 2);
-    font('bold', 13, [150,150,150]); doc.text('CONCEPT', R - 22, y - 0.5, {align:'center'});
-  } else if(inv.paid && !isDocOnly(inv)){
-    const stamp = T === 'credit' ? 'VERREKEND' : 'VOLDAAN', sw = T === 'credit' ? 46 : 38;
-    doc.setDrawColor(21,128,61); doc.setLineWidth(0.8); doc.roundedRect(R - sw, y - 8, sw, 11, 2, 2);
-    font('bold', 13, [21,128,61]); doc.text(stamp, R - sw / 2, y - 0.5, {align:'center'});
+  const logoDims = (mw, mh) => { try { const pp = doc.getImageProperties(s.logo), r = pp.width / pp.height; let w = mw, h = w / r; if(h > mh){ h = mh; w = h * r; } return {w, h}; } catch(e){ return null; } };
+  const stamp = yy => {
+    if(inv._draft){ doc.setDrawColor(150,150,150); doc.setLineWidth(0.8); doc.roundedRect(R - 44, yy - 8, 44, 11, 2, 2); font('bold', 13, [150,150,150]); doc.text('CONCEPT', R - 22, yy - 0.5, {align:'center'}); return true; }
+    if(inv.paid && !isDocOnly(inv)){ const st = T === 'credit' ? 'VERREKEND' : 'VOLDAAN', sw = T === 'credit' ? 46 : 38;
+      doc.setDrawColor(21,128,61); doc.setLineWidth(0.8); doc.roundedRect(R - sw, yy - 8, sw, 11, 2, 2); font('bold', 13, [21,128,61]); doc.text(st, R - sw / 2, yy - 0.5, {align:'center'}); return true; }
+    return false;
+  };
+  if(LAY === 'modern'){
+    const BH = 40; doc.setFillColor(...col); doc.rect(0, 0, W, BH, 'F');
+    const d = s.logo ? logoDims(54, 24) : null;
+    if(d){ doc.setFillColor(255,255,255); doc.roundedRect(M - 2.5, (BH - d.h) / 2 - 2.5, d.w + 5, d.h + 5, 2, 2, 'F'); doc.addImage(s.logo, 'JPEG', M, (BH - d.h) / 2, d.w, d.h); }
+    else { font('bold', 18, [255,255,255]); doc.text(doc.splitTextToSize(s.name || '', 100)[0], M, BH / 2 + 3); }
+    font('bold', 24, [255,255,255]); doc.text(TITLE, R, BH / 2 + 3.5, {align:'right'});
+    y = BH + 7;
+    font('normal', 8.6, grey); const ln = doc.splitTextToSize([s.name, ...comp].filter(Boolean).join('  ·  '), R - M);
+    doc.text(ln, M, y); y += ln.length * 4;
+    y += stamp(y + 8) ? 15 : 6;
+  } else {
+    let logoH = 0;
+    const d = s.logo ? logoDims(62, 26) : null;
+    if(d){ doc.addImage(s.logo, 'JPEG', M, y, d.w, d.h); logoH = d.h; }
+    else if(s.name){ font('bold', 18, LAY === 'minimaal' ? dark : col); doc.text(s.name, M, y + 7); logoH = 10; }
+    font('bold', 10.5); doc.text(s.name || '', R, y + 4, {align:'right'});
+    font('normal', 8.8, grey);
+    comp.forEach((l, i) => doc.text(l, R, y + 9 + i * 4.2, {align:'right'}));
+    y = Math.max(y + logoH, y + 9 + comp.length * 4.2) + 10;
+    if(LAY === 'minimaal'){
+      doc.setDrawColor(...col); doc.setLineWidth(0.4); doc.line(M, y - 5, R, y - 5);
+      font('bold', 13, dark); doc.text(TITLE, M, y + 3, {charSpace:1.6}); stamp(y + 4); y += 13;
+    } else { font('bold', 24, col); doc.text(TITLE, M, y); stamp(y); y += 10; }
   }
-  y += 10;
 
   // Klant links, factuurgegevens rechts
   const c = inv.customer;
@@ -3246,7 +3315,8 @@ function makePdf(inv){
   const pr = [['Project', pj.name], ['Werkadres', pj.addr], ['Uw referentie', pj.ref],
     ['Periode', pj.from || pj.to ? (pj.from && pj.to && pj.from !== pj.to ? `${nlDate(pj.from)} t/m ${nlDate(pj.to)}` : nlDate(pj.from || pj.to)) + periodWeeks(pj.from, pj.to) : '']].filter(x => x[1]);
   if(pr.length){
-    doc.setFillColor(246,248,251); doc.rect(M, y - 4.5, R - M, pr.length * 5 + 4, 'F');
+    if(LAY === 'minimaal'){ doc.setDrawColor(215,219,224); doc.setLineWidth(0.3); doc.line(M, y - 4.5, M, y - 4.5 + pr.length * 5 + 4); }
+    else { doc.setFillColor(...tint); doc.rect(M, y - 4.5, R - M, pr.length * 5 + 4, 'F'); }
     pr.forEach(([k, v], i) => { font('normal', 9.5, grey); doc.text(k, M + 3, y + i * 5); font(i === 0 ? 'bold' : 'normal', 9.5); doc.text(doc.splitTextToSize(String(v), R - M - 38)[0], M + 33, y + i * 5); });
     y += pr.length * 5 + 6;
   }
@@ -3265,9 +3335,11 @@ function makePdf(inv){
   const hasDisc = inv.lines.some(l => lineDisc(l));
   const X = hasDisc ? {desc:M + 2, qty:106, price:128, disc:150, vat:163, amt:R - 2, w:76}
                     : {desc:M + 2, qty:122, price:148, vat:162, amt:R - 2, w:92};
+  if(inv.lines.some(l => l.unit)) X.w -= 9;
   const head = () => {
-    doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F');
-    font('bold', 9, [255,255,255]);
+    if(LAY === 'modern'){ doc.setFillColor(...mix(col, 0.14)); doc.rect(M, y, R - M, 8, 'F'); font('bold', 9, col); }
+    else if(LAY === 'minimaal'){ doc.setDrawColor(...col); doc.setLineWidth(0.5); doc.line(M, y + 8, R, y + 8); font('bold', 8.6, grey); }
+    else { doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F'); font('bold', 9, [255,255,255]); }
     doc.text('Omschrijving', X.desc, y + 5.4); doc.text('Aantal', X.qty, y + 5.4, {align:'right'});
     doc.text('Prijs', X.price, y + 5.4, {align:'right'}); if(!rev) doc.text('Btw', X.vat, y + 5.4, {align:'right'});
     if(hasDisc) doc.text('Korting', X.disc, y + 5.4, {align:'right'});
@@ -3280,7 +3352,8 @@ function makePdf(inv){
     font('normal', 9.8);
     const d = doc.splitTextToSize(l.desc, X.w), h = Math.max(1, d.length) * 4.6 + 3.2;
     if(y + h > footerY - 8){ doc.addPage(); y = M; head(); }
-    if(i % 2 === 1){ doc.setFillColor(246,248,251); doc.rect(M, y, R - M, h, 'F'); }
+    if(LAY === 'minimaal'){ if(i > 0){ doc.setDrawColor(228,231,235); doc.setLineWidth(0.2); doc.line(M, y, R, y); } }
+    else if(i % 2 === 1){ doc.setFillColor(...(LAY === 'modern' ? tint : [246,248,251])); doc.rect(M, y, R - M, h, 'F'); }
     font('normal', 9.8);
     doc.text(d, X.desc, y + 4.8);
     doc.text(nnum(l.qty) + (l.unit ? ' ' + (UNIT_NL[l.unit] || l.unit) : ''), X.qty, y + 4.8, {align:'right'});
@@ -3312,9 +3385,14 @@ function makePdf(inv){
   if(y + needT > footerY - 4){ doc.addPage(); y = M; }
   y += 5;
   rowsT.forEach(([k, v]) => { font('normal', 9.8); doc.text(k, tl, y); doc.text(v, X.amt, y, {align:'right'}); y += 5.5; });
-  doc.setDrawColor(...dark); doc.setLineWidth(0.5); doc.line(tl, y - 2.5, R, y - 2.5);
-  y += 3.5;
-  font('bold', 12.5); doc.text('Totaal', tl, y); doc.text(eur(t.total), X.amt, y, {align:'right'});
+  if(LAY === 'modern'){
+    y += 1.5; doc.setFillColor(...col); doc.roundedRect(tl - 3, y - 4, R - tl + 3, 10, 1.5, 1.5, 'F');
+    font('bold', 12.5, [255,255,255]); doc.text('Totaal', tl, y + 2.8); doc.text(eur(t.total), X.amt, y + 2.8, {align:'right'}); y += 3;
+  } else {
+    doc.setDrawColor(...(LAY === 'minimaal' ? col : dark)); doc.setLineWidth(0.5); doc.line(tl, y - 2.5, R, y - 2.5);
+    y += 3.5;
+    font('bold', 12.5, LAY === 'minimaal' ? col : dark); doc.text('Totaal', tl, y); doc.text(eur(t.total), X.amt, y, {align:'right'});
+  }
   y += 12;
   }
 
@@ -4422,6 +4500,95 @@ $('bView').addEventListener('click', () => {
   showPdf(d);
 });
 
+
+/* ---------- Doorlopende nummering: laatste nummer uit het oude programma ---------- */
+function parseLastNo(str){
+  const v = String(str || '').trim(); if(!v) return null;
+  const cy = new Date().getFullYear();
+  let m = /^(.*?)(20\d{2})([-\/._ ]?)(\d{1,7})$/.exec(v);
+  if(m && +m[2] >= 2000 && +m[2] <= cy + 1 && (m[3] || m[4].length >= 2)) return {fmt:'year', pre:m[1], year:+m[2], sep:m[3], pad:m[4].length, last:+m[4]};
+  m = /^(.*?)(\d+)$/.exec(v);
+  if(m) return {fmt:'plain', pre:m[1], pad:m[2].length > 1 && m[2][0] === '0' ? m[2].length : 0, last:+m[2]};
+  return null;
+}
+const NUM_KEYS = ['numFmt','numPre','numSep','numPad','seqYear','nextSeq'];
+function applyLastNo(p, s){
+  s.numPre = p.pre; s.numPad = p.pad;
+  if(p.fmt === 'year'){ s.numFmt = 'year'; s.numSep = p.sep; s.seqYear = p.year; s.nextSeq = p.last + 1; }
+  else { s.numFmt = 'plain'; s.nextSeq = p.last + 1; }
+}
+function previewLastNo(p){
+  const s = S(), keep = {}; NUM_KEYS.forEach(k => keep[k] = s[k]);
+  applyLastNo(p, s); const nx = numberFor({type:'invoice', date:today()}, false);
+  NUM_KEYS.forEach(k => { if(keep[k] === undefined) delete s[k]; else s[k] = keep[k]; });
+  return nx;
+}
+const lastNoMsg = p => p ? L3('Sıradaki fatura numarası: ', 'Volgende factuurnummer: ', 'Next invoice number: ') + previewLastNo(p)
+  + (p.fmt === 'year' && p.year < new Date().getFullYear() ? L3(' (yeni yıl, 1\'den başlar)', ' (nieuw jaar, begint bij 1)', ' (new year, starts at 1)') : '') : '';
+$('sLastGo').addEventListener('click', () => {
+  const p = parseLastNo($('sLastNo').value);
+  if(!p){ alert(L3('Numara anlaşılamadı. Örnek: 2026-034 veya 196061', 'Nummer niet herkend. Voorbeeld: 2026-034 of 196061', 'Number not recognised. Example: 2026-034 or 196061')); return; }
+  if(!confirm(lastNoMsg(p) + '\n\n' + L3('Uygulansın mı?', 'Toepassen?', 'Apply?'))) return;
+  applyLastNo(p, S()); S().numSetup = true;
+  if(persist()){ $('sLastNo').value = ''; renderSet(); toast(lastNoMsg(p)); }
+});
+$('sLastNo').addEventListener('input', () => { const p = parseLastNo($('sLastNo').value); $('sNextInfo').textContent = p ? lastNoMsg(p) : L3('Sonraki fatura numarası: ', 'Volgende factuurnummer: ', 'Next invoice number: ') + numberFor({type:'invoice', date:today()}, false); });
+function numSetupSheet(){
+  const s = S(), pre = s.numFmt === 'plain' && parseInt(s.nextSeq) > 1 ? (s.numPre || '') + String(parseInt(s.nextSeq) - 1).padStart(parseInt(s.numPad) || 0, '0') : '';
+  showSheet(`<h2>${esc(L3('Fatura numaranız', 'Uw factuurnummer', 'Your invoice number'))}</h2>
+    <div class="muted">${esc(L3('Fatura numaraları kesintisiz devam etmeli. Eski programınızdaki veya Excel\'deki son fatura numarasını girin; uygulama bir sonrakinden devam eder.',
+      'Factuurnummers moeten doorlopen. Vul het laatste factuurnummer uit uw oude programma of Excel in; de app gaat verder met het volgende.',
+      'Invoice numbers must be consecutive. Enter the last invoice number from your old program or Excel; the app continues with the next one.'))}</div>
+    <label>${esc(L3('Son fatura numarası', 'Laatste factuurnummer', 'Last invoice number'))}</label><input id="nsIn" autocomplete="off" value="${esc(pre)}" placeholder="Bijv. 2026-034 of 196061">
+    <div class="ls-tot" id="nsPrev"></div>
+    <button class="btn" id="nsOk">${esc(L3('Kaydet', 'Opslaan', 'Save'))}</button>
+    <button class="btn sec" id="nsNone">${esc(L3('Henüz fatura yazmadım', 'Ik heb nog geen facturen gemaakt', 'I have not made any invoices yet'))}</button>`);
+  const upd = () => { const p = parseLastNo($('nsIn').value); $('nsPrev').textContent = $('nsIn').value.trim() ? (p ? lastNoMsg(p) : L3('Numara anlaşılamadı', 'Nummer niet herkend', 'Number not recognised')) : ''; };
+  $('nsIn').addEventListener('input', upd); upd();
+  $('nsOk').addEventListener('click', () => {
+    const p = parseLastNo($('nsIn').value);
+    if(!p){ alert(L3('Numara anlaşılamadı. Örnek: 2026-034 veya 196061', 'Nummer niet herkend. Voorbeeld: 2026-034 of 196061', 'Number not recognised. Example: 2026-034 or 196061')); return; }
+    applyLastNo(p, S()); S().numSetup = true; persist(); closeSheet(); toast(lastNoMsg(p));
+  });
+  $('nsNone').addEventListener('click', () => { S().numSetup = true; persist(); closeSheet(); toast(L3('Sonraki fatura numarası: ', 'Volgende factuurnummer: ', 'Next invoice number: ') + numberFor({type:'invoice', date:today()}, false)); });
+  setTimeout(() => $('nsIn').focus(), 80);
+}
+function maybeNumSetup(){
+  const skip = () => S().numSetup || db.demo || /[?&]demo\b/.test(location.search) || db.invoices.some(i => !isDocOnly(i))
+    || (CLOUD && !cloudOn) || (CLOUD && typeof localSources === 'function' && localSources().length) || !$('sheet').classList.contains('hide');
+  if(skip()) return;
+  setTimeout(() => { if(!skip()) numSetupSheet(); }, 900);
+}
+
+
+/* ---------- Factuur-opmaak: 3 lay-outs, 3 kleurpaletten + eigen kleur ---------- */
+const LAYOUTS = {klassiek:['Klasik','Klassiek','Classic'], modern:['Modern','Modern','Modern'], minimaal:['Sade','Minimaal','Minimal']};
+const PALETTES = {'#1d4e89':['Lacivert','Zakelijk blauw','Business blue'], '#2b2f36':['Antrasit','Antraciet','Charcoal'], '#2f6b4f':['Orman yeşili','Bosgroen','Forest green']};
+const LAY_MOCK = {
+  klassiek:'<div style="display:flex;justify-content:space-between"><i class="c" style="width:28%;height:9px"></i><i style="width:24%;height:9px"></i></div><i class="c" style="width:45%;height:7px"></i><i style="width:60%;height:3px"></i><i class="c" style="height:6px"></i><i style="height:3px"></i><i style="height:3px"></i><i style="width:40%;height:4px;align-self:flex-end;background:#333"></i>',
+  modern:'<div class="c" style="margin:-8% -8% 0;height:24%;display:flex;align-items:center;justify-content:space-between;padding:0 8%"><i style="width:26%;height:9px;background:#fff"></i><i style="width:30%;height:6px;background:#fff"></i></div><i style="width:80%;height:3px"></i><i class="t" style="height:6px"></i><i style="height:3px"></i><i style="height:3px"></i><i class="c" style="width:44%;height:7px;align-self:flex-end"></i>',
+  minimaal:'<div style="display:flex;justify-content:space-between"><i style="width:28%;height:9px;background:#333"></i><i style="width:24%;height:9px"></i></div><i class="c" style="height:1px"></i><i style="width:35%;height:5px;background:#333"></i><i style="height:3px"></i><i class="c" style="height:1px"></i><i style="height:3px"></i><i class="c" style="width:40%;height:4px;align-self:flex-end"></i>',
+};
+function renderLook(){
+  const s = S(), lay = s.pdfLayout || 'klassiek', c = (s.color || '#1f3a5f').toLowerCase();
+  $('layPick').innerHTML = Object.entries(LAYOUTS).map(([k, l]) => `<button class="lay ${k === lay ? 'on' : ''}" data-lay="${k}" style="--pc:${esc(c)}"><div class="mp">${LAY_MOCK[k]}</div><b>${esc(L3a(l))}</b></button>`).join('');
+  $('palPick').innerHTML = Object.entries(PALETTES).map(([hx, l]) => `<button class="pal ${hx === c ? 'on' : ''}" data-pal="${hx}" style="--pc:${hx}"><span class="sw"></span>${esc(L3a(l))}</button>`).join('');
+  $('sColor').value = s.color || '#1f3a5f';
+}
+$('layPick').addEventListener('click', e => { const b = e.target.closest('[data-lay]'); if(!b) return; S().pdfLayout = b.dataset.lay; if(persist()){ renderLook(); toast(L3('Düzen kaydedildi', 'Lay-out opgeslagen', 'Layout saved')); } });
+$('palPick').addEventListener('click', e => { const b = e.target.closest('[data-pal]'); if(!b) return; S().color = b.dataset.pal; if(persist()){ renderHeader(); renderLook(); toast(L3('Renk kaydedildi', 'Kleur opgeslagen', 'Colour saved')); } });
+$('sColor').addEventListener('change', () => { S().color = $('sColor').value; if(persist()){ renderHeader(); renderLook(); toast(L3('Renk kaydedildi', 'Kleur opgeslagen', 'Colour saved')); } });
+function sampleInvoice(){
+  const last = db.invoices.filter(i => typ(i) === 'invoice' && i.lines.length).sort((a, b) => (b.date + b.number).localeCompare(a.date + a.number))[0];
+  if(last) return JSON.parse(JSON.stringify(last));
+  const inv = blankInvoice();
+  Object.assign(inv, {number:numberFor(inv, false), _draft:true, customer:Object.assign(inv.customer, {name:'Voorbeeld B.V.', addr:'Voorbeeldstraat 1', zip:'1234 AB', city:'Amsterdam'}),
+    lines:BOUW() ? [{desc:'Week ' + isoWeek(today()) + ' – Werkzaamheden', qty:40, unit:'uur', price:num(S().rate) || 40, vat:21, disc:0, dt:'pct'}]
+      : [{desc:'Grote beurt', qty:1, price:249, vat:21, disc:0, dt:'pct'}, {desc:'Arbeidsloon', qty:1.5, price:num(S().rate) || 65, vat:21, disc:0, dt:'pct'}]});
+  return inv;
+}
+$('layPreview').addEventListener('click', () => showPdf(sampleInvoice()));
+
 /* ---------- Btw-overzicht ---------- */
 function vatReport(from, to){
   const sales = db.invoices.filter(i => !isDocOnly(i) && i.number && i.date >= from && i.date <= to);
@@ -4975,7 +5142,7 @@ async function enterApp(session){
     const lang = normLang(db.settings.lang);
     if(lang !== LANG){ localStorage.setItem('mt_lang', lang); location.reload(); return; }
     renderHeader(); setSyncState(syncErr ? 'error' : 'ok');
-    show(db.settings.iban ? 'home' : 'set');
+    show(db.settings.iban ? 'home' : 'set'); maybeNumSetup();
     if(!db.invoices.length && !db.customers.length && localSources().length) setTimeout(() => migrateLocal(true), 400);
     runSync();
     setInterval(() => runSync(true), 60000);
@@ -5092,7 +5259,7 @@ if(CLOUD){ cloudStart(); }
 else {
 renderHeader();
 if(/[?&]demo\b/.test(location.search) && !db.invoices.length && !db.purchases.length){ show('home'); loadDemo(); }
-else show(db.settings.name ? 'home' : 'set');
+else { show(db.settings.name ? 'home' : 'set'); maybeNumSetup(); }
 if(!db.settings.name) toast('Hoş geldiniz! Önce firma bilgilerinizi girin.');
 }
 </script>

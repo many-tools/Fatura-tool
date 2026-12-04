@@ -605,3 +605,17 @@ Object.assign(I18N_EN_EXACT, {
   "Önizle":"Preview",
   "Faturayı gör":"View invoice",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Eski programdaki son fatura numarası":"Last invoice number from your old program",
+  "Uygula":"Apply",
+});
+
+Object.assign(I18N_EN_EXACT, {
+  "Fatura görünümü":"Invoice appearance",
+  "Faturanızın düzenini ve rengini seçin.":"Choose the layout and colour of your invoice.",
+  "Düzen":"Layout",
+  "Renk":"Colour",
+  "Kendi renginiz (ör. logonuzun rengi)":"Your own colour (e.g. your logo colour)",
+  "Örnek faturayı gör":"View sample invoice",
+});

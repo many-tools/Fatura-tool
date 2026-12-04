@@ -79,3 +79,13 @@ Bij elk btw-nummerveld (klant, project, eigen bedrijf) controleert de app:
 2. online bij VIES van de Europese Commissie, via de Supabase Edge Function `vies` (`supabase/functions/vies/index.ts`). De browser mag VIES niet rechtstreeks aanroepen.
 
 Eenmalig instellen in Supabase: *Edge Functions → Deploy a new function → Via Editor*, naam `vies`, de code uit `supabase/functions/vies/index.ts` plakken, *Deploy*. Daarna bij de functie *Enforce JWT verification* uitzetten (de app gebruikt de publishable key).
+
+## Factuurnummer bij overstap
+
+Bij de eerste start vraagt de app het laatste factuurnummer uit het oude programma en herkent de vorm: `2026-034` → `2026-035` (nieuw jaar → `2027-001`), `196061` → `196062`, `HID-2026-0012` → `HID-2026-0013`, `F0099` → `F0100`. Later aan te passen in *Ayarlar → Eski programdaki son fatura numarası*.
+
+## Uiterlijk van de factuur
+
+*Ayarlar → Fatura görünümü*: drie lay-outs (Klassiek, Modern met gekleurde balk, Minimaal) en drie kleurpaletten (zakelijk blauw, antraciet, bosgroen) of een eigen kleur, met een knop om een voorbeeldfactuur te bekijken.
+
+Wijzigingen in een preset (logo, adres, kleur) komen automatisch door op toestellen die de demo/klantversie al eerder openden, zolang de gebruiker die velden zelf niet heeft veranderd.

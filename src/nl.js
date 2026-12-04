@@ -356,3 +356,17 @@ Object.assign(I18N_NL_EXACT, {
   "Önizle":"Bekijken",
   "Faturayı gör":"Factuur bekijken",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Eski programdaki son fatura numarası":"Laatste factuurnummer uit uw oude programma",
+  "Uygula":"Toepassen",
+});
+
+Object.assign(I18N_NL_EXACT, {
+  "Fatura görünümü":"Uiterlijk van de factuur",
+  "Faturanızın düzenini ve rengini seçin.":"Kies de lay-out en kleur van uw factuur.",
+  "Düzen":"Lay-out",
+  "Renk":"Kleur",
+  "Kendi renginiz (ör. logonuzun rengi)":"Eigen kleur (bijv. de kleur van uw logo)",
+  "Örnek faturayı gör":"Voorbeeldfactuur bekijken",
+});
