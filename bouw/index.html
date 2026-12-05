@@ -716,7 +716,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <h2>Yeni hesap</h2>
       <label>Bu hesap kimin için?</label>
       <div class="seg" id="adSectorSeg"><button data-s="garage">Oto tamir / garaj</button><button data-s="bouw">İnşaat / ZZP</button></div>
-      <div class="row"><div style="flex:2"><label>Firma adı</label><input id="adName" placeholder="Bijv. Garage Em-Sa / HID Allround"></div>
+      <div class="row"><div style="flex:2"><label>Firma adı</label><input id="adName" placeholder="Bijv. Garage De Vries / Klusbedrijf Jansen"></div>
         <div><label>Paket</label><select id="adPlan"><option value="basis">Basis</option><option value="pro">Pro</option><option value="gratis">Gratis</option></select></div></div>
       <div class="btns"><button class="btn" id="adCreate">Hesap oluştur</button></div>
     </div>
@@ -2417,6 +2417,12 @@ function migrateShape(d){
       const nh = hv(v); if(base[k] === nh) continue;
       const cv = d.settings[k], kept = base[k] ? hv(cv) === base[k] : (d.demo || cv === undefined || cv === '');
       if(kept) d.settings[k] = v; base[k] = nh;
+    }
+    /* velden die niet meer in de preset staan: in demo-installaties de oude waarde vervangen door voorbeelddata */
+    for(const k of Object.keys(base)){
+      if(k in PRESET.settings) continue;
+      if(d.demo && hv(d.settings[k]) === base[k]) d.settings[k] = (PRESET.sample || {})[k] || '';
+      delete base[k];
     }
     d.presetBase = base;
   }
@@ -4690,6 +4696,9 @@ function loadDemo(){
   if(!db.demo){ db.demoSeq = {}; SEQ_KEYS.forEach(k => db.demoSeq[k] = S()[k]); }
   db.demo = true;
   const d = n => addDays(today(), n), s = S();
+  /* voorbeeld-bedrijfsgegevens alleen in lege velden, worden bij "demo wissen" weer leeggemaakt */
+  if(PRESET && PRESET.sample){ db.demoSample = db.demoSample || [];
+    for(const [k, v] of Object.entries(PRESET.sample)) if(!String(s[k] || '').trim()){ s[k] = v; if(!db.demoSample.includes(k)) db.demoSample.push(k); } }
   if(BOUW()){ demoBouw(d, s); persist(); renderHeader(); show('home'); toast('Örnek veriler yüklendi'); return; }
   const C = [
     {name:'Ahmet Yılmaz', addr:'Kerkstraat 12', zip:'1012 AB', city:'Amsterdam', phone:'06-12345678', mail:'ahmet@example.com'},
@@ -4797,6 +4806,7 @@ function clearDemo(){
   if(db.demoSeq) Object.assign(S(), db.demoSeq);
   if(db.demoCat) S().catalog = S().catalog.filter(c => !db.demoCat.includes(c.id));
   delete db.demoCat;
+  (db.demoSample || []).forEach(k => { if(PRESET && PRESET.sample && S()[k] === PRESET.sample[k]) S()[k] = ''; }); delete db.demoSample;
   if(db.demoPj) S().projects = PJ().filter(x => !db.demoPj.includes(x.id)); delete db.demoPj;
   delete db.demo; delete db.demoSeq; persist(); show('home'); toast('Demo verileri silindi');
 }
