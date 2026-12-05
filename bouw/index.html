@@ -167,6 +167,10 @@ body.nof-hours .f-hours{display:none!important}body.nof-gacc .f-gacc{display:non
 .sum3 .k{font-size:13px;color:var(--steel)}
 .sum3 .v{font-family:var(--cond);font-weight:600;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .warn{background:#FFF7DB;border:1px solid #EBD58F;color:#5C4500;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px}
+.vhelp td{vertical-align:top}.vtip{font-size:12px;margin-top:2px;max-width:46ch}
+.vcopy{font:inherit;font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line,#d5dbe0);border-radius:6px;padding:3px 8px;cursor:pointer;color:inherit}
+.vsteps{margin:8px 0 8px 18px;padding:0}.vsteps li{margin:6px 0}
+.vpot{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--surface);border-left:3px solid #F5C518}
 .warn.demo{background:var(--surface);border:1px dashed #A9B2B8;color:var(--ink)}
 .info{background:var(--fill);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
 .addcat{white-space:nowrap;border:0;background:none;color:var(--steel);font-size:14px;font-weight:500;padding:6px 0 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule)}
@@ -550,6 +554,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       </div>
       <div class="tot"><div class="g"><span>Toplam</span><span id="beTot">€ 0,00</span></div></div>
       <button class="addcat" id="beFromLines">Parçalardan hesapla (KDV 21%)</button>
+      <label class="check"><input type="checkbox" id="beRev"><span id="beRevT">KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici</span></label>
       <label class="check"><input type="checkbox" id="bePaid"><span>Ödendi</span></label>
       <label>Not</label><textarea id="beNotes"></textarea>
     </div>
@@ -636,6 +641,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       </div>
     </div>
     <div class="card" id="vatBox"></div>
+    <div class="card" id="vatHelp"></div>
     <div class="btns"><button class="btn sec" id="vatCsv">CSV indir</button></div>
     <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
   </section>
@@ -1747,6 +1753,7 @@ Object.assign(I18N_NL_EXACT, {
   "Bu hesap kimin için?":"Voor wie is dit account?",
   "Firma adı":"Bedrijfsnaam",
   "Hesap oluştur":"Account aanmaken",
+  "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"Btw verlegd: geen btw op deze factuur (onderaannemer)",
 });
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
@@ -2376,6 +2383,7 @@ Object.assign(I18N_EN_EXACT, {
   "Bu hesap kimin için?":"Who is this account for?",
   "Firma adı":"Company name",
   "Hesap oluştur":"Create account",
+  "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"VAT reverse-charged: no VAT on this invoice (subcontractor)",
 });
 </script>
 <script></script>
@@ -3669,7 +3677,7 @@ function fillBuy(){
   $('beTitle').textContent = isSavedBuy() ? 'Alış faturası' : 'Yeni alış faturası';
   $('beSup').value = pcur.supplier; $('beRef').value = pcur.ref; $('beDate').value = pcur.date; $('bePlate').value = pcur.plate; $('beProj').value = pcur.plate || ''; renderProjList();
   $('beEx').value = dstr(pcur.ex); $('beVat').value = dstr(pcur.vat); $('beVat').dataset.manual = num(pcur.vat) ? '1' : '';
-  $('bePaid').checked = !!pcur.paid; $('beNotes').value = pcur.notes || '';
+  $('bePaid').checked = !!pcur.paid; $('beNotes').value = pcur.notes || ''; $('beRev').checked = !!pcur.rev; revBuyUi();
   $('supList').innerHTML = [...new Set(db.purchases.map(x => x.supplier).filter(Boolean))].map(x => `<option value="${esc(x)}">`).join('');
   $('beDel').classList.toggle('hide', !isSavedBuy());
   renderBLines(); renderBFiles(); calcBTot();
@@ -3678,7 +3686,10 @@ function readBuy(){
   pcur.supplier = $('beSup').value.trim(); pcur.ref = $('beRef').value.trim(); pcur.date = $('beDate').value || today();
   pcur.plate = BOUW() ? $('beProj').value.trim() : fmtPlate($('bePlate').value); pcur.ex = num($('beEx').value); pcur.vat = num($('beVat').value);
   pcur.paid = $('bePaid').checked; pcur.notes = $('beNotes').value.trim();
+  pcur.rev = $('beRev').checked; if(pcur.rev) pcur.vat = 0;
 }
+function revBuyUi(){ const on = $('beRev').checked; $('beVat').disabled = on; if(on){ $('beVat').value = '0'; $('beVat').dataset.manual = '1'; } calcBTot(); }
+$('beRev').addEventListener('change', () => { if(!$('beRev').checked){ $('beVat').dataset.manual = ''; $('beVat').value = dstr(r2(num($('beEx').value) * 0.21)); } revBuyUi(); });
 function renderBLines(){
   const used = usedMap();
   $('beLines').innerHTML = pcur.lines.length ? pcur.lines.map((l, i) => {
@@ -3717,11 +3728,11 @@ $('beAdd').addEventListener('click', () => {
   const all = document.querySelectorAll('#beLines input[data-k=desc]'); all[all.length - 1].focus();
 });
 function calcBTot(){ $('beTot').textContent = eur(num($('beEx').value) + num($('beVat').value)); }
-$('beEx').addEventListener('input', () => { if(!$('beVat').dataset.manual) $('beVat').value = dstr(r2(num($('beEx').value) * 0.21)); calcBTot(); });
+$('beEx').addEventListener('input', () => { if(!$('beVat').dataset.manual && !$('beRev').checked) $('beVat').value = dstr(r2(num($('beEx').value) * 0.21)); calcBTot(); });
 $('beVat').addEventListener('input', () => { $('beVat').dataset.manual = '1'; calcBTot(); });
 $('beFromLines').addEventListener('click', () => {
   const ex = r2(pcur.lines.reduce((a, l) => a + num(l.net) * num(l.qty), 0));
-  $('beEx').value = dstr(ex); $('beVat').value = dstr(r2(ex * 0.21)); $('beVat').dataset.manual = ''; calcBTot();
+  $('beEx').value = dstr(ex); if(!$('beRev').checked){ $('beVat').value = dstr(r2(ex * 0.21)); $('beVat').dataset.manual = ''; } calcBTot();
 });
 const fileUrls = {};
 async function renderBFiles(){
@@ -4654,8 +4665,10 @@ function vatReport(from, to){
     if(x.rate >= 21){ r.h.b += x.base; r.h.v += x.vat; } else if(x.rate > 0){ r.l.b += x.base; r.l.v += x.vat; } else r.z.b += x.base;
   }
   const buys = db.purchases.filter(x => x.date >= from && x.date <= to);
-  r.nb = buys.length; r.pb = buys.reduce((a, x) => a + num(x.ex), 0); r.pv = buys.reduce((a, x) => a + num(x.vat), 0);
-  r.due = r.h.v + r.l.v; r.pay = r.due - r.pv; r.omzet = r.h.b + r.l.b + r.z.b;
+  r.nb = buys.length; r.pb = buys.reduce((a, x) => a + num(x.ex), 0);
+  const rb = buys.filter(x => x.rev); r.vb = r2(rb.reduce((a, x) => a + num(x.ex), 0)); r.vv = r2(r.vb * 0.21);
+  r.pv = buys.reduce((a, x) => a + num(x.vat), 0) + r.vv;
+  r.due = r.h.v + r.l.v + r.vv; r.pay = r.due - r.pv; r.omzet = r.h.b + r.l.b + r.z.b;
   return r;
 }
 function renderVat(){
@@ -4665,20 +4678,62 @@ function renderVat(){
     <tr><td><span class="code">1a</span>Yüksek oran (21%)<br><span class="muted">Ciro ${E(r.h.b)}</span></td><td class="n">${E(r.h.v)}</td></tr>
     <tr><td><span class="code">1b</span>Düşük oran (9%)<br><span class="muted">Ciro ${E(r.l.b)}</span></td><td class="n">${E(r.l.v)}</td></tr>
     <tr><td><span class="code">1e</span>0% / KDV'siz<br><span class="muted">Ciro ${E(r.z.b)}</span>${r.rv ? `<br><span class="muted">${L3('Bunun KDV devri (verlegd)', 'Waarvan btw verlegd', 'Of which reverse-charged')}: ${E(r.rv)}</span>` : ''}</td><td class="n">€ 0,00</td></tr>
+    ${r.vb ? `<tr><td><span class="code">2a</span>${L3('Size devredilen KDV (taşeron faturaları)', 'Btw naar u verlegd (onderaannemers)', 'VAT reverse-charged to you (subcontractors)')}<br><span class="muted">${L3('Tutar', 'Grondslag', 'Base')} ${E(r.vb)}</span></td><td class="n">${E(r.vv)}</td></tr>` : ''}
     <tr><td><span class="code">5a</span>Ödenecek KDV (satış)</td><td class="n">${E(r.due)}</td></tr>
     <tr><td><span class="code">5b</span>İndirilecek KDV (alış faturaları)</td><td class="n">${E(-r.pv)}</td></tr>
     <tr class="tot"><td>${r.pay >= 0 ? 'Ödenecek KDV' : 'İade alınacak KDV'}</td><td class="n">${E(Math.abs(r.pay))}</td></tr>
   </table>
   <div class="muted" style="margin-top:10px">${r.n} satış faturası · ciro (KDV hariç) ${E(r.omzet)}<br>${r.nb} alış faturası · alış (KDV hariç) ${E(r.pb)}</div>
   <div class="muted" style="margin-top:8px">Sadece bu programa girilen faturalar. Beyandan önce muhasebecinizle kontrol edin. Vergi dairesi tam euroya yuvarlar.</div>`;
+  renderVatHelp(r, $('vatFrom').value, $('vatTo').value);
 }
+/* stap-voor-stap invulhulp voor Mijn Belastingdienst Zakelijk */
+function vatDeadline(to){ const d = new Date(to + 'T12:00:00Z'); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 2, 0)).toISOString().slice(0, 10); }
+function renderVatHelp(r, from, to){
+  const dn = x => Math.floor(r2(x) + 1e-9), up = x => Math.ceil(r2(x) - 1e-9);
+  const box = $('vatHelp'); if(!box) return;
+  const rows = [
+    ['1a', L3('Yüksek oran (21%) ile satışlar', 'Leveringen/diensten belast met hoog tarief', 'Supplies/services at the standard rate'), dn(r.h.b), dn(r.h.v),
+      L3('21% KDV\'li tüm satış faturalarınız. Sol kutuya KDV hariç ciroyu, sağ kutuya KDV\'yi yazın.', 'Al uw verkopen met 21% btw. Links de omzet zonder btw, rechts de btw.', 'All your sales with 21% VAT. Left: turnover excluding VAT, right: the VAT.')],
+    ['1b', L3('Düşük oran (9%) ile satışlar', 'Leveringen/diensten belast met laag tarief', 'Supplies/services at the reduced rate'), dn(r.l.b), dn(r.l.v),
+      L3('9% KDV\'li satışlar, örneğin bazı boya ve yalıtım işleri konutlarda. Yoksa boş bırakın.', 'Verkopen met 9% btw. Hebt u die niet, laat dan leeg.', 'Sales with 9% VAT. If you have none, leave empty.')],
+    ['1e', L3('0% veya KDV devri olan satışlar', 'Leveringen/diensten belast met 0% of niet bij u belast', 'Supplies/services at 0% or not taxed with you'), dn(r.z.b), null,
+      L3('KDV\'nin müteahhide devredildiği (btw verlegd) faturalar buraya. Sadece ciro, KDV yok.', 'Facturen waarbij de btw is verlegd naar de aannemer horen hier. Alleen omzet, geen btw.', 'Invoices where VAT was reverse-charged to the contractor go here. Turnover only, no VAT.')],
+    ['2a', L3('Size devredilen KDV', 'Leveringen/diensten waarbij de omzetbelasting naar u is verlegd', 'Supplies/services where VAT is reverse-charged to you'), dn(r.vb), dn(r.vv),
+      L3('Taşeronunuz faturada "btw verlegd" yazdıysa: tutarı ve 21% KDV\'yi buraya yazın. Aynı KDV\'yi 5b\'de geri alırsınız.', 'Heeft uw onderaannemer "btw verlegd" op de factuur gezet: vul het bedrag en 21% btw hier in. Dezelfde btw trekt u in 5b weer af.', 'If your subcontractor invoiced with "btw verlegd": enter the amount and 21% VAT here. You deduct the same VAT again in 5b.')],
+    ['5b', L3('İndirilecek KDV (alışlar)', 'Voorbelasting', 'Input VAT'), null, up(r.pv),
+      L3('Alış faturalarınızdaki KDV toplamı (2a dahil). Vergi dairesi bunu sizden düşer.', 'De btw op uw inkoopfacturen bij elkaar, inclusief 2a. Die mag u aftrekken.', 'Total VAT on your purchase invoices, including 2a. You may deduct this.')],
+  ];
+  const pay = dn(r.h.v) + dn(r.l.v) + dn(r.vv) - up(r.pv), dl = vatDeadline(to), late = dl < today();
+  const cell = v => v === null ? '<span class="muted">–</span>' : v ? `<button class="vcopy" data-copy="${v}" title="${L3('Kopyala', 'Kopiëren', 'Copy')}">${v.toLocaleString('nl-NL')}</button>` : '<span class="muted">0</span>';
+  box.innerHTML = `<h2>${L3('Adım adım beyan', 'Stap voor stap aangifte doen', 'File your VAT return step by step')}</h2>
+    <ol class="vsteps">
+      <li>${L3('Mijn Belastingdienst Zakelijk\'e girin ve bu dönemin KDV beyanını açın.', 'Log in op Mijn Belastingdienst Zakelijk en open de btw-aangifte van dit tijdvak.', 'Log in to Mijn Belastingdienst Zakelijk and open the VAT return for this period.')}
+        <a href="https://www.belastingdienst.nl/ondernemers" target="_blank" rel="noopener">belastingdienst.nl</a></li>
+      <li>${L3('Aşağıdaki rakamları aynı kodlu kutulara yazın. Rakama dokunursanız kopyalanır.', 'Vul de bedragen hieronder in bij de rubriek met dezelfde code. Tik op een bedrag om het te kopiëren.', 'Enter the amounts below in the box with the same code. Tap an amount to copy it.')}</li>
+    </ol>
+    <table class="vtab vhelp">
+      <tr class="muted"><td></td><td class="n">${L3('Ciro', 'Omzet', 'Turnover')}</td><td class="n">${L3('KDV', 'Btw', 'VAT')}</td></tr>
+      ${rows.map(([c, t, b, v, tip]) => `<tr><td><span class="code">${c}</span>${t}<div class="muted vtip">${tip}</div></td><td class="n">${cell(b)}</td><td class="n">${cell(v)}</td></tr>`).join('')}
+    </table>
+    <ol class="vsteps" start="3">
+      <li>${L3('Yurtdışına satış veya yurtdışından alışınız yoksa diğer kutuları (1c, 1d, 3 ve 4) boş bırakın.', 'Laat de overige rubrieken (1c, 1d, 3 en 4) leeg, tenzij u verkoopt aan of inkoopt uit het buitenland.', 'Leave the other boxes (1c, 1d, 3 and 4) empty unless you sell abroad or buy from abroad.')}</li>
+      <li>${L3('Form toplamı kendisi hesaplar. Sonuç şu olmalı:', 'Het formulier rekent het totaal zelf uit. De uitkomst hoort te zijn:', 'The form calculates the total itself. The result should be:')}
+        <b>${pay >= 0 ? L3('ödenecek', 'te betalen', 'to pay') : L3('iade', 'terug te krijgen', 'refund')} € ${Math.abs(pay).toLocaleString('nl-NL')}</b></li>
+      <li>${L3('Beyanı gönderin ve tutarı ödeyin. Son tarih:', 'Verstuur de aangifte en betaal het bedrag. Uiterlijk:', 'Submit the return and pay. Deadline:')} <b${late ? ' style="color:var(--bad,#b3261e)"' : ''}>${nlDate(dl)}</b></li>
+    </ol>
+    <div class="muted" style="margin-top:8px">${L3('Tutarlar tam euroya, sizin lehinize yuvarlandı: ciro ve ödenecek KDV aşağı, indirilecek KDV yukarı.', 'De bedragen zijn afgerond op hele euro\'s in uw voordeel: omzet en verschuldigde btw naar beneden, voorbelasting naar boven.', 'Amounts are rounded to whole euros in your favour: turnover and VAT due down, input VAT up.')}
+      ${L3('Bu bir doldurma yardımıdır, vergi danışmanlığı değildir.', 'Dit is een invulhulp, geen belastingadvies.', 'This is a filling aid, not tax advice.')}</div>
+    ${to >= today() && from <= today() ? `<div class="vpot"><b>${L3('Kenara ayırın', 'Zet opzij', 'Set aside')}: ${eur(Math.max(0, r.pay))}</b><div class="muted">${L3('Bu dönemde şimdiye kadar biriken KDV. Bu parayı harcamayın.', 'De btw die u dit tijdvak tot nu toe hebt ontvangen. Geef dit geld niet uit.', 'The VAT you have collected so far this period. Do not spend this money.')}</div></div>` : ''}`;
+}
+$('vatHelp').addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if(!b) return; copyText(b.dataset.copy); toast(L3('Kopyalandı', 'Gekopieerd', 'Copied') + ': ' + b.dataset.copy); });
 $('vatPreset').addEventListener('change', () => { const r = presetRange($('vatPreset').value); if(r){ $('vatFrom').value = r[0]; $('vatTo').value = r[1]; } renderVat(); });
 ['vatFrom','vatTo'].forEach(id => $(id).addEventListener('change', () => { $('vatPreset').value = 'custom'; renderVat(); }));
 function vatCsv(from, to){
   const r = vatReport(from, to);
   return csv([['Btw-overzicht', `${nlDate(from)} t/m ${nlDate(to)}`, ''], ['Rubriek', 'Omzet / grondslag', 'Btw'],
     ['1a Leveringen/diensten belast met hoog tarief', dec(r.h.b), dec(r.h.v)], ['1b Leveringen/diensten belast met laag tarief', dec(r.l.b), dec(r.l.v)],
-    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['   waarvan btw verlegd naar afnemer', dec(r.rv), ''], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
+    ['1e Leveringen/diensten belast met 0% of niet bij u belast', dec(r.z.b), ''], ['   waarvan btw verlegd naar afnemer', dec(r.rv), ''], ['2a Btw naar u verlegd', dec(r.vb), dec(r.vv)], ['5a Verschuldigde omzetbelasting', '', dec(r.due)],
     ['5b Voorbelasting', dec(r.pb), dec(r.pv)], ['Totaal te betalen (+) / terug te vragen (-)', '', dec(r.pay)],
     ['Aantal verkoopfacturen', r.n, ''], ['Aantal inkoopfacturen', r.nb, '']]);
 }

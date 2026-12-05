@@ -625,4 +625,5 @@ Object.assign(I18N_EN_EXACT, {
   "Bu hesap kimin için?":"Who is this account for?",
   "Firma adı":"Company name",
   "Hesap oluştur":"Create account",
+  "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"VAT reverse-charged: no VAT on this invoice (subcontractor)",
 });

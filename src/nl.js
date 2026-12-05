@@ -376,4 +376,5 @@ Object.assign(I18N_NL_EXACT, {
   "Bu hesap kimin için?":"Voor wie is dit account?",
   "Firma adı":"Bedrijfsnaam",
   "Hesap oluştur":"Account aanmaken",
+  "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"Btw verlegd: geen btw op deze factuur (onderaannemer)",
 });
