@@ -3016,7 +3016,7 @@ async function vatVies(v){
   if(VATC[v] && Date.now() - VATC[v].t < 6 * 3600e3) return VATC[v].r;
   const tm = p => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))]);
   const tries = [];
-  if(VIES) tries.push(() => fetch(VIES.url + '?vat=' + encodeURIComponent(v), {headers:{apikey:VIES.key}}).then(r => { if(!r.ok) throw new Error('http ' + r.status); return r.json(); }));
+  if(VIES) [VIES.url.replace(/\/vies$/, '/VIES'), VIES.url].forEach(u => tries.push(() => fetch(u + '?vat=' + encodeURIComponent(v), {headers:{apikey:VIES.key}}).then(r => { if(!r.ok) throw new Error('http ' + r.status); return r.json(); })));
   tries.push(() => fetch(`https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${v.slice(0, 2) === 'GR' ? 'EL' : v.slice(0, 2)}/vat/${v.slice(2)}`).then(r => r.json())
     .then(d => d.userError && !['VALID','INVALID'].includes(d.userError) ? {error:d.userError} : {valid:!!d.isValid, name:d.name && d.name !== '---' ? d.name : '', address:d.address && d.address !== '---' ? d.address : ''}));
   let err = null;
