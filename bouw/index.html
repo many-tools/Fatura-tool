@@ -4473,6 +4473,11 @@ async function checkVatInput(inp){
   if(r.valid === true){
     st.className = 'vatst ok'; inp.dataset.vies = 'ok';
     st.textContent = '✓ ' + L3('VIES: geçerli', 'VIES: geldig', 'VIES: valid') + (r.name ? ' · ' + r.name : '') + (r.address ? ' · ' + r.address.replace(/\n/g, ', ') : '') + ' (' + nlDate(today()) + ')';
+    const fr = viesFill(inp, r, false);
+    if(fr.filled){ const n = document.createElement('div'); n.className = 'muted'; n.style.marginTop = '2px'; n.textContent = L3('Boş alanlar VIES bilgileriyle dolduruldu; kontrol edip değiştirebilirsiniz.', 'Lege velden zijn ingevuld met de gegevens van VIES; controleer en pas ze aan waar nodig.', 'Empty fields were filled from VIES; check and edit them if needed.'); st.appendChild(n); }
+    if(fr.diff){ const b = document.createElement('button'); b.type = 'button'; b.className = 'link'; b.style.cssText = 'display:block;margin-top:4px;padding:0';
+      b.textContent = L3('VIES bilgilerini al (ad ve adres)', 'Naam en adres van VIES overnemen', 'Use name and address from VIES');
+      b.addEventListener('click', () => { viesFill(inp, r, true); b.remove(); toast(L3('VIES bilgileri alındı', 'Gegevens van VIES overgenomen', 'VIES details applied')); }); st.appendChild(b); }
   } else if(r.valid === false){
     st.className = 'vatst bad'; inp.dataset.vies = 'bad';
     st.textContent = '✗ ' + L3('VIES: bu KDV numarası geçerli değil veya aktif değil.', 'VIES: dit btw-nummer is niet geldig of niet actief.', 'VIES: this VAT number is not valid or not active.');
@@ -4490,6 +4495,34 @@ function attachVat(id){
 ['cVat','ceVat','pjVat','sVat'].forEach(attachVat);
 function vatRecheck(id){ const i = $(id); if(i && i._vst){ i._vst.textContent = ''; i._vst.className = 'vatst'; i.dataset.vies = ''; if(i.value.trim()) checkVatInput(i); } }
 const vatIsBad = id => $(id) && $(id).dataset.vies === 'bad';
+/* gegevens van VIES invullen: lege velden automatisch, gevulde velden op verzoek */
+const VAT_FILL = {cVat:{name:'cName', addr:'cAddr', zip:'cZip', city:'cCity'}, ceVat:{name:'ceName', addr:'ceAddr', zip:'ceZip', city:'ceCity'},
+  pjVat:{name:'pjCust'}, sVat:{name:'sName', addr:'sAddr', zip:'sZip', city:'sCity'}};
+function niceCase(t){
+  return String(t || '').toLowerCase().replace(/(^|[\s\-'(\/])([\p{L}])/gu, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(b\.?v\.?|n\.?v\.?|v\.?o\.?f\.?|c\.?v\.?)(?=\s|$)/gi, m => m.toUpperCase());
+}
+function viesParts(r){
+  const out = {name:r.name ? niceCase(r.name) : ''};
+  const lines = String(r.address || '').split(/\n|,\s*(?=\d{4}\s?[A-Za-z]{2}\b)/).map(x => x.trim()).filter(Boolean);
+  if(!lines.length) return out;
+  const last = lines[lines.length - 1], m = /^(\d{4})\s?([A-Za-z]{2})\s+(.+)$/.exec(last);
+  if(m && lines.length >= 2){
+    out.zip = m[1] + ' ' + m[2].toUpperCase(); out.city = niceCase(m[3]);
+    out.addr = niceCase(lines.slice(0, -1).join(' ')).replace(/\b0+(\d)/g, '$1');
+  } else out.addr = niceCase(lines.join(', '));
+  return out;
+}
+function viesFill(inp, r, force){
+  const map = VAT_FILL[inp.id]; if(!map) return {filled:0, diff:0};
+  const v = viesParts(r); let filled = 0, diff = 0;
+  for(const [k, id] of Object.entries(map)){
+    const el = $(id); if(!el || !v[k]) continue;
+    if(!el.value.trim() || force){ if(el.value !== v[k]){ el.value = v[k]; el.dispatchEvent(new Event('input', {bubbles:true})); el.dispatchEvent(new Event('change', {bubbles:true})); filled++; } }
+    else if(el.value.trim().toLowerCase() !== v[k].toLowerCase()) diff++;
+  }
+  return {filled, diff};
+}
 
 
 /* ---------- Voorbeeld bekijken (zonder opslaan of versturen) ---------- */
