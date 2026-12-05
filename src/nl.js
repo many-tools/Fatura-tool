@@ -377,4 +377,6 @@ Object.assign(I18N_NL_EXACT, {
   "Firma adı":"Bedrijfsnaam",
   "Hesap oluştur":"Account aanmaken",
   "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"Btw verlegd: geen btw op deze factuur (onderaannemer)",
+  "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (kleineondernemersregeling): geen btw op mijn facturen",
+  "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"Voor een omzet onder € 20.000 per jaar; u moet zich aanmelden bij de Belastingdienst. Nieuwe facturen krijgen geen btw en een KOR-vermelding op de PDF.",
 });

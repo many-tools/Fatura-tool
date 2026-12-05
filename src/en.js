@@ -626,4 +626,6 @@ Object.assign(I18N_EN_EXACT, {
   "Firma adı":"Company name",
   "Hesap oluştur":"Create account",
   "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"VAT reverse-charged: no VAT on this invoice (subcontractor)",
+  "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (small business scheme): no VAT on my invoices",
+  "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"For turnover under € 20,000 a year; you must register with the tax office. New invoices get no VAT and a KOR note on the PDF.",
 });

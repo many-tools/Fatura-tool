@@ -169,6 +169,7 @@ body.nof-hours .f-hours{display:none!important}body.nof-gacc .f-gacc{display:non
 .warn{background:#FFF7DB;border:1px solid #EBD58F;color:#5C4500;border-radius:12px;padding:12px 14px;font-size:15px;margin-bottom:14px}
 .vhelp td{vertical-align:top}.vtip{font-size:12px;margin-top:2px;max-width:46ch}
 .vcopy{font:inherit;font-variant-numeric:tabular-nums;background:var(--surface);border:1px solid var(--line,#d5dbe0);border-radius:6px;padding:3px 8px;cursor:pointer;color:inherit}
+.korbar{height:8px;border-radius:4px;background:var(--line,#e3e7ea);overflow:hidden;margin:6px 0 4px}.korbar i{display:block;height:100%}
 .vsteps{margin:8px 0 8px 18px;padding:0}.vsteps li{margin:6px 0}
 .vpot{margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--surface);border-left:3px solid #F5C518}
 .warn.demo{background:var(--surface);border:1px dashed #A9B2B8;color:var(--ink)}
@@ -803,6 +804,8 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="row"><div><label>Telefon</label><input id="sPhone" type="tel"></div><div><label>E-posta</label><input id="sMail" type="email"></div></div>
       <label>Web sitesi</label><input id="sWeb" placeholder="www.…">
       <div class="row"><div><label>KvK numarası</label><input id="sKvk" inputmode="numeric"></div><div><label>KDV (btw) numarası</label><input id="sVat" placeholder="NL…B01"></div></div>
+      <label class="check"><input type="checkbox" id="sKor"><span>KOR (kleineondernemersregeling): faturalarımda KDV yok</span></label>
+      <div class="muted" id="sKorInfo" style="margin:-2px 0 6px">Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.</div>
       <label>IBAN</label><input id="sIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
       <label>Hesap sahibi (t.n.v.)</label><input id="sIbanName" placeholder="Boşsa firma adı kullanılır">
       <label>Logo</label>
@@ -1754,6 +1757,8 @@ Object.assign(I18N_NL_EXACT, {
   "Firma adı":"Bedrijfsnaam",
   "Hesap oluştur":"Account aanmaken",
   "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"Btw verlegd: geen btw op deze factuur (onderaannemer)",
+  "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (kleineondernemersregeling): geen btw op mijn facturen",
+  "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"Voor een omzet onder € 20.000 per jaar; u moet zich aanmelden bij de Belastingdienst. Nieuwe facturen krijgen geen btw en een KOR-vermelding op de PDF.",
 });
 </script>
 <script>/* Engelse vertaling van de app-interface (de PDF is altijd Nederlands). Gegenereerd uit dezelfde sleutels als nl.js. */
@@ -2384,6 +2389,8 @@ Object.assign(I18N_EN_EXACT, {
   "Firma adı":"Company name",
   "Hesap oluştur":"Create account",
   "KDV devri (btw verlegd) – faturada KDV yok, taşeron / alt yüklenici":"VAT reverse-charged: no VAT on this invoice (subcontractor)",
+  "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (small business scheme): no VAT on my invoices",
+  "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"For turnover under € 20,000 a year; you must register with the tax office. New invoices get no VAT and a KOR note on the PDF.",
 });
 </script>
 <script></script>
@@ -2518,7 +2525,7 @@ function lineDisc(l){ const g = lineGross(l), d = Math.abs(num(l.disc)); if(!d |
   return r2(Math.min(Math.abs(g), l.dt === 'eur' ? d : Math.abs(g) * d / 100) * Math.sign(g)); }
 function lineAmt(l){ return r2(lineGross(l) - lineDisc(l)); }
 function totals(inv){
-  const by = {}, rev = !!inv.reverse;
+  const by = {}, rev = !!inv.reverse || !!inv.kor;
   for(const l of inv.lines){ const r = rev ? 0 : num(l.vat); by[r] = (by[r] || 0) + lineAmt(l); }
   const sum = r2(Object.values(by).reduce((a, b) => a + b, 0));
   let disc = 0; const d = num(inv.tdisc);
@@ -2532,7 +2539,7 @@ function totals(inv){
     base += b; vat += v;
     return {rate:r, base:b, vat:v};
   });
-  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat), reverse:rev};
+  return {rates, lines:sum, disc, base:r2(base), vat:r2(vat), total:r2(base + vat), reverse:!!inv.reverse, kor:!!inv.kor && !inv.reverse};
 }
 const typ = inv => inv.type || 'invoice';
 function isLate(inv){ return typ(inv) === 'invoice' && !inv.paid && inv.number && addDays(inv.date, inv.due) < today(); }
@@ -2640,7 +2647,7 @@ function blankInvoice(){
   return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
     customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:'',reverse:false,gpct:0},
     vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, project:{name:'',addr:'',ref:'',from:'',to:''}, gpct:0, lines:[],
-    notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, created:new Date().toISOString() };
+    notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, kor:!!s.kor, created:new Date().toISOString() };
 }
 function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
 function openInvoice(id){ const i = db.invoices.find(x => x.id === id); if(!i) return; cur = JSON.parse(JSON.stringify(i)); fillEditor(); show('edit'); }
@@ -3011,16 +3018,17 @@ $('lines').addEventListener('click', e => {
 });
 $('addLine').addEventListener('click', () => { cur.lines.push({desc:'', qty:1, price:'', vat:S().defVat, disc:'', dt:'pct'}); openLineSheet(cur.lines.length - 1, true); });
 function renderTotals(){
-  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value, reverse:BOUW() && $('cRev').checked});
+  const t = totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value, reverse:BOUW() && $('cRev').checked, kor:cur.kor});
   $('totBox').innerHTML = (t.disc ? `<div><span>Kalemler toplamı</span><span>${eur(t.lines)}</span></div><div><span>İndirim</span><span>${eur(-t.disc)}</span></div>` : '') +
     `<div><span>Ara toplam (KDV hariç)</span><span>${eur(t.base)}</span></div>` +
     (t.reverse ? `<div><span>KDV devredildi (btw verlegd)</span><span>${eur(0)}</span></div>` : '') +
+    (t.kor ? `<div><span>${L3('KOR: KDV yok', 'KOR: geen btw', 'KOR: no VAT')}</span><span>${eur(0)}</span></div>` : '') +
     t.rates.filter(r => r.rate > 0).map(r => `<div><span>KDV ${r.rate}%</span><span>${eur(r.vat)}</span></div>`).join('') +
     `<div class="g"><span>Toplam</span><span>${eur(t.total)}</span></div>` +
     (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
       return m ? `<div class="muted"><span>Tahmini kâr</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
   $('ebTot').textContent = eur(t.total);
-  $('ebLbl').textContent = t.reverse ? 'Toplam (KDV devri)' : 'Toplam (KDV dahil)';
+  $('ebLbl').textContent = t.reverse ? 'Toplam (KDV devri)' : t.kor ? L3('Toplam (KDV yok)', 'Totaal (geen btw)', 'Total (no VAT)') : 'Toplam (KDV dahil)';
 }
 
 function validate(){
@@ -3154,7 +3162,7 @@ let setVatMode = 'excl';
 function renderSet(){
   const s = S();
   $('sName').value = s.name; $('sAddr').value = s.addr; $('sZip').value = s.zip; $('sCity').value = s.city;
-  $('sPhone').value = s.phone; $('sMail').value = s.mail; $('sWeb').value = s.web; $('sKvk').value = s.kvk; $('sVat').value = s.vat;
+  $('sPhone').value = s.phone; $('sMail').value = s.mail; $('sWeb').value = s.web; $('sKvk').value = s.kvk; $('sVat').value = s.vat; $('sKor').checked = !!s.kor;
   $('sIban').value = s.iban; $('sIbanName').value = s.ibanName; $('sColor').value = s.color || '#1f3a5f';
   $('sDefVat').value = String(s.defVat); $('sRate').value = String(s.rate).replace('.', ','); $('sTerm').value = s.term;
   $('sNext').value = s.nextSeq; $('sFooter').value = s.footer; $('sValid').value = s.validity;
@@ -3189,7 +3197,7 @@ $('sSave').addEventListener('click', () => {
     vat:vatNorm($('sVat').value), iban:$('sIban').value.trim().toUpperCase(), ibanName:$('sIbanName').value.trim(),
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
-  s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value;
+  s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value; s.kor = $('sKor').checked;
   s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value)};
   s.gIban = $('sGIban').value.replace(/\s/g, '').toUpperCase();
   const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
@@ -3324,7 +3332,7 @@ function makePdf(inv){
   font('bold', 8.5, grey); doc.text(T === 'quote' ? 'OFFERTE VOOR' : T === 'order' ? 'OPDRACHTGEVER' : 'FACTUUR AAN', M, y);
   font('normal', 10.5);
   const cl = [c.name, c.contact && 't.a.v. ' + c.contact, c.addr, [c.zip, c.city].filter(Boolean).join(' '), c.vat && 'Btw-nr: ' + c.vat].filter(Boolean);
-  const rev = !!inv.reverse, pj = inv.project || {};
+  const rev = !!inv.reverse, kor = !!inv.kor && !rev, noVat = rev || kor, pj = inv.project || {};
   cl.forEach((l, i) => { if(i === 0) font('bold', 10.5); else font('normal', 10); doc.text(doc.splitTextToSize(l, 85)[0], M, y + 5.5 + i * 5); });
 
   const meta = T === 'order' ? [['Werkordernummer', inv.number], ['Datum', nlDate(inv.date)]]
@@ -3371,7 +3379,7 @@ function makePdf(inv){
     else if(LAY === 'minimaal'){ doc.setDrawColor(...col); doc.setLineWidth(0.5); doc.line(M, y + 8, R, y + 8); font('bold', 8.6, grey); }
     else { doc.setFillColor(...col); doc.rect(M, y, R - M, 8, 'F'); font('bold', 9, [255,255,255]); }
     doc.text('Omschrijving', X.desc, y + 5.4); doc.text('Aantal', X.qty, y + 5.4, {align:'right'});
-    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); if(!rev) doc.text('Btw', X.vat, y + 5.4, {align:'right'});
+    doc.text('Prijs', X.price, y + 5.4, {align:'right'}); if(!noVat) doc.text('Btw', X.vat, y + 5.4, {align:'right'});
     if(hasDisc) doc.text('Korting', X.disc, y + 5.4, {align:'right'});
     doc.text('Bedrag', X.amt, y + 5.4, {align:'right'});
     y += 8;
@@ -3388,7 +3396,7 @@ function makePdf(inv){
     doc.text(d, X.desc, y + 4.8);
     doc.text(nnum(l.qty) + (l.unit ? ' ' + (UNIT_NL[l.unit] || l.unit) : ''), X.qty, y + 4.8, {align:'right'});
     doc.text(eur(l.price), X.price, y + 4.8, {align:'right'});
-    if(!rev) doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
+    if(!noVat) doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
     if(hasDisc && lineDisc(l)) doc.text(l.dt === 'eur' ? eur(-lineDisc(l)) : '-' + nnum(l.disc) + '%', X.disc, y + 4.8, {align:'right'});
     doc.text(eur(lineAmt(l)), X.amt, y + 4.8, {align:'right'});
     y += h;
@@ -3408,8 +3416,9 @@ function makePdf(inv){
     rowsT.push([`Totaal artikelen${inv.vatMode === 'incl' ? ' incl. btw' : ''}`, eur(t.lines)]);
     rowsT.push([`Korting${inv.tdt === 'eur' ? '' : ' ' + nnum(inv.tdisc) + '%'}`, eur(-t.disc)]);
   }
-  rowsT.push(['Subtotaal excl. btw', eur(t.base)]);
-  if(rev) rowsT.push(['Btw verlegd', eur(0)]);
+  if(!kor) rowsT.push(['Subtotaal excl. btw', eur(t.base)]);
+  if(kor){}
+  else if(rev) rowsT.push(['Btw verlegd', eur(0)]);
   else t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
   const needT = rowsT.length * 5.5 + 14;
   if(y + needT > footerY - 4){ doc.addPage(); y = M; }
@@ -3442,6 +3451,7 @@ function makePdf(inv){
   }
   // Betaling + opmerking
   const blocks = [];
+  if(kor) blocks.push(['bold2', 'Vrijgesteld van btw op grond van de kleineondernemersregeling (KOR).']);
   if(rev) blocks.push(['bold2', `Btw verlegd naar ${c.name}${c.vat ? ', btw-nummer ' + c.vat : ''}.${s.vat ? ' Ons btw-nummer: ' + s.vat + '.' : ''}`]);
   const gp = num(inv.gpct), gAmt = gp > 0 && s.gIban && T === 'invoice' ? r2(t.total * gp / 100) : 0;
   if(T === 'order'){
@@ -4692,6 +4702,16 @@ function vatDeadline(to){ const d = new Date(to + 'T12:00:00Z'); return new Date
 function renderVatHelp(r, from, to){
   const dn = x => Math.floor(r2(x) + 1e-9), up = x => Math.ceil(r2(x) - 1e-9);
   const box = $('vatHelp'); if(!box) return;
+  if(S().kor){
+    const y = String(to).slice(0, 4), yr = db.invoices.filter(i => !isDocOnly(i) && i.number && String(i.date).startsWith(y)).reduce((a, i) => a + totals(i).base, 0), lim = 20000, pct = Math.min(100, Math.round(yr / lim * 100));
+    box.innerHTML = `<h2>${L3('KOR kullanıyorsunuz', 'U doet mee aan de KOR', 'You use the KOR')}</h2>
+      <p>${L3('Kleineondernemersregeling\'e katıldığınız sürece KDV beyanı vermeniz gerekmez ve faturalarınızda KDV olmaz. Alışlardaki KDV\'yi de geri alamazsınız.', 'Zolang u meedoet aan de kleineondernemersregeling hoeft u geen btw-aangifte te doen en staat er geen btw op uw facturen. Btw op inkopen kunt u dan ook niet terugvragen.', 'As long as you take part in the small business scheme you do not file VAT returns and charge no VAT. You cannot reclaim VAT on purchases either.')}</p>
+      <div class="muted">${L3('Ciro', 'Omzet', 'Turnover')} ${y}: <b>${eur(yr)}</b> / ${eur(lim)}</div>
+      <div class="korbar"><i style="width:${pct}%;background:${pct >= 90 ? '#b3261e' : pct >= 75 ? '#F5C518' : '#2f6b4f'}"></i></div>
+      ${pct >= 75 ? `<div class="vpot"><b>${L3('Sınıra yaklaşıyorsunuz', 'U nadert de grens', 'You are close to the limit')}</b><div class="muted">${L3('Bu yıl 20.000 €\'yu geçerseniz, o andan itibaren tekrar KDV almanız ve Vergi Dairesi\'ne bildirmeniz gerekir.', 'Gaat u dit jaar over de € 20.000, dan moet u vanaf dat moment weer btw rekenen en dit doorgeven aan de Belastingdienst.', 'If you exceed € 20,000 this year, you must charge VAT again from that moment and notify the tax office.')}</div></div>` : ''}
+      <div class="muted" style="margin-top:8px">${L3('Bu bir doldurma yardımıdır, vergi danışmanlığı değildir.', 'Dit is een invulhulp, geen belastingadvies.', 'This is a filling aid, not tax advice.')}</div>`;
+    return;
+  }
   const rows = [
     ['1a', L3('Yüksek oran (21%) ile satışlar', 'Leveringen/diensten belast met hoog tarief', 'Supplies/services at the standard rate'), dn(r.h.b), dn(r.h.v),
       L3('21% KDV\'li tüm satış faturalarınız. Sol kutuya KDV hariç ciroyu, sağ kutuya KDV\'yi yazın.', 'Al uw verkopen met 21% btw. Links de omzet zonder btw, rechts de btw.', 'All your sales with 21% VAT. Left: turnover excluding VAT, right: the VAT.')],
@@ -5019,7 +5039,7 @@ function openLineSheet(i, isNew, selDesc){
       <div><label>İndirim türü</label><select id="lsDt"><option value="pct" ${l.dt !== 'eur' ? 'selected' : ''}>%</option><option value="eur" ${l.dt === 'eur' ? 'selected' : ''}>€</option></select></div>
       <div><label>KDV</label><select id="lsVat">${[21,9,0].map(x => `<option value="${x}" ${num(l.vat) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
     </div>
-    ${rev ? '<div class="rev-note">KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).</div>' : ''}
+    ${rev ? '<div class="rev-note">KDV devri: bu faturada KDV hesaplanmaz (btw verlegd).</div>' : cur.kor ? `<div class="rev-note">${L3('KOR: bu faturada KDV hesaplanmaz.', 'KOR: op deze factuur wordt geen btw berekend.', 'KOR: no VAT is charged on this invoice.')}</div>` : ''}
     <div class="row"><div><label>Alış € (birim)</label><input id="lsCost" inputmode="decimal" value="${v(l.cost)}" placeholder="—"></div><div></div></div>
     <div class="ls-tot" id="lsTot"></div>
     <button class="btn" id="lsOk">Tamam</button>
