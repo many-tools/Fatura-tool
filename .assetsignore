@@ -1,0 +1,12 @@
+.git
+.github
+.assetsignore
+wrangler.jsonc
+CNAME
+.nojekyll
+README.md
+src
+presets
+supabase
+tools
+node_modules
