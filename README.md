@@ -89,3 +89,6 @@ Bij de eerste start vraagt de app het laatste factuurnummer uit het oude program
 *Ayarlar → Fatura görünümü*: drie lay-outs (Klassiek, Modern met gekleurde balk, Minimaal) en drie kleurpaletten (zakelijk blauw, antraciet, bosgroen) of een eigen kleur, met een knop om een voorbeeldfactuur te bekijken.
 
 Wijzigingen in een preset (logo, adres, kleur) komen automatisch door op toestellen die de demo/klantversie al eerder openden, zolang de gebruiker die velden zelf niet heeft veranderd.
+
+## Accounts klaarzetten (Beheer)
+In *Menü → Yönetim* tik je op een account en kies je **Hesabı hazırla**: bedrijfsgegevens, laatste factuurnummer, vaste factuurregels (★-knoppen, met eenheid) en klanten (met btw verlegd) worden in het account gezet voordat de klant inlogt. Eenmalig nodig in Supabase: `supabase/admin_prepare.sql` uitvoeren (staat ook in `schema.sql`).

@@ -3107,7 +3107,8 @@ function vatRecheck(id){ const i = $(id); if(i && i._vst){ i._vst.textContent = 
 const vatIsBad = id => $(id) && $(id).dataset.vies === 'bad';
 /* gegevens van VIES invullen: lege velden automatisch, gevulde velden op verzoek */
 const VAT_FILL = {cVat:{name:'cName', addr:'cAddr', zip:'cZip', city:'cCity'}, ceVat:{name:'ceName', addr:'ceAddr', zip:'ceZip', city:'ceCity'},
-  pjVat:{name:'pjCust'}, sVat:{name:'sName', addr:'sAddr', zip:'sZip', city:'sCity'}};
+  pjVat:{name:'pjCust'}, sVat:{name:'sName', addr:'sAddr', zip:'sZip', city:'sCity'},
+  apVat:{name:'apName', addr:'apAddr', zip:'apZip', city:'apCity'}, apcVat:{name:'apcName', addr:'apcAddr', zip:'apcZip', city:'apcCity'}};
 function niceCase(t){
   return String(t || '').toLowerCase().replace(/(^|[\s\-'(\/])([\p{L}])/gu, (m, a, b) => a + b.toUpperCase())
     .replace(/\b(b\.?v\.?|n\.?v\.?|v\.?o\.?f\.?|c\.?v\.?)(?=\s|$)/gi, m => m.toUpperCase());
@@ -3955,7 +3956,9 @@ $('adList').addEventListener('click', e => {
     <div class="row"><button class="btn sec sm" id="agLink">Bağla</button><button class="btn sec sm" id="agUnlink">Ayır</button></div>
     <button class="btn ${g.active ? 'del' : ''}" id="agActive">${g.active ? 'Hesabı askıya al' : 'Hesabı etkinleştir'}</button>
     <button class="btn sec" id="agSave">Kaydet</button>
+    <button class="btn" id="agPrep">${esc(L3('Hesabı hazırla (firma, sabit satırlar, müşteriler)', 'Account klaarzetten (bedrijf, vaste regels, klanten)', 'Prepare account (company, fixed lines, customers)'))}</button>
     <button class="btn ghost" id="agClose">Kapat</button>`);
+  $('agPrep').addEventListener('click', () => { closeSheet(); adminPrepare(g); });
   const done = m => { toast(m); closeSheet(); renderAdmin(); };
   $('agClose').addEventListener('click', () => closeSheet());
   $('agSave').addEventListener('click', async () => {
@@ -3977,6 +3980,111 @@ $('adList').addEventListener('click', e => {
     const { error } = await sb.rpc('admin_unlink_user', {p_email:em}); if(error) return alert(error.message); done('Kullanıcı ayrıldı');
   });
 });
+
+/* ---------- Beheer: account klaarzetten (bedrijfsgegevens, vaste regels, klanten) ---------- */
+async function adminPrepare(g){
+  const T = (tr, nl, en) => esc(L3(tr, nl, en));
+  const { data, error } = await sb.rpc('admin_get_records', {p_garage:g.id, p_kinds:['settings','customer']});
+  if(error){ alert(L3('Yüklenemedi: ', 'Laden mislukt: ', 'Could not load: ') + error.message + (/admin_get_records/.test(error.message) ? '\n\nSupabase: admin_prepare.sql' : '')); return; }
+  const setRow = (data || []).find(r => r.kind === 'settings' && r.id === 'main');
+  const st = Object.assign({}, setRow ? setRow.data : {}), bouw = g.sector === 'bouw';
+  const custs = (data || []).filter(r => r.kind === 'customer' && r.data).map(r => r.data);
+  const changed = new Set();
+  let rows = (st.catalog || []).map(c => ({...c})), cEdit = null;
+  const v = x => esc(x == null ? '' : String(x));
+  const units = ['', ...UNITS.filter(u => u !== 'post')], uo = UNIT_OPT[LANG] || UNIT_OPT.tr;
+  const lastPrev = st.numFmt === 'plain' && parseInt(st.nextSeq) > 1 ? (st.numPre || '') + String(parseInt(st.nextSeq) - 1).padStart(parseInt(st.numPad) || 0, '0') : '';
+  showSheet(`<h2>${T('Hesabı hazırla', 'Account klaarzetten', 'Prepare account')}: ${esc(g.name)}</h2>
+    <div class="muted">${T('Kullanıcı ilk girişte bunları hazır bulur ve sonra kendisi değiştirebilir.', 'De gebruiker vindt dit klaar bij de eerste keer inloggen en kan het daarna zelf aanpassen.', 'The user finds this ready at first login and can change it later.')}</div>
+    <h3 style="margin:16px 0 4px">${T('Firma bilgileri', 'Bedrijfsgegevens', 'Company details')}</h3>
+    <label>${T('KDV numarası', 'Btw-nummer', 'VAT number')}</label><input id="apVat" value="${v(st.vat)}" placeholder="NL…B01" autocomplete="off">
+    <label>${T('Firma adı', 'Bedrijfsnaam', 'Company name')}</label><input id="apName" value="${v(st.name || g.name)}">
+    <label>${T('Adres', 'Adres', 'Address')}</label><input id="apAddr" value="${v(st.addr)}">
+    <div class="row"><div><label>${T('Posta kodu', 'Postcode', 'Postcode')}</label><input id="apZip" value="${v(st.zip)}" style="text-transform:uppercase"></div><div><label>${T('Şehir', 'Plaats', 'City')}</label><input id="apCity" value="${v(st.city)}"></div></div>
+    <div class="row"><div><label>${T('Telefon', 'Telefoon', 'Phone')}</label><input id="apPhone" value="${v(st.phone)}" inputmode="tel"></div><div><label>${T('E-posta', 'E-mail', 'Email')}</label><input id="apMail" value="${v(st.mail)}" type="email"></div></div>
+    <div class="row"><div><label>KvK</label><input id="apKvk" value="${v(st.kvk)}" inputmode="numeric"></div><div><label>IBAN</label><input id="apIban" value="${v(st.iban)}" style="text-transform:uppercase"></div></div>
+    <label>${T('Hesap sahibi (t.n.v.)', 'Ten name van', 'Account holder')}</label><input id="apIbanName" value="${v(st.ibanName)}" placeholder="${v(st.name || g.name)}">
+    <h3 style="margin:16px 0 4px">${T('Fatura numarası', 'Factuurnummer', 'Invoice number')}</h3>
+    <label>${T('Son fatura numarası', 'Laatste factuurnummer', 'Last invoice number')}</label><input id="apLast" value="${v(lastPrev)}" placeholder="Bijv. 2026-034 of 20261113" autocomplete="off">
+    <div class="muted" id="apLastInfo"></div>
+    <label>${T('Vade (gün)', 'Betalingstermijn (dagen)', 'Payment term (days)')}</label><input id="apTerm" type="number" inputmode="numeric" value="${v(st.term ?? 14)}">
+    <h3 style="margin:16px 0 4px">${T('Sabit fatura satırları', 'Vaste factuurregels', 'Fixed invoice lines')}</h3>
+    <div class="muted">${T('Faturada ★ düğmesi olarak görünür. Açıklama Hollandaca, fiyat KDV hariç.', 'Komen als ★-knop op de factuur. Omschrijving in het Nederlands, prijs excl. btw.', 'Shown as ★ buttons on the invoice. Description in Dutch, price excl. VAT.')}</div>
+    <div id="apRows"></div>
+    <button class="btn sec sm" id="apAddRow">+ ${T('Satır ekle', 'Regel toevoegen', 'Add line')}</button>
+    <h3 style="margin:16px 0 4px">${T('Müşteriler', 'Klanten', 'Customers')}</h3>
+    <div class="list" id="apCustList"></div>
+    <label>${T('KDV numarası', 'Btw-nummer', 'VAT number')}</label><input id="apcVat" placeholder="NL…B01" autocomplete="off">
+    <label>${T('Müşteri adı', 'Naam klant', 'Customer name')}</label><input id="apcName">
+    <label>${T('Adres', 'Adres', 'Address')}</label><input id="apcAddr">
+    <div class="row"><div><label>${T('Posta kodu', 'Postcode', 'Postcode')}</label><input id="apcZip" style="text-transform:uppercase"></div><div><label>${T('Şehir', 'Plaats', 'City')}</label><input id="apcCity"></div></div>
+    <div class="row"><div><label>${T('İlgili kişi', 'T.a.v.', 'Attn.')}</label><input id="apcContact"></div><div><label>${T('E-posta', 'E-mail', 'Email')}</label><input id="apcMail" type="email"></div></div>
+    ${bouw ? `<label class="check"><input type="checkbox" id="apcRev"><span>${T('KDV devri (btw verlegd)', 'Btw verlegd', 'VAT reverse charge')}</span></label>` : ''}
+    <button class="btn sec sm" id="apcAdd">${T('Müşteriyi listeye ekle', 'Klant aan lijst toevoegen', 'Add customer to list')}</button>
+    <div class="btns" style="margin-top:18px"><button class="btn" id="apSave">${T('Hepsini kaydet', 'Alles opslaan', 'Save all')}</button></div>
+    <button class="btn ghost" id="apClose">${T('Kapat', 'Sluiten', 'Close')}</button>`);
+  ['apVat', 'apcVat'].forEach(attachVat);
+  const drawRows = () => {
+    $('apRows').innerHTML = rows.map((r, i) => `<div class="card" style="padding:10px;margin:8px 0" data-r="${i}">
+      <input data-k="desc" value="${v(r.desc)}" placeholder="${T('Örn. Afmonteren van woningen', 'Bijv. Afmonteren van woningen', 'E.g. Afmonteren van woningen')}">
+      <div class="row" style="margin-top:6px">
+        <div><input data-k="px" inputmode="decimal" value="${num(r.px) ? v(String(r.px).replace('.', ',')) : ''}" placeholder="€ 0,00"></div>
+        <div><select data-k="unit">${units.filter(u => bouw || u === '' || u === r.unit).map(u => `<option value="${u}" ${(r.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
+        <div><select data-k="vat">${[21, 9, 0].map(x => `<option value="${x}" ${num(r.vat ?? 21) === x ? 'selected' : ''}>${x}%</option>`).join('')}</select></div>
+        <button class="rm" data-rm="${i}" aria-label="Sil" style="flex:0 0 auto">×</button>
+      </div></div>`).join('') || `<div class="muted" style="padding:6px 0">${T('Henüz satır yok.', 'Nog geen regels.', 'No lines yet.')}</div>`;
+  };
+  const readRows = () => document.querySelectorAll('#apRows [data-r]').forEach(el => { const r = rows[el.dataset.r]; el.querySelectorAll('[data-k]').forEach(f => { r[f.dataset.k] = f.value; }); });
+  const drawCusts = () => {
+    $('apCustList').innerHTML = custs.slice().sort((a, b) => a.name.localeCompare(b.name)).map(c => `<div class="it" data-c="${esc(c.id)}"><div class="main"><div class="t">${esc(c.name)}</div>
+      <div class="s">${esc([c.vat, c.city].filter(Boolean).join(' · '))}${c.reverse ? ' · btw verlegd' : ''}${changed.has(c.id) ? ' · ' + T('kaydedilecek', 'wordt opgeslagen', 'to be saved') : ''}</div></div></div>`).join('');
+  };
+  const clearCust = () => { cEdit = null; ['apcVat','apcName','apcAddr','apcZip','apcCity','apcContact','apcMail'].forEach(id => $(id).value = ''); if($('apcRev')) $('apcRev').checked = false; vatRecheck('apcVat');
+    $('apcAdd').textContent = L3('Müşteriyi listeye ekle', 'Klant aan lijst toevoegen', 'Add customer to list'); };
+  drawRows(); drawCusts();
+  const lastInfo = () => { const val = $('apLast').value.trim(), p = parseLastNo(val);
+    if(!val){ $('apLastInfo').textContent = ''; return; }
+    if(!p){ $('apLastInfo').textContent = L3('Numara anlaşılamadı', 'Nummer niet herkend', 'Number not recognised'); return; }
+    const tmp = Object.assign({}, DEF, st); applyLastNo(p, tmp);
+    const nx = tmp.numFmt === 'plain' ? (tmp.numPre || '') + String(tmp.nextSeq).padStart(parseInt(tmp.numPad) || 0, '0') : (tmp.numPre || '') + (tmp.seqYear < new Date().getFullYear() ? new Date().getFullYear() + (tmp.numSep ?? '-') + '1'.padStart(parseInt(tmp.numPad) || 4, '0') : tmp.seqYear + (tmp.numSep ?? '-') + String(tmp.nextSeq).padStart(parseInt(tmp.numPad) || 4, '0'));
+    $('apLastInfo').textContent = L3('Sıradaki fatura numarası: ', 'Volgende factuurnummer: ', 'Next invoice number: ') + nx; };
+  $('apLast').addEventListener('input', lastInfo); lastInfo();
+  $('apAddRow').addEventListener('click', () => { readRows(); rows.push({id:uid(), desc:'', px:'', vat:21, unit:'', fav:true}); drawRows(); const all = document.querySelectorAll('#apRows [data-k="desc"]'); if(all.length) all[all.length - 1].focus(); });
+  $('apRows').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(!b) return; readRows(); rows.splice(+b.dataset.rm, 1); drawRows(); });
+  $('apCustList').addEventListener('click', e => { const it = e.target.closest('[data-c]'); if(!it) return; const c = custs.find(x => x.id === it.dataset.c); if(!c) return; cEdit = c;
+    $('apcVat').value = c.vat || ''; $('apcName').value = c.name || ''; $('apcAddr').value = c.addr || ''; $('apcZip').value = c.zip || ''; $('apcCity').value = c.city || ''; $('apcContact').value = c.contact || ''; $('apcMail').value = c.mail || '';
+    if($('apcRev')) $('apcRev').checked = !!c.reverse; $('apcAdd').textContent = L3('Müşteriyi güncelle', 'Klant bijwerken', 'Update customer'); $('apcName').focus(); });
+  $('apcAdd').addEventListener('click', () => {
+    const name = $('apcName').value.trim(); if(!name){ alert(L3('Müşteri adını girin.', 'Vul de naam van de klant in.', 'Enter the customer name.')); return; }
+    const rev = !!($('apcRev') && $('apcRev').checked), vat = vatNorm($('apcVat').value);
+    if(rev && !vat){ alert(L3('KDV devri için müşterinin KDV numarasını girin.', 'Vul voor btw verlegd het btw-nummer van de klant in.', 'Enter the customer\'s VAT number for reverse charge.')); return; }
+    const dup = custs.find(x => x !== cEdit && sameName(x.name, name)); const c = cEdit || dup || {id:uid(), phone:'', iban:'', gpct:0};
+    Object.assign(c, {name, vat, addr:$('apcAddr').value.trim(), zip:$('apcZip').value.trim().toUpperCase(), city:$('apcCity').value.trim(), contact:$('apcContact').value.trim(), mail:$('apcMail').value.trim(), reverse:rev});
+    if(!custs.includes(c)) custs.push(c); changed.add(c.id); drawCusts(); clearCust();
+  });
+  $('apClose').addEventListener('click', () => closeSheet());
+  $('apSave').addEventListener('click', async () => {
+    readRows();
+    if($('apcName').value.trim() && !confirm(L3('Müşteri formu doldurulmuş ama listeye eklenmemiş. Yine de kaydedilsin mi?', 'Het klantformulier is ingevuld maar niet aan de lijst toegevoegd. Toch opslaan?', 'The customer form is filled in but not added. Save anyway?'))) return;
+    const lastVal = $('apLast').value.trim(), p = lastVal ? parseLastNo(lastVal) : null;
+    if(lastVal && !p){ alert(L3('Fatura numarası anlaşılamadı.', 'Factuurnummer niet herkend.', 'Invoice number not recognised.')); return; }
+    const cat = rows.filter(r => String(r.desc || '').trim()).map(r => ({id:r.id || uid(), desc:r.desc.trim(), px:r2(num(r.px)), vat:num(r.vat ?? 21), unit:r.unit || '', fav:true}));
+    const out = Object.assign({}, st, {name:$('apName').value.trim(), addr:$('apAddr').value.trim(), zip:$('apZip').value.trim().toUpperCase(), city:$('apCity').value.trim(),
+      phone:$('apPhone').value.trim(), mail:$('apMail').value.trim(), kvk:$('apKvk').value.trim(), vat:vatNorm($('apVat').value), iban:$('apIban').value.replace(/\s/g, '').toUpperCase(),
+      ibanName:$('apIbanName').value.trim(), term:parseInt($('apTerm').value) || 0, catalog:cat, sector:bouw ? 'bouw' : 'garage'});
+    if(!out.vatMode) out.vatMode = 'excl';
+    if(p){ applyLastNo(p, out); out.numSetup = true; }
+    const used = [...new Set(cat.map(c => c.unit).filter(Boolean))];
+    out.unitsOn = [...new Set([...(out.unitsOn || []), ...used.filter(u => UNITS_OPTIN.includes(u))])];
+    out.unitsOff = (out.unitsOff || []).filter(u => !used.includes(u));
+    const btn = $('apSave'); btn.disabled = true;
+    try {
+      let r = await sb.rpc('admin_put_record', {p_garage:g.id, p_kind:'settings', p_id:'main', p_data:out}); if(r.error) throw r.error;
+      for(const c of custs.filter(x => changed.has(x.id))){ r = await sb.rpc('admin_put_record', {p_garage:g.id, p_kind:'customer', p_id:c.id, p_data:c}); if(r.error) throw r.error; }
+      toast(L3('Hesap hazırlandı', 'Account klaargezet', 'Account prepared')); closeSheet(); renderAdmin();
+    } catch(e){ btn.disabled = false; alert(L3('Kaydedilemedi: ', 'Opslaan mislukt: ', 'Could not save: ') + e.message + (/admin_put_record/.test(e.message) ? '\n\nSupabase: admin_prepare.sql' : '')); }
+  });
+}
 
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
