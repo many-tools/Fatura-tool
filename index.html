@@ -503,6 +503,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <button class="btn sec" id="bCredit">Kredi faturası</button>
       <button class="btn sec" id="bPdf">PDF indir</button>
       <button class="btn sec" id="bCopy">Kopyala</button>
+      <button class="btn sec" id="bDraft">Taslak olarak kaydet (concept)</button>
       <button class="btn del" id="bDel">Sil</button>
     </div>
   </section>
@@ -1672,6 +1673,7 @@ Object.assign(I18N_NL_EXACT, {
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Uw tarieven (excl. btw), voor snel toevoegen op de factuur.",
   "Oda başı fiyat (€)":"Prijs per kamer (€)",
   "Faturada hızlı düğme olarak göster (★)":"Als snelknop op de factuur tonen (★)",
+  "Taslak olarak kaydet (concept)":"Opslaan als concept",
   "Günlük ücret (€)":"Dagtarief (€)",
   "m² fiyatı (€)":"Prijs per m² (€)",
   "Metre fiyatı (€)":"Prijs per meter (€)",
@@ -2307,6 +2309,7 @@ Object.assign(I18N_EN_EXACT, {
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Your rates (excl. VAT), for quick adding on the invoice.",
   "Oda başı fiyat (€)":"Price per room (€)",
   "Faturada hızlı düğme olarak göster (★)":"Show as quick button on the invoice (★)",
+  "Taslak olarak kaydet (concept)":"Save as draft",
   "Günlük ücret (€)":"Day rate (€)",
   "m² fiyatı (€)":"Price per m² (€)",
   "Metre fiyatı (€)":"Price per metre (€)",
@@ -2739,7 +2742,7 @@ function fillEditor(){
   $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
   $('paidBox').classList.toggle('hide', !cur.paid);
   $('fNotes').value = cur.notes;
-  $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit');
+  $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit'); $('bDraft').classList.toggle('hide', T === 'credit');
   $('priceMode').textContent = cur.vatMode === 'incl' ? 'Fiyatları KDV DAHİL girin.' : 'Fiyatları KDV HARİÇ girin.';
   $('custList').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
   $('cKeep').checked = true;
@@ -3085,7 +3088,7 @@ function saveCurrent(){
   const ex = db.customers.find(x => sameName(x.name, c.name));
   if(ex) Object.assign(ex, c); else if($('cKeep').checked) db.customers.push(Object.assign({id:uid()}, c));
   const idx = db.invoices.findIndex(i => i.id === cur.id);
-  const copy = JSON.parse(JSON.stringify(cur));
+  const copy = JSON.parse(JSON.stringify(cur)); delete copy._draftId;
   if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
   if(cur.hourIds) db.hours.forEach(h => { if(cur.hourIds.includes(h.id)){ h.inv = cur.number; h.invId = cur.id; } });
   if(!persist()) return false;
@@ -4981,6 +4984,7 @@ function openPlus(){
     {label:'İş emri', cls:'sec', fn:() => { closeSheet(); newDoc('order'); }},
     {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }},
     ...(BOUW() ? [{label:'Hızlı fatura (proje)', fn:() => { closeSheet(); quickInvoice(); }}, {label:'Teklif', cls:'sec', fn:() => { closeSheet(); newDoc('quote'); }}, ...(featOn('hours') ? [{label:'Saat / gün', cls:'sec', fn:() => { closeSheet(); show('hours'); setTimeout(() => $('hQty').focus(), 80); }}] : [])] : []),
+    ...(DRAFTS().length ? [{label:L3('Taslaktan', 'Uit concept', 'From draft') + ` (${DRAFTS().length})`, cls:'sec', fn:() => { closeSheet(); openDrafts(); }}] : []),
     {label:'Alış faturası', cls:'sec', fn:() => { closeSheet(); newBuy(); }},
     {label:'Müşteri', cls:'sec', fn:() => { closeSheet(); show('cust'); custForm(null); }},
   ]);
@@ -5563,6 +5567,46 @@ $('pWeek').addEventListener('input', () => { const v = $('pWeek').value.trim(); 
   if(!w){ $('pWeekInfo').textContent = L3('Hafta anlaşılamadı. Örnek: 41 veya 41-48', 'Week niet herkend. Voorbeeld: 41 of 41-48', 'Week not recognised. Example: 41 or 41-48'); return; }
   $('pFrom').value = w.from; $('pTo').value = w.to; $('pWeekInfo').textContent = weekInfoTxt(w.from, w.to); });
 $('pWeek').addEventListener('change', syncWeekFromDates);
+/* ---------- Concepten: factuur bewaren zonder nummer, later kopiëren en alleen regels aanpassen ---------- */
+const DRAFTS = () => (S().drafts = S().drafts || []);
+function draftTotal(inv){ try { return totals({...inv, lines:inv.lines.map(l => ({...l, qty:num(l.qty), price:num(l.price), disc:num(l.disc), vat:num(l.vat)}))}).total; } catch(e){ return 0; } }
+function saveDraft(){
+  readEditor(); syncLines();
+  const lines = cur.lines.filter(l => String(l.desc || '').trim() || num(l.price)).map(({src, ...l}) => l);
+  if(!cur.customer.name && !lines.length){ alert(L3('Önce müşteri veya satır girin.', 'Vul eerst een klant of een regel in.', 'Enter a customer or a line first.')); return; }
+  const ex = cur._draftId && DRAFTS().find(d => d.id === cur._draftId);
+  const def = ex ? ex.name : [cur.customer.name, cur.project && cur.project.name].filter(Boolean).join(' – ') || L3('Taslak', 'Concept', 'Draft');
+  const name = prompt(L3('Taslağın adı:', 'Naam van het concept:', 'Name of the draft:'), def); if(name === null) return;
+  const inv = JSON.parse(JSON.stringify({type:typ(cur), due:cur.due, customer:cur.customer, vehicle:{...cur.vehicle, km:''}, project:cur.project, reverse:cur.reverse, gpct:cur.gpct,
+    lines, notes:cur.notes, tdisc:cur.tdisc, tdt:cur.tdt, vatMode:cur.vatMode, method:cur.method, complaint:cur.complaint || ''}));
+  const d = ex || {id:uid()}; Object.assign(d, {name:name.trim() || def, saved:new Date().toISOString(), inv});
+  if(!ex) DRAFTS().push(d);
+  cur._draftId = d.id;
+  if(persist()) toast(L3('Taslak kaydedildi', 'Concept opgeslagen', 'Draft saved') + ': ' + d.name);
+}
+function openDraft(d){
+  const src = JSON.parse(JSON.stringify(d.inv));
+  cur = Object.assign(blankInvoice(), src, {lines:strLines(src.lines || []), _draftId:d.id});
+  cur.due = src.due ?? cur.due; fillEditor(); show('edit');
+  toast(L3('Taslaktan yeni belge — satırları değiştirip kaydedin', 'Nieuw document uit concept — pas de regels aan en sla op', 'New document from draft — edit lines and save'));
+}
+function openDrafts(){
+  const list = DRAFTS().slice().sort((a, b) => String(b.saved).localeCompare(String(a.saved)));
+  showSheet(`<h2>${esc(L3('Taslaklar', 'Concepten', 'Drafts'))}</h2>
+    <div class="muted">${esc(L3('Bir taslağa dokunun: müşteri, proje ve satırlar hazır gelir. Sadece değişeni düzeltip kaydedin; taslak saklanır.', 'Tik op een concept: klant, project en regels staan klaar. Pas alleen aan wat anders is en sla op; het concept blijft bewaard.', 'Tap a draft: customer, project and lines are filled in. Change what differs and save; the draft is kept.'))}</div>
+    <div class="list" id="drList">${list.map(d => `<div class="it" data-d="${d.id}"><div class="main"><div class="t">${esc(d.name)}</div>
+      <div class="s">${esc([d.inv.customer && d.inv.customer.name, (d.inv.lines || []).length + ' ' + L3('satır', 'regels', 'lines'), eur(draftTotal(d.inv))].filter(Boolean).join(' · '))}</div></div>
+      <button class="rm" data-drm="${d.id}" aria-label="Sil">×</button></div>`).join('') || `<div class="empty">${esc(L3('Henüz taslak yok. Faturada "Taslak olarak kaydet" seçin.', 'Nog geen concepten. Kies op een factuur "Opslaan als concept".', 'No drafts yet. Choose "Save as draft" on an invoice.'))}</div>`}</div>
+    <button class="btn ghost" id="drClose">${esc(L3('Kapat', 'Sluiten', 'Close'))}</button>`);
+  $('drClose').addEventListener('click', () => closeSheet());
+  $('drList').addEventListener('click', e => {
+    const rm = e.target.closest('[data-drm]');
+    if(rm){ const d = DRAFTS().find(x => x.id === rm.dataset.drm); if(d && confirm(L3(`"${d.name}" taslağı silinsin mi?`, `Concept "${d.name}" verwijderen?`, `Delete draft "${d.name}"?`))){ S().drafts = DRAFTS().filter(x => x !== d); persist(); openDrafts(); } return; }
+    const it = e.target.closest('[data-d]'); if(!it) return; const d = DRAFTS().find(x => x.id === it.dataset.d); if(d){ closeSheet(); openDraft(d); }
+  });
+}
+$('bDraft').addEventListener('click', saveDraft);
+
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
 window.newInvoice = newInvoice;

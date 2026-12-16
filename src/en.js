@@ -533,6 +533,7 @@ Object.assign(I18N_EN_EXACT, {
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Your rates (excl. VAT), for quick adding on the invoice.",
   "Oda başı fiyat (€)":"Price per room (€)",
   "Faturada hızlı düğme olarak göster (★)":"Show as quick button on the invoice (★)",
+  "Taslak olarak kaydet (concept)":"Save as draft",
   "Günlük ücret (€)":"Day rate (€)",
   "m² fiyatı (€)":"Price per m² (€)",
   "Metre fiyatı (€)":"Price per metre (€)",

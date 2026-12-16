@@ -284,6 +284,7 @@ Object.assign(I18N_NL_EXACT, {
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Uw tarieven (excl. btw), voor snel toevoegen op de factuur.",
   "Oda başı fiyat (€)":"Prijs per kamer (€)",
   "Faturada hızlı düğme olarak göster (★)":"Als snelknop op de factuur tonen (★)",
+  "Taslak olarak kaydet (concept)":"Opslaan als concept",
   "Günlük ücret (€)":"Dagtarief (€)",
   "m² fiyatı (€)":"Prijs per m² (€)",
   "Metre fiyatı (€)":"Prijs per meter (€)",
