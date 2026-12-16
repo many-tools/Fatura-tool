@@ -4054,8 +4054,9 @@ async function adminPrepare(g){
   $('apCustList').addEventListener('click', e => { const it = e.target.closest('[data-c]'); if(!it) return; const c = custs.find(x => x.id === it.dataset.c); if(!c) return; cEdit = c;
     $('apcVat').value = c.vat || ''; $('apcName').value = c.name || ''; $('apcAddr').value = c.addr || ''; $('apcZip').value = c.zip || ''; $('apcCity').value = c.city || ''; $('apcContact').value = c.contact || ''; $('apcMail').value = c.mail || '';
     if($('apcRev')) $('apcRev').checked = !!c.reverse; $('apcAdd').textContent = L3('Müşteriyi güncelle', 'Klant bijwerken', 'Update customer'); $('apcName').focus(); });
-  $('apcAdd').addEventListener('click', () => {
-    const name = $('apcName').value.trim(); if(!name){ alert(L3('Müşteri adını girin.', 'Vul de naam van de klant in.', 'Enter the customer name.')); return; }
+  $('apcAdd').addEventListener('click', async () => {
+    if(!$('apcName').value.trim() && $('apcVat').value.trim()){ $('apcAdd').disabled = true; try { await checkVatInput($('apcVat')); } finally { $('apcAdd').disabled = false; } }
+    const name = $('apcName').value.trim(); if(!name){ alert(L3('Müşteri adını girin (veya geçerli bir KDV numarası).', 'Vul de naam van de klant in (of een geldig btw-nummer, dan vult VIES de naam in).', 'Enter the customer name (or a valid VAT number).')); $('apcName').focus(); return; }
     const rev = !!($('apcRev') && $('apcRev').checked), vat = vatNorm($('apcVat').value);
     if(rev && !vat){ alert(L3('KDV devri için müşterinin KDV numarasını girin.', 'Vul voor btw verlegd het btw-nummer van de klant in.', 'Enter the customer\'s VAT number for reverse charge.')); return; }
     const dup = custs.find(x => x !== cEdit && sameName(x.name, name)); const c = cEdit || dup || {id:uid(), phone:'', iban:'', gpct:0};
