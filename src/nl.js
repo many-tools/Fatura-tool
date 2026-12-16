@@ -281,6 +281,8 @@ Object.assign(I18N_NL_EXACT, {
   "İnşaat / ZZP":"Bouw / zzp",
   "İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.":"In de bouwmodus: project in plaats van voertuig, urenregistratie, prijzen per m² / meter / dag, btw verlegd en G-rekening.",
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Uw tarieven (excl. btw), voor snel toevoegen op de factuur.",
+  "Oda başı fiyat (€)":"Prijs per kamer (€)",
+  "Faturada hızlı düğme olarak göster (★)":"Als snelknop op de factuur tonen (★)",
   "Günlük ücret (€)":"Dagtarief (€)",
   "m² fiyatı (€)":"Prijs per m² (€)",
   "Metre fiyatı (€)":"Prijs per meter (€)",

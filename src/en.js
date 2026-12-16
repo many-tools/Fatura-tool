@@ -530,6 +530,8 @@ Object.assign(I18N_EN_EXACT, {
   "İnşaat / ZZP":"Construction / freelancer",
   "İnşaat modunda: araç yerine proje, saat kaydı, m² / metre / gün fiyatları, KDV devri (btw verlegd) ve G-hesabı.":"Construction mode: project instead of vehicle, time tracking, prices per m² / metre / day, VAT reverse charge and G account.",
   "Fiyatlarınız (KDV hariç). Faturada hızlı ekleme için.":"Your rates (excl. VAT), for quick adding on the invoice.",
+  "Oda başı fiyat (€)":"Price per room (€)",
+  "Faturada hızlı düğme olarak göster (★)":"Show as quick button on the invoice (★)",
   "Günlük ücret (€)":"Day rate (€)",
   "m² fiyatı (€)":"Price per m² (€)",
   "Metre fiyatı (€)":"Price per metre (€)",

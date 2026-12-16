@@ -838,6 +838,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
           <div data-u="st"><label>Adet fiyatı (€)</label><input id="sRst" inputmode="decimal"></div>
           <div data-u="km"><label>Km ücreti (€)</label><input id="sRkm" inputmode="decimal"></div>
         </div>
+        <div class="row"><div data-u="kamer"><label>Oda başı fiyat (€)</label><input id="sRkamer" inputmode="decimal"></div><div></div><div></div></div>
         <div class="f-gacc"><label>G-hesabı IBAN (G-rekening, isteğe bağlı)</label><input id="sGIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase"></div>
       </div>
       <div class="row">
@@ -879,6 +880,10 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="row">
         <div><label id="kPriceLbl">Fiyat €</label><input id="kPrice" inputmode="decimal"></div>
         <div><label>KDV</label><select id="kVat"><option value="21">21%</option><option value="9">9%</option><option value="0">0%</option></select></div>
+      </div>
+      <div class="bouw-only">
+        <div class="row"><div><label>Birim</label><select id="kUnit"></select></div><div></div></div>
+        <label class="check"><input type="checkbox" id="kFav"><span>Faturada hızlı düğme olarak göster (★)</span></label>
       </div>
       <div class="btns"><button class="btn" id="kSave">Listeye kaydet</button><button class="btn sec hide" id="kCancel">Vazgeç</button></div>
     </div>
@@ -1075,14 +1080,15 @@ const nlDate = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); retu
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200); }
 const L3 = (tr, nl, en) => LANG === 'nl' ? nl : LANG === 'en' ? en : tr;
-const UNITS = ['uur','dag','m2','m1','m3','st','km','post'];
-const UNIT_NL = {uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'st.', km:'km', post:'post'};
-const UNIT_UI = {tr:{uur:'saat', dag:'gün', m2:'m²', m1:'metre', m3:'m³', st:'adet', km:'km', post:'götürü'},
-  nl:{uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'stuks', km:'km', post:'post'},
-  en:{uur:'hours', dag:'days', m2:'m²', m1:'m', m3:'m³', st:'pcs', km:'km', post:'lump sum'}};
-const UNIT_OPT = {tr:{'':'—', uur:'saat', dag:'gün', m2:'m²', m1:'metre (m¹)', m3:'m³', st:'adet', km:'km', post:'götürü (post)'},
-  nl:{'':'—', uur:'uur', dag:'dag', m2:'m²', m1:'strekkende meter (m¹)', m3:'m³', st:'stuks', km:'km', post:'post (vaste prijs)'},
-  en:{'':'—', uur:'hours', dag:'days', m2:'m²', m1:'linear metre (m¹)', m3:'m³', st:'pieces', km:'km', post:'lump sum'}};
+const UNITS = ['uur','dag','m2','m1','m3','st','kamer','km','post'];
+const UNITS_OPTIN = ['kamer'];
+const UNIT_NL = {uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'st.', kamer:'kamer', km:'km', post:'post'};
+const UNIT_UI = {tr:{uur:'saat', dag:'gün', m2:'m²', m1:'metre', m3:'m³', st:'adet', kamer:'oda', km:'km', post:'götürü'},
+  nl:{uur:'uur', dag:'dag', m2:'m²', m1:'m¹', m3:'m³', st:'stuks', kamer:'kamers', km:'km', post:'post'},
+  en:{uur:'hours', dag:'days', m2:'m²', m1:'m', m3:'m³', st:'pcs', kamer:'rooms', km:'km', post:'lump sum'}};
+const UNIT_OPT = {tr:{'':'—', uur:'saat', dag:'gün', m2:'m²', m1:'metre (m¹)', m3:'m³', st:'adet', kamer:'oda (kamer)', km:'km', post:'götürü (post)'},
+  nl:{'':'—', uur:'uur', dag:'dag', m2:'m²', m1:'strekkende meter (m¹)', m3:'m³', st:'stuks', kamer:'kamer', km:'km', post:'post (vaste prijs)'},
+  en:{'':'—', uur:'hours', dag:'days', m2:'m²', m1:'linear metre (m¹)', m3:'m³', st:'pieces', kamer:'rooms', km:'km', post:'lump sum'}};
 const unitUi = u => u ? (UNIT_UI[LANG] || UNIT_UI.tr)[u] || u : '';
 const rateOf = u => u === 'uur' ? num(S().rate) : num((S().rates || {})[u]);
 const METHOD_NL = {pin:'pin', contant:'contant', overboeking:'bankoverschrijving', incasso:'automatische incasso'};
@@ -1442,7 +1448,7 @@ const TRADES = {
   schilder:{l:['Boyacı','Schilder','Painter'], it:[['İç boya','Schilderwerk binnen','m2'], ['Dış boya','Schilderwerk buiten','m2'], ['Kasa / pencere boyama','Kozijnen schilderen','st'], ['Latex püskürtme','Latex spuiten','m2'], ['Duvar kağıdı','Behangen','m2'], ['Çürük tamiri','Houtrot herstellen','st'], ['Cam takma','Glas zetten','st']]},
   metsel:{l:['Duvarcı','Metselaar','Bricklayer'], it:[['Tuğla duvar','Metselwerk','m2'], ['Cephe derzi','Voegwerk gevel','m2'], ['Gazbeton / kireç taşı','Lijmwerk kalkzandsteen','m2'], ['Temel','Funderingswerk','m1'], ['Beton dökme','Betonwerk storten','m3'], ['Cephe temizliği','Gevel reinigen','m2']]},
   install:{l:['Tesisatçı','Installateur / loodgieter','Plumber'], it:[['Su tesisatı','Leidingwerk water','m1'], ['Gider','Afvoer aanleggen','m1'], ['Vitrifiye montajı','Sanitair plaatsen','st'], ['Kombi','CV-ketel plaatsen','st'], ['Radyatör','Radiator plaatsen','st'], ['Yerden ısıtma','Vloerverwarming aanleggen','m2']]},
-  elek:{l:['Elektrikçi','Elektricien','Electrician'], it:[['Sigorta grubu','Groep aanleggen','st'], ['Priz','Wandcontactdoos plaatsen','st'], ['Lamba noktası','Lichtpunt plaatsen','st'], ['Kablo çekme','Bekabeling trekken','m1'], ['Sigorta kutusu','Meterkast vernieuwen','post'], ['Şarj istasyonu','Laadpaal plaatsen','st']]},
+  elek:{l:['Elektrikçi','Elektricien','Electrician'], it:[['Sigorta grubu','Groep aanleggen','st'], ['Priz','Wandcontactdoos plaatsen','st'], ['Lamba noktası','Lichtpunt plaatsen','st'], ['Kablo çekme','Bekabeling trekken','m1'], ['Sigorta kutusu','Meterkast vernieuwen','post'], ['Şarj istasyonu','Laadpaal plaatsen','st'], ['Daire bitirme montajı (oda)','Afmonteren van woningen','kamer'], ['Sigorta kutusu takma (oda)','Plaatsen van groepenkasten','kamer'], ['Sigorta kutusu takma','Groepenkast plaatsen','st']]},
   dak:{l:['Çatıcı','Dakdekker','Roofer'], it:[['Bitüm kaplama','Bitumen dakbedekking','m2'], ['Kiremit','Dakpannen leggen','m2'], ['Oluk','Dakgoot vervangen','m1'], ['Çatı yalıtımı','Dakisolatie','m2'], ['Kurşun / çinko','Lood- en zinkwerk','m1']]},
   straat:{l:['Kaldırımcı / hafriyat','Stratenmaker / grondwerk','Paving / groundwork'], it:[['Kaldırım döşeme','Bestrating leggen','m2'], ['Bordür','Opsluitbanden zetten','m1'], ['Kazı','Grondwerk / uitgraven','m3'], ['Kum','Zand aanvoeren en verwerken','m3'], ['Bahçe yükseltme','Tuin ophogen','m2']]},
   sloop:{l:['Yıkım','Sloopwerk','Demolition'], it:[['Yıkım işçiliği','Sloopwerk','uur'], ['Oda boşaltma','Strippen ruimte','m2'], ['Duvar yıkma','Wand slopen','m2'], ['Moloz atma','Afvoer puin','m3']]},
@@ -1450,13 +1456,14 @@ const TRADES = {
 const FEATS = {termijn:['Hakediş (termijn)','Termijnen','Instalments'], meer:['Ek / eksik iş','Meer- en minderwerk','Extra / less work'], mat:['Malzeme','Materiaal','Materials'],
   reis:['Yol masrafı','Reiskosten','Travel costs'], huur:['Makine kirası','Huur materieel','Equipment hire'], afval:['Moloz / konteyner','Afvoer / container','Waste / skip'],
   hours:['Saat kaydı','Urenregistratie','Time tracking'], gacc:['G-hesabı','G-rekening','G account']};
-const unitOn = u => !BOUW() || !(S().unitsOff || []).includes(u);
+const unitOn = u => UNITS_OPTIN.includes(u) ? BOUW() && (S().unitsOn || []).includes(u) : !BOUW() || !(S().unitsOff || []).includes(u);
 const featOn = k => !BOUW() || !(S().featOff || []).includes(k);
 const UNITS_ON = () => UNITS.filter(unitOn);
 const L3a = a => L3(a[0], a[1], a[2]);
 function quickB(){
   const out = [], tr = (S().trades || []).filter(t => TRADES[t]), seen = new Set();
   const add = q => { const k = q[1] + '|' + (q[3] || ''); if(seen.has(k)) return; seen.add(k); out.push(q); };
+  S().catalog.filter(c => c.fav).slice().sort((a, b) => a.desc.localeCompare(b.desc)).forEach(c => { const q = ['★ ' + c.desc, c.desc, null, c.unit || '']; q.cat = c; add(q); });
   if(unitOn('uur')) add(['İşçilik (saat)', 'Arbeidsloon', 'uur', 'uur']);
   if(unitOn('dag')) add(['Günlük ücret', 'Dagloon', 'dag', 'dag']);
   tr.forEach(t => TRADES[t].it.forEach(([lt, nl, u]) => { if(unitOn(u)) add([lt, nl, u === 'post' ? null : u, u]); }));
@@ -1480,12 +1487,14 @@ function renderOpts(){
 function applyOpts(){
   document.querySelectorAll('[data-u]').forEach(d => d.classList.toggle('hide', !unitOn(d.dataset.u)));
   Object.keys(FEATS).forEach(k => document.body.classList.toggle('nof-' + k, !featOn(k)));
+  kUnitOpts($('kUnit').value);
 }
 function toggleIn(arr, v){ const i = arr.indexOf(v); if(i >= 0) arr.splice(i, 1); else arr.push(v); return arr; }
 ['optTrades','optUnits','optFeat'].forEach(id => $(id).addEventListener('click', e => {
   const b = e.target.closest('.chip'); if(!b) return; const s = S();
   if(b.dataset.tr) s.trades = toggleIn(s.trades || [], b.dataset.tr);
-  if(b.dataset.un){ const off = toggleIn(s.unitsOff || [], b.dataset.un); if(off.length >= UNITS.length){ alert(L3('En az bir fiyat türü açık kalmalı.', 'Minstens één tariefsoort moet aan blijven.', 'At least one rate type must stay on.')); off.pop(); } s.unitsOff = off; }
+  if(b.dataset.un && UNITS_OPTIN.includes(b.dataset.un)) s.unitsOn = toggleIn(s.unitsOn || [], b.dataset.un);
+  else if(b.dataset.un){ const off = toggleIn(s.unitsOff || [], b.dataset.un); if(off.length >= UNITS.length - UNITS_OPTIN.length){ alert(L3('En az bir fiyat türü açık kalmalı.', 'Minstens één tariefsoort moet aan blijven.', 'At least one rate type must stay on.')); off.pop(); } s.unitsOff = off; }
   if(b.dataset.ft) s.featOff = toggleIn(s.featOff || [], b.dataset.ft);
   if(persist()){ renderOpts(); applyOpts(); toast(L3('Kaydedildi', 'Opgeslagen', 'Saved')); }
 }));
@@ -1506,7 +1515,7 @@ function addLine(line){
 }
 $('catSel').addEventListener('change', () => {
   const c = S().catalog.find(x => x.id === $('catSel').value); $('catSel').value = ''; if(!c) return;
-  const i = addLine({desc:c.desc, qty:1, price:String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','), vat:c.vat, disc:'', dt:'pct'});
+  const i = addLine({desc:c.desc, qty:1, unit:c.unit || '', price:String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','), vat:c.vat, disc:'', dt:'pct'});
   openLineSheet(i);
 });
 function renderQuick(){
@@ -1516,6 +1525,8 @@ $('quick').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if(!b) return; const q = QUICK()[b.dataset.i];
   syncLines();
   if(q[1] === '*termijn'){ openTermijn(); return; }
+  if(q.cat){ const c = q.cat, i = addLine({desc:c.desc, qty:1, unit:c.unit || '', price:String(toMode(c.px, c.vat, cur.vatMode)).replace('.', ','), vat:c.vat, disc:'', dt:'pct'});
+    openLineSheet(i); setTimeout(() => { if($('lsQty')){ $('lsQty').focus(); $('lsQty').select(); } }, 80); return; }
   let price = '';
   if(q[2]){ const rate = rateOf(q[2]); if(rate) price = cur.vatMode === 'incl' && !$('cRev').checked ? r2(rate * (1 + S().defVat/100)) : rate; }
   const empty = cur.lines.findIndex(l => !l.desc && !num(l.price));
@@ -1577,8 +1588,9 @@ $('lines').addEventListener('click', e => {
     if(!l.desc.trim()){ alert('Önce bir açıklama yazın.'); return; }
     const cat = S().catalog, px = fromMode(num(l.price), num(l.vat), cur.vatMode);
     const ex = cat.find(x => x.desc.toLowerCase() === l.desc.trim().toLowerCase());
-    if(ex) Object.assign(ex, {px, vat:num(l.vat)}); else cat.push({id:uid(), desc:l.desc.trim(), px, vat:num(l.vat)});
-    persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi'); return;
+    const extra = BOUW() ? {unit:l.unit || '', fav:true} : {};
+    if(ex) Object.assign(ex, {px, vat:num(l.vat)}, extra); else cat.push(Object.assign({id:uid(), desc:l.desc.trim(), px, vat:num(l.vat)}, extra));
+    persist(); renderCatSel(); renderQuick(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi'); return;
   }
   const b = e.target.closest('[data-del]'); if(!b) return;
   syncLines(); cur.lines.splice(+b.dataset.del, 1);
@@ -1739,9 +1751,9 @@ function renderSet(){
   $('sectorCard').classList.toggle('hide', !!(CLOUD || PRESET));
   [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
   const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
-  $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km);
+  $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km); $('sRkamer').value = fx(rt.kamer);
   $('sGIban').value = s.gIban || '';
-  renderCatView();
+  renderCatView(); if(!catEdit) catReset();
   $('sLang').value = LANG;
   $('accCard').classList.toggle('hide', !cloudOn); $('demoCard').classList.toggle('hide', !!CLOUD);
   if(cloudOn){ $('accInfo').textContent = `${cloud.email} · ${cloud.garage_name || ''} · ${PLAN_LBL[cloud.plan] || 'Basis'}`; showSyncInfo(); }
@@ -1767,7 +1779,7 @@ $('sSave').addEventListener('click', () => {
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
   s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value; s.kor = $('sKor').checked;
-  s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value)};
+  s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value), kamer:num($('sRkamer').value)};
   s.gIban = $('sGIban').value.replace(/\s/g, '').toUpperCase();
   const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
   if(persist()){ renderHeader(); renderSet(); toast('Ayarlar kaydedildi'); }
@@ -1788,25 +1800,27 @@ function renderCatView(){
   const s = S();
   $('kPriceLbl').textContent = s.vatMode === 'incl' ? 'Fiyat € (KDV dahil)' : 'Fiyat € (KDV hariç)';
   $('catView').innerHTML = s.catalog.length ? s.catalog.slice().sort((a,b) => a.desc.localeCompare(b.desc)).map(c =>
-    `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${esc(c.desc)}</div><div class="s">${eur(toMode(c.px, c.vat, s.vatMode))} · KDV ${c.vat}%</div></div><button class="rm" data-rm="${c.id}" aria-label="Sil">×</button></div>`).join('')
+    `<div class="it" data-id="${c.id}"><div class="main"><div class="t">${c.fav && BOUW() ? '★ ' : ''}${esc(c.desc)}</div><div class="s">${eur(toMode(c.px, c.vat, s.vatMode))}${c.unit ? ' / ' + esc(unitUi(c.unit)) : ''} · KDV ${c.vat}%</div></div><button class="rm" data-rm="${c.id}" aria-label="Sil">×</button></div>`).join('')
     : '<div class="muted" style="padding:8px 0">Liste boş.</div>';
 }
-function catReset(){ catEdit = null; $('kDesc').value = ''; $('kPrice').value = ''; $('kVat').value = String(S().defVat); $('kSave').textContent = 'Listeye kaydet'; $('kCancel').classList.add('hide'); }
+function kUnitOpts(sel){ const uo = UNIT_OPT[LANG] || UNIT_OPT.tr; $('kUnit').innerHTML = ['', ...UNITS.filter(u => u !== 'post' && (unitOn(u) || u === sel))].map(u => `<option value="${u}">${esc(uo[u])}</option>`).join(''); $('kUnit').value = sel || ''; }
+function catReset(){ catEdit = null; $('kDesc').value = ''; $('kPrice').value = ''; $('kVat').value = String(S().defVat); kUnitOpts(''); $('kFav').checked = BOUW(); $('kSave').textContent = 'Listeye kaydet'; $('kCancel').classList.add('hide'); }
 $('catView').addEventListener('click', e => {
   const s = S(), rm = e.target.closest('[data-rm]');
   if(rm){ const c = s.catalog.find(x => x.id === rm.dataset.rm); if(c && confirm(`"${c.desc}" listeden silinsin mi?`)){ s.catalog = s.catalog.filter(x => x !== c); persist(); renderCatView(); catReset(); } return; }
   const it = e.target.closest('.it'); if(!it) return;
   catEdit = s.catalog.find(x => x.id === it.dataset.id); if(!catEdit) return;
-  $('kDesc').value = catEdit.desc; $('kPrice').value = String(toMode(catEdit.px, catEdit.vat, s.vatMode)).replace('.', ','); $('kVat').value = String(catEdit.vat);
+  $('kDesc').value = catEdit.desc; $('kPrice').value = String(toMode(catEdit.px, catEdit.vat, s.vatMode)).replace('.', ','); $('kVat').value = String(catEdit.vat); kUnitOpts(catEdit.unit || ''); $('kFav').checked = !!catEdit.fav;
   $('kSave').textContent = 'Güncelle'; $('kCancel').classList.remove('hide'); $('kDesc').focus();
 });
 $('kCancel').addEventListener('click', catReset);
 $('kSave').addEventListener('click', () => {
   const s = S(), desc = $('kDesc').value.trim(); if(!desc){ alert('Açıklama girin.'); return; }
   const vat = num($('kVat').value), px = fromMode(num($('kPrice').value), vat, s.vatMode);
-  if(catEdit) Object.assign(catEdit, {desc, px, vat});
-  else { const ex = s.catalog.find(x => x.desc.toLowerCase() === desc.toLowerCase()); if(ex) Object.assign(ex, {px, vat}); else s.catalog.push({id:uid(), desc, px, vat}); }
-  persist(); renderCatView(); catReset(); toast('Liste kaydedildi');
+  const extra = BOUW() ? {unit:$('kUnit').value, fav:$('kFav').checked} : {};
+  if(catEdit) Object.assign(catEdit, {desc, px, vat}, extra);
+  else { const ex = s.catalog.find(x => x.desc.toLowerCase() === desc.toLowerCase()); if(ex) Object.assign(ex, {px, vat}, extra); else s.catalog.push(Object.assign({id:uid(), desc, px, vat}, extra)); }
+  persist(); renderCatView(); catReset(); if(typeof renderQuick === 'function') renderQuick(); toast('Liste kaydedildi');
 });
 $('sLogoDel').addEventListener('click', () => { S().logo = ''; persist(); renderSet(); });
 
@@ -3578,8 +3592,8 @@ function openPicker(title, items, onPick, emptyMsg){
 }
 $('addCat').addEventListener('click', () => {
   const cat = S().catalog.slice().sort((a, b) => a.desc.localeCompare(b.desc)).map(c => ({kind:'cat', id:c.id, label:c.desc, right:eur(toMode(c.px, c.vat, cur.vatMode))}));
-  const quick = QUICK().map((q, k) => ({kind:'quick', k, label:q[1][0] === '*' ? L3('Hakediş (taksit)', 'Termijn (deel van aanneemsom)', 'Instalment (part of contract sum)') : q[1], sub:LANG === 'tr' && q[1][0] !== '*' ? q[0] : '',
-    right:q[2] && rateOf(q[2]) ? eur(rateOf(q[2])) + ' / ' + unitUi(q[2]).replace(/^(saat|hours|days)$/, m => ({saat:'saat', hours:'hour', days:'day'})[m]) : ''}));
+  const quick = QUICK().map((q, k) => q.cat ? null : ({kind:'quick', k, label:q[1][0] === '*' ? L3('Hakediş (taksit)', 'Termijn (deel van aanneemsom)', 'Instalment (part of contract sum)') : q[1], sub:LANG === 'tr' && q[1][0] !== '*' ? q[0] : '',
+    right:q[2] && rateOf(q[2]) ? eur(rateOf(q[2])) + ' / ' + unitUi(q[2]).replace(/^(saat|hours|days)$/, m => ({saat:'saat', hours:'hour', days:'day'})[m]) : ''})).filter(Boolean);
   openPicker('Listeden ekle', [...cat, ...quick], x => {
     if(x.kind === 'cat'){ $('catSel').value = x.id; $('catSel').dispatchEvent(new Event('change')); }
     else { const b = $('quick').querySelector(`[data-i="${x.k}"]`); if(b) b.click(); }
@@ -3628,8 +3642,9 @@ function openLineSheet(i, isNew, selDesc){
     const t = read(); if(!t.desc.trim()){ alert('Önce bir açıklama yazın.'); return; }
     const cat = S().catalog, px = fromMode(num(t.price), num(t.vat), cur.vatMode);
     const ex = cat.find(x => x.desc.toLowerCase() === t.desc.trim().toLowerCase());
-    if(ex) Object.assign(ex, {px, vat:num(t.vat)}); else cat.push({id:uid(), desc:t.desc.trim(), px, vat:num(t.vat)});
-    persist(); renderCatSel(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi');
+    const extra = BOUW() ? {unit:t.unit || '', fav:true} : {};
+    if(ex) Object.assign(ex, {px, vat:num(t.vat)}, extra); else cat.push(Object.assign({id:uid(), desc:t.desc.trim(), px, vat:num(t.vat)}, extra));
+    persist(); renderCatSel(); renderQuick(); toast(ex ? 'Listede güncellendi' : 'Listeye eklendi');
   });
   setTimeout(() => { if(selDesc && $('lsDesc')){ $('lsDesc').focus(); $('lsDesc').select(); return; } const f = !String(l.desc || '').trim() ? $('lsDesc') : !num(l.price) ? $('lsPrice') : null; if(f) f.focus(); }, 60);
 }
