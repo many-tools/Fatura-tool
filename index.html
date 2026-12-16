@@ -185,7 +185,8 @@ body.nof-hours .f-hours{display:none!important}body.nof-gacc .f-gacc{display:non
 /* Paneel onderaan */
 .sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center}
 .sheet-bg{position:absolute;inset:0;background:rgba(20,25,30,.42)}
-.sheet-box{position:relative;background:var(--surface);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:10px 16px calc(16px + var(--safeb));display:flex;flex-direction:column;gap:8px;animation:up .22s ease-out}
+.sheet-box{position:relative;background:var(--surface);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:10px 16px calc(16px + var(--safeb));display:flex;flex-direction:column;gap:8px;animation:up .22s ease-out;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain}
+.sheet-box>*{flex-shrink:0}
 .sheet-box::before{content:"";width:38px;height:4px;border-radius:2px;background:var(--rule);align-self:center;margin-bottom:6px}
 .sheet-box h2{font-size:18px;font-weight:600;margin:0 0 2px}
 @keyframes up{from{transform:translateY(24px);opacity:.4}}
@@ -5017,7 +5018,7 @@ $('bMore').addEventListener('click', () => {
 
 /* algemeen paneel met eigen inhoud */
 function showSheet(html, onClose){
-  $('sheetBox').innerHTML = html; sheetOnClose = onClose || null; $('sheet').classList.remove('hide');
+  $('sheetBox').innerHTML = html; sheetOnClose = onClose || null; $('sheet').classList.remove('hide'); $('sheetBox').scrollTop = 0;
 }
 const _closeSheet = closeSheet;
 closeSheet = function(){ const f = sheetOnClose; sheetOnClose = null; _closeSheet(); if(f) f(); };
