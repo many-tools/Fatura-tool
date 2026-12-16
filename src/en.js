@@ -516,6 +516,7 @@ Object.assign(I18N_EN_EXACT, {
   "İş adresi (werkadres)":"Site address (werkadres)",
   "Müşterinin referansı / sipariş no":"Customer reference / PO number",
   "Dönem başı":"Period from",
+  "Hafta numarası (örn. 41 veya 41-48)":"Week number (e.g. 41 or 41-48)",
   "Dönem sonu":"Period to",
   "Proje (hangi iş için, isteğe bağlı)":"Project (which job, optional)",
   "Saat / gün gir":"Log hours / days",

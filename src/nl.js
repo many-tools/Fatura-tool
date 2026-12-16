@@ -267,6 +267,7 @@ Object.assign(I18N_NL_EXACT, {
   "İş adresi (werkadres)":"Werkadres",
   "Müşterinin referansı / sipariş no":"Referentie / ordernummer klant",
   "Dönem başı":"Periode van",
+  "Hafta numarası (örn. 41 veya 41-48)":"Weeknummer (bijv. 41 of 41-48)",
   "Dönem sonu":"Periode t/m",
   "Proje (hangi iş için, isteğe bağlı)":"Project (voor welk werk, optioneel)",
   "Saat / gün gir":"Uren / dagen invoeren",
