@@ -2979,7 +2979,7 @@ function renderLines(){
     const d = lineDisc(l); if(d) sub.push(`İndirim ${l.dt === 'eur' ? eur(d) : nnum(num(l.disc)) + '%'}`);
     if(num(l.vat) !== num(S().defVat) && !(BOUW() && $('cRev').checked)) sub.push(`KDV ${num(l.vat)}%`);
     const pr = profitText(l);
-    return `<button class="lrow" data-li="${i}"><span class="q">${nnum(num(l.qty))}</span><span class="d">${esc(l.desc || '—')}${sub.length || pr ? `<small>${esc(sub.join(' · '))}${sub.length && pr ? ' · ' : ''}${pr}</small>` : ''}</span><span class="p num">${eur(lineAmt(l))}</span></button>`;
+    return `<button class="lrow" data-li="${i}"><span class="q">${nnum(num(l.qty))}</span><span class="d">${esc(l.desc || '—')}${String(l.note || '').trim() ? `<small>${esc(String(l.note).trim().split(/\n+/).join(' · '))}</small>` : ''}${sub.length || pr ? `<small>${esc(sub.join(' · '))}${sub.length && pr ? ' · ' : ''}${pr}</small>` : ''}</span><span class="p num">${eur(lineAmt(l))}</span></button>`;
   }).join('');
   $('lines').innerHTML = rows || `<div class="lempty">Henüz kalem yok. Aşağıdan ekleyin.</div>`;
   renderTotals();
@@ -3062,7 +3062,7 @@ function saveCurrent(){
   if(!validate()){ if(!cur.customer.name){ custOpen = true; renderCustSum(); } renderLines(); return false; }
   if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); renderLines(); return false; }
   cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
-    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; if(l.unit) o.unit = l.unit; return o; });
+    if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; if(l.unit) o.unit = l.unit; if(String(l.note || '').trim()) o.note = String(l.note).trim(); return o; });
   if(!cur.number) cur.number = numberFor(cur, true);
   if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
   if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
@@ -3408,12 +3408,15 @@ function makePdf(inv){
   head();
   inv.lines.forEach((l, i) => {
     font('normal', 9.8);
-    const d = doc.splitTextToSize(l.desc, X.w), h = Math.max(1, d.length) * 4.6 + 3.2;
+    const d = doc.splitTextToSize(l.desc, X.w);
+    font('normal', 8.4); const nt = String(l.note || '').trim() ? doc.splitTextToSize(String(l.note).trim(), X.w) : []; font('normal', 9.8);
+    const h = Math.max(1, d.length) * 4.6 + nt.length * 3.8 + (nt.length ? 0.6 : 0) + 3.2;
     if(y + h > footerY - 8){ doc.addPage(); y = M; head(); }
     if(LAY === 'minimaal'){ if(i > 0){ doc.setDrawColor(228,231,235); doc.setLineWidth(0.2); doc.line(M, y, R, y); } }
     else if(i % 2 === 1){ doc.setFillColor(...(LAY === 'modern' ? tint : [246,248,251])); doc.rect(M, y, R - M, h, 'F'); }
     font('normal', 9.8);
     doc.text(d, X.desc, y + 4.8);
+    if(nt.length){ font('normal', 8.4, grey); doc.text(nt, X.desc, y + 4.8 + d.length * 4.6 - 0.4); font('normal', 9.8); }
     doc.text(nnum(l.qty) + (l.unit ? ' ' + (UNIT_NL[l.unit] || l.unit) : ''), X.qty, y + 4.8, {align:'right'});
     doc.text(eur(l.price), X.price, y + 4.8, {align:'right'});
     if(!noVat) doc.text(l.vat + '%', X.vat, y + 4.8, {align:'right'});
@@ -5051,6 +5054,7 @@ function openLineSheet(i, isNew, selDesc){
   const v = x => num(x) ? esc(String(x).replace('.', ',')) : '';
   showSheet(`<h2>${isNew || !l.desc ? 'Yeni kalem' : 'Kalemi düzenle'}</h2>
     <label>Açıklama (faturada görünür)</label><input id="lsDesc" list="descList" value="${esc(l.desc || '')}" placeholder="Omschrijving">
+    <label>${esc(L3('Ek açıklama / referans (isteğe bağlı, satırın altında küçük yazı)', 'Toelichting / referentie (optioneel, klein onder de regel)', 'Note / reference (optional, small text under the line)'))}</label><textarea id="lsNote" rows="2" placeholder="Bijv. Verdieping 5&#10;Verdieping 6" style="min-height:58px">${esc(l.note || '')}</textarea>
     <div class="row">
       <div><label>Adet</label><input id="lsQty" inputmode="decimal" value="${esc(String(l.qty ?? 1).replace('.', ','))}"></div>
       <div><label>Birim</label><select id="lsUnit">${['', ...UNITS.filter(u => unitOn(u) || u === l.unit)].map(u => `<option value="${u}" ${(l.unit || '') === u ? 'selected' : ''}>${esc(uo[u])}</option>`).join('')}</select></div>
@@ -5067,7 +5071,7 @@ function openLineSheet(i, isNew, selDesc){
     <button class="btn" id="lsOk">Tamam</button>
     <div class="row"><button class="btn sec sm" id="lsCat">☆ Listeye kaydet</button><button class="btn del sm" id="lsDel">Kalemi sil</button></div>`,
     () => { const x = cur.lines[i]; if(x && !String(x.desc || '').trim() && !num(x.price)) cur.lines.splice(i, 1); renderLines(); });
-  const read = () => ({...l, desc:$('lsDesc').value, qty:$('lsQty').value, unit:$('lsUnit').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
+  const read = () => ({...l, desc:$('lsDesc').value, note:$('lsNote').value, qty:$('lsQty').value, unit:$('lsUnit').value, price:$('lsPrice').value, vat:num($('lsVat').value), disc:$('lsDisc').value, dt:$('lsDt').value, cost:$('lsCost').value});
   $('lsUnit').addEventListener('change', () => { const r = rateOf($('lsUnit').value); if(r && !num($('lsPrice').value)){ $('lsPrice').value = String(cur.vatMode === 'incl' && !rev ? r2(r * (1 + num($('lsVat').value)/100)) : r).replace('.', ','); upd(); } });
   const upd = () => { if(!$('lsDesc')) return; const t = read(); $('lsTot').innerHTML = lineText(t) + (profitText(t) ? '<br>' + profitText(t) : ''); };
   $('sheetBox').addEventListener('input', upd); upd();
