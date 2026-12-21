@@ -5,7 +5,7 @@
 - <preset>/index.html   versie per klant, uit presets/<preset>/preset.json
                         (+ logo.jpg en icon-*.png in die map)
 
-jsPDF, JSZip en de lettertypen worden ingebakken, zodat elke versie
+jsPDF, JSZip, qrcode-generator en de lettertypen worden ingebakken, zodat elke versie
 één zelfstandig bestand is dat ook offline werkt.
 """
 import base64, json, pathlib, shutil
@@ -28,6 +28,7 @@ _cfg = json.loads((root / "supabase/config.json").read_text(encoding="utf-8"))
 src = src.replace("/*VIES*/null", json.dumps({"url": _cfg["url"] + "/functions/v1/vies", "key": _cfg["key"]}), 1)
 base = (src.replace("/*FONTS_CSS*/", fonts_css, 1).replace("/*JSPDF*/", safe_js("vendor/jspdf.umd.min.js"), 1)
            .replace("/*JSZIP*/", safe_js("vendor/jszip.min.js"), 1)
+           .replace("/*QRGEN*/", safe_js("vendor/qrcode.js"), 1)
            .replace("/*I18N*/", safe_js("src/nl.js"), 1)
            .replace("/*I18N_EN*/", safe_js("src/en.js"), 1)
            .replace("/*FONT_REG*/", b64(root / "vendor/DejaVuSans-sub.ttf"), 1)

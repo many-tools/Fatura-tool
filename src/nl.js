@@ -384,3 +384,16 @@ Object.assign(I18N_NL_EXACT, {
   "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (kleineondernemersregeling): geen btw op mijn facturen",
   "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"Voor een omzet onder € 20.000 per jaar; u moet zich aanmelden bij de Belastingdienst. Nieuwe facturen krijgen geen btw en een KOR-vermelding op de PDF.",
 });
+
+Object.assign(I18N_NL_EXACT, {
+  "Kısmi ödeme (€)":"Deelbetaling (€)",
+  "+ Ödeme ekle":"+ Betaling toevoegen",
+  "Ödeme linki (isteğe bağlı: Tikkie, Mollie…)":"Betaallink (optioneel: Tikkie, Mollie…)",
+  "Faturaya ödeme QR kodu koy (müşteri banka uygulamasıyla tarayıp öder)":"Betaal-QR-code op de factuur (klant scant met zijn bank-app en betaalt)",
+  "Periyodik fatura yap":"Periodieke factuur maken",
+  "Raporlar":"Rapporten",
+  "Açık alacaklar":"Openstaande posten",
+  "Ödenmemiş faturalar: müşteriye ve vadenin kaç gün geçtiğine göre.":"Onbetaalde facturen, per klant en naar hoeveel dagen de vervaldatum verstreken is.",
+  "Aylık ciro":"Omzet per maand",
+  "Son 12 ay, KDV hariç. Kredi faturaları düşülmüştür.":"Laatste 12 maanden, excl. btw. Creditfacturen zijn afgetrokken.",
+});

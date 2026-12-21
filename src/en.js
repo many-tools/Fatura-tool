@@ -633,3 +633,16 @@ Object.assign(I18N_EN_EXACT, {
   "KOR (kleineondernemersregeling): faturalarımda KDV yok":"KOR (small business scheme): no VAT on my invoices",
   "Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.":"For turnover under € 20,000 a year; you must register with the tax office. New invoices get no VAT and a KOR note on the PDF.",
 });
+
+Object.assign(I18N_EN_EXACT, {
+  "Kısmi ödeme (€)":"Partial payment (€)",
+  "+ Ödeme ekle":"+ Add payment",
+  "Ödeme linki (isteğe bağlı: Tikkie, Mollie…)":"Payment link (optional: Tikkie, Mollie…)",
+  "Faturaya ödeme QR kodu koy (müşteri banka uygulamasıyla tarayıp öder)":"Payment QR code on the invoice (customer scans it with their banking app)",
+  "Periyodik fatura yap":"Make recurring invoice",
+  "Raporlar":"Reports",
+  "Açık alacaklar":"Outstanding invoices",
+  "Ödenmemiş faturalar: müşteriye ve vadenin kaç gün geçtiğine göre.":"Unpaid invoices by customer and by how many days past due.",
+  "Aylık ciro":"Revenue per month",
+  "Son 12 ay, KDV hariç. Kredi faturaları düşülmüştür.":"Last 12 months, excl. VAT. Credit notes deducted.",
+});

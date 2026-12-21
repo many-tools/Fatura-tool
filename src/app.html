@@ -485,6 +485,12 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div id="paidBox">
         <label>Ödeme tarihi</label><input type="date" id="pDate">
       </div>
+      <div id="partBox">
+        <div id="payRows"></div>
+        <div class="row"><div><label>Kısmi ödeme (€)</label><input id="ppAmt" inputmode="decimal" placeholder="0,00"></div><div><label>Tarih</label><input type="date" id="ppDate"></div></div>
+        <button class="btn sec sm" id="ppAdd" type="button">+ Ödeme ekle</button>
+      </div>
+      <label>Ödeme linki (isteğe bağlı: Tikkie, Mollie…)</label><input id="pLink" type="url" placeholder="https://tikkie.me/pay/…">
       </div>
       <label>Not (faturada görünür, Hollandaca yazın)</label>
       <textarea id="fNotes" placeholder="Bijv. Garantie 3 maanden op onderdelen."></textarea>
@@ -496,6 +502,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <button class="btn sec" id="bPdf">PDF indir</button>
       <button class="btn sec" id="bCopy">Kopyala</button>
       <button class="btn sec" id="bDraft">Taslak olarak kaydet (concept)</button>
+      <button class="btn sec" id="bRec">Periyodik fatura yap</button>
       <button class="btn del" id="bDel">Sil</button>
     </div>
   </section>
@@ -619,6 +626,22 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <label>Mesaj dili</label><select id="msgLang2" class="msgLang"><option value="nl">Nederlands</option><option value="tr">Türkçe</option></select>
     </div>
     <div class="card list" id="dunList"></div>
+    <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
+  </section>
+
+  <!-- RAPORLAR -->
+  <section id="v-rep" class="hide">
+    <div class="card">
+      <h2>Açık alacaklar</h2>
+      <div class="muted">Ödenmemiş faturalar: müşteriye ve vadenin kaç gün geçtiğine göre.</div>
+      <div id="repAging"></div>
+      <div class="btns"><button class="btn sec sm" id="repCsv">CSV indir</button></div>
+    </div>
+    <div class="card">
+      <h2>Aylık ciro</h2>
+      <div class="muted">Son 12 ay, KDV hariç. Kredi faturaları düşülmüştür.</div>
+      <div id="repMonths"></div>
+    </div>
     <div class="btns"><button class="btn ghost" data-back>← Menü</button></div>
   </section>
 
@@ -804,6 +827,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
       <div class="muted" id="sKorInfo" style="margin:-2px 0 6px">Yılda 20.000 € altı ciro, Vergi Dairesi'ne kayıt gerekli. Yeni faturalarda KDV hesaplanmaz ve PDF'e KOR notu eklenir.</div>
       <label>IBAN</label><input id="sIban" placeholder="NL00 BANK 0123 4567 89" style="text-transform:uppercase">
       <label>Hesap sahibi (t.n.v.)</label><input id="sIbanName" placeholder="Boşsa firma adı kullanılır">
+      <label class="check"><input type="checkbox" id="sQr"><span>Faturaya ödeme QR kodu koy (müşteri banka uygulamasıyla tarayıp öder)</span></label>
       <label>Logo</label>
       <img id="sLogoPrev" class="logo-prev hide" alt="">
       <div class="btns" style="margin-top:4px">
@@ -969,6 +993,7 @@ nav button.plus svg{width:26px;height:26px;stroke-width:2.3}
 
 <script>/*JSPDF*/</script>
 <script>/*JSZIP*/</script>
+<script>/*QRGEN*/</script>
 <script>/*I18N*/</script>
 <script>/*I18N_EN*/</script>
 <script>/*SUPABASE*/</script>
@@ -1122,6 +1147,17 @@ function totals(inv){
 }
 const typ = inv => inv.type || 'invoice';
 function isLate(inv){ return typ(inv) === 'invoice' && !inv.paid && inv.number && addDays(inv.date, inv.due) < today(); }
+/* deelbetalingen: inv.pays = [{id, date, amt, method}] */
+const payList = inv => Array.isArray(inv.pays) ? inv.pays : [];
+const paidSum = inv => r2(payList(inv).reduce((a, p) => a + num(p.amt), 0));
+function balance(inv){ if(isDocOnly(inv) || inv.paid) return 0; return r2(totals(inv).total - paidSum(inv)); }
+const isPart = inv => typ(inv) === 'invoice' && !inv.paid && paidSum(inv) !== 0;
+if(typeof qrcode === 'function') qrcode.stringToBytes = x => Array.from(new TextEncoder().encode(x));
+/* EPC-QR (SEPA-overboeking): klant scant met bank-app, IBAN, naam, bedrag en factuurnummer staan klaar */
+function epcPayload(inv, amt){
+  const s = S(), name = String(s.ibanName || s.name || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+  return ['BCD', '002', '1', 'SCT', '', name, String(s.iban || '').replace(/\s/g, '').toUpperCase(), 'EUR' + r2(amt).toFixed(2), '', '', ('Factuur ' + inv.number).slice(0, 140)].join('\n');
+}
 const r4 = n => Math.round(n * 10000) / 10000;
 const toMode = (px, vat, mode) => mode === 'incl' ? r2(px * (1 + vat/100)) : r2(px);
 const fromMode = (p, vat, mode) => mode === 'incl' ? r4(p / (1 + vat/100)) : r4(p);
@@ -1129,10 +1165,10 @@ const strLines = ls => ls.map(l => ({...l, qty:String(l.qty).replace('.', ','), 
 
 /* ---------- Navigatie ---------- */
 let view = 'list';
-const VIEWS = ['admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours','projs'];
-const MENU_VIEWS = ['admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit','projs'];
+const VIEWS = ['rep','admin','home','list','edit','cust','set','buy','bedit','exp','menu','apk','dun','vat','cars','car','stock','hours','projs'];
+const MENU_VIEWS = ['rep','admin','set','menu','exp','apk','dun','vat','stock','cust','buy','bedit','projs'];
 const TITLES = {admin:'Yönetim', list:'Belgeler', cust:'Müşteriler', set:'Ayarlar', buy:'Alışlar', bedit:'Alış faturası', exp:'Muhasebeye gönder', menu:'Menü',
-  apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler', projs:'Projeler'};
+  rep:'Raporlar', apk:'Hatırlatmalar', dun:'Ödeme hatırlatmaları', vat:'KDV raporu', cars:'Araçlar', car:'Araç geçmişi', stock:'Stok', hours:'Saatler', projs:'Projeler'};
 let backView = 'home';
 function show(v){
   if(v !== 'edit') backView = v;
@@ -1157,6 +1193,7 @@ function show(v){
   if(v === 'apk') renderApk();
   if(v === 'dun') renderDun();
   if(v === 'vat') renderVat();
+  if(v === 'rep') renderRep();
   if(v === 'cars') renderCars();
   if(v === 'stock') renderStock();
   if(v === 'edit' && cur && typ(cur) === 'order') requestAnimationFrame(() => sig.load(cur.sig));
@@ -1193,7 +1230,7 @@ function renderList(){
   const q = $('q').value.trim().toLowerCase();
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
   let open = 0, month = 0, year = 0;
-  for(const i of db.invoices){ if(isDocOnly(i)) continue; const t = totals(i).total; if(!i.paid) open += t; if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
+  for(const i of db.invoices){ if(isDocOnly(i)) continue; const t = totals(i).total; open += balance(i); if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
   $('sOpen').textContent = eur(open); $('sMonth').textContent = eur(month); $('sYear').textContent = eur(year);
   const list = db.invoices.slice().sort((a,b) => (b.date + b.number).localeCompare(a.date + a.number)).filter(i => {
     if((flt === 'quote' || flt === 'order') && typ(i) !== flt) return false;
@@ -1212,7 +1249,7 @@ function docRow(i){
     const st = T === 'order' ? (i.converted ? '<span class="badge paid">Faturalandı</span>' : '<span class="badge order">İş emri</span>')
       : T === 'quote' ? (i.converted ? '<span class="badge paid">Faturalandı</span>' : '<span class="badge quote">Teklif</span>')
       : (T === 'credit' ? '<span class="badge credit">Kredi</span> ' : '') +
-        (i.paid ? `<span class="badge paid">${T === 'credit' ? 'Mahsup' : 'Ödendi'}</span>` : isLate(i) ? '<span class="badge late">Gecikmiş</span>' : '<span class="badge open">Açık</span>');
+        (i.paid ? `<span class="badge paid">${T === 'credit' ? 'Mahsup' : 'Ödendi'}</span>` : isPart(i) ? `<span class="badge ${isLate(i) ? 'late' : 'open'}">${esc(L3('Kalan', 'Nog open', 'Remaining'))} ${eur(balance(i))}</span>` : isLate(i) ? '<span class="badge late">Gecikmiş</span>' : '<span class="badge open">Açık</span>');
     return `<div class="it" data-id="${i.id}"><div class="main"><div class="t">${esc(i.customer.name || '—')}</div>
       <div class="s meta"><span>${esc(i.number)}</span><span>${nlDate(i.date)}</span>${i.vehicle.plate ? `<span class="kt">${esc(i.vehicle.plate)}</span>` : ''}${i.project && i.project.name ? `<span>${esc(i.project.name)}</span>` : ''}${i.reverse ? '<span>verlegd</span>' : ''}</div></div>
       <div><div class="amt">${T === 'order' && !i.lines.length ? '' : eur(totals(i).total)}</div><div style="text-align:right">${st}</div></div></div>`;
@@ -1226,7 +1263,7 @@ function blankInvoice(){
   return { id:uid(), type:'invoice', number:'', date:today(), due:s.term, tdisc:'', tdt:'pct',
     customer:{name:'',contact:'',addr:'',zip:'',city:'',phone:'',mail:'',vat:'',iban:'',reverse:false,gpct:0},
     vehicle:{plate:'',make:'',km:'',vin:'',apk:''}, project:{name:'',addr:'',ref:'',from:'',to:''}, gpct:0, lines:[],
-    notes:'', paid:false, method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, kor:!!s.kor, created:new Date().toISOString() };
+    notes:'', paid:false, pays:[], payLink:'', method:s.method || 'overboeking', paidDate:today(), vatMode:s.vatMode, kor:!!s.kor, created:new Date().toISOString() };
 }
 function newInvoice(){ cur = blankInvoice(); fillEditor(); show('edit'); }
 function openInvoice(id){ const i = db.invoices.find(x => x.id === id); if(!i) return; cur = JSON.parse(JSON.stringify(i)); fillEditor(); show('edit'); }
@@ -1292,15 +1329,39 @@ function fillEditor(){
   $('vPlate').value = cur.vehicle.plate; $('vMake').value = cur.vehicle.make; $('vKm').value = cur.vehicle.km;
   $('pPaid').checked = cur.paid; $('pMethod').value = cur.method; $('pDate').value = cur.paidDate || today();
   $('paidBox').classList.toggle('hide', !cur.paid);
+  if(!Array.isArray(cur.pays)) cur.pays = [];
+  $('pLink').value = cur.payLink || ''; $('ppAmt').value = ''; $('ppDate').value = today();
   $('fNotes').value = cur.notes;
-  $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit'); $('bDraft').classList.toggle('hide', T === 'credit');
+  $('bDel').classList.toggle('hide', !cur.number); $('bCopy').classList.toggle('hide', !cur.number || T === 'credit'); $('bDraft').classList.toggle('hide', T === 'credit'); $('bRec').classList.toggle('hide', T !== 'invoice');
   $('priceMode').textContent = cur.vatMode === 'incl' ? 'Fiyatları KDV DAHİL girin.' : 'Fiyatları KDV HARİÇ girin.';
   $('custList').innerHTML = db.customers.map(c => `<option value="${esc(c.name)}">`).join('');
   $('cKeep').checked = true;
   custOpen = !cur.customer.name; detOpen = !cur.number;
   $('discRow').classList.toggle('hide', !num(cur.tdisc)); $('discToggle').classList.toggle('hide', !!num(cur.tdisc));
-  renderQuick(); renderLines(); custState(); renderVChips(); renderCustSum(); renderEdHead();
+  renderQuick(); renderLines(); custState(); renderVChips(); renderCustSum(); renderEdHead(); renderPays();
 }
+function edTotal(){ return totals({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value, reverse:BOUW() && $('cRev').checked, kor:cur.kor}).total; }
+function renderPays(){
+  const show = typ(cur) === 'invoice' && !$('pPaid').checked;
+  $('partBox').classList.toggle('hide', !show);
+  const ps = payList(cur);
+  if(!ps.length){ $('payRows').innerHTML = ''; return; }
+  const sum = paidSum(cur), rest = r2(edTotal() - sum);
+  $('payRows').innerHTML = `<div class="list">${ps.map(p => `<div class="it"><div class="main"><div class="t">${eur(num(p.amt))}</div><div class="s">${nlDate(p.date)} · ${esc(METHOD_LBL[p.method] || p.method || '')}</div></div><button class="rm" type="button" data-prm="${p.id}" aria-label="Sil">×</button></div>`).join('')}</div>
+    <div class="tot"><div><span>${esc(L3('Ödenen', 'Betaald', 'Paid'))}</span><span>${eur(sum)}</span></div><div class="g"><span>${esc(L3('Kalan', 'Nog open', 'Remaining'))}</span><span>${eur(rest)}</span></div></div>`;
+}
+$('payRows').addEventListener('click', e => { const b = e.target.closest('[data-prm]'); if(!b) return;
+  cur.pays = payList(cur).filter(p => p.id !== b.dataset.prm); renderPays(); renderEdHead(); });
+$('ppAdd').addEventListener('click', () => {
+  const amt = num($('ppAmt').value); if(!amt){ alert(L3('Tutarı girin.', 'Vul het bedrag in.', 'Enter the amount.')); $('ppAmt').focus(); return; }
+  const date = $('ppDate').value || today();
+  (cur.pays = payList(cur)).push({id:uid(), date, amt:r2(amt), method:$('pMethod').value});
+  $('ppAmt').value = '';
+  const tot = edTotal();
+  if(tot > 0 && paidSum(cur) >= tot - 0.004){ $('pPaid').checked = true; $('pDate').value = date; $('paidBox').classList.remove('hide'); toast(L3('Tamamı ödendi — kaydedin', 'Volledig betaald — sla op', 'Fully paid — save now')); }
+  else toast(L3('Ödeme eklendi — kaydedin', 'Betaling toegevoegd — sla op', 'Payment added — save now'));
+  renderPays(); renderEdHead();
+});
 function readEditor(){
   cur.date = $('fDate').value || today(); cur.due = parseInt($('fDue').value) || 0;
   cur.customer = { name:$('cName').value.trim(), contact:$('cContact').value.trim(), addr:$('cAddr').value.trim(),
@@ -1315,9 +1376,10 @@ function readEditor(){
   cur.tdisc = num($('tDisc').value); cur.tdt = $('tDt').value;
   if(typ(cur) === 'order'){ cur.complaint = $('oComplaint').value.trim(); cur.signer = $('oSigner').value.trim(); if(sig.dirty) cur.sig = sig.data(); }
   cur.paid = $('pPaid').checked; cur.method = $('pMethod').value; cur.paidDate = $('pDate').value || today();
+  cur.payLink = /^https?:\/\/\S+$/i.test($('pLink').value.trim()) ? $('pLink').value.trim() : '';
   cur.notes = $('fNotes').value.trim();
 }
-$('pPaid').addEventListener('change', () => $('paidBox').classList.toggle('hide', !$('pPaid').checked));
+$('pPaid').addEventListener('change', () => { $('paidBox').classList.toggle('hide', !$('pPaid').checked); renderPays(); });
 $('vPlate').addEventListener('change', () => renderBuySel());
 $('fDate').addEventListener('change', () => { if(!cur.number){ cur.date = $('fDate').value; $('fNumInfo').textContent = 'Numara kaydedince verilir: ' + previewNumber(); } });
 $('typeSeg').addEventListener('click', e => {
@@ -1613,6 +1675,7 @@ function renderTotals(){
     (() => { const m = margin({lines:cur.lines.filter(l => l.desc || num(l.price)), vatMode:cur.vatMode, tdisc:$('tDisc').value, tdt:$('tDt').value});
       return m ? `<div class="muted"><span>Tahmini kâr</span><span class="profit ${m.profit < 0 ? 'neg' : ''}">${eur(m.profit)}</span></div>` : ''; })();
   $('ebTot').textContent = eur(t.total);
+  if($('payRows') && payList(cur || {}).length) renderPays();
   $('ebLbl').textContent = t.reverse ? 'Toplam (KDV devri)' : t.kor ? L3('Toplam (KDV yok)', 'Totaal (geen btw)', 'Total (no VAT)') : 'Toplam (KDV dahil)';
 }
 
@@ -1631,7 +1694,10 @@ function saveCurrent(){
   if(typ(cur) === 'order' && !cur.complaint && !cur.lines.length){ alert('Şikayet / yapılacak işleri yazın.'); $('oComplaint').focus(); renderLines(); return false; }
   cur.lines = cur.lines.map(l => { const o = {desc:l.desc.trim(), qty:num(l.qty), price:num(l.price), vat:num(l.vat), disc:num(l.disc), dt:l.dt === 'eur' ? 'eur' : 'pct'};
     if(num(l.cost)) o.cost = num(l.cost); if(l.src) o.src = l.src; if(l.unit) o.unit = l.unit; if(String(l.note || '').trim()) o.note = String(l.note).trim(); return o; });
+  if(typ(cur) === 'invoice' && !cur.paid && payList(cur).length){ const tt = totals(cur).total;
+    if(tt > 0 && paidSum(cur) >= tt - 0.004){ cur.paid = true; cur.paidDate = payList(cur).map(p => p.date).sort().pop(); } }
   if(!cur.number) cur.number = numberFor(cur, true);
+  if(cur._recId){ const r = RECS().find(x => x.id === cur._recId); if(r){ do { r.next = addPeriod(r.next, r.every, r.day); } while(r.next <= today()); r.last = cur.number; } delete cur._recId; }
   if(cur.fromQuote){ const q = db.invoices.find(i => i.id === cur.fromQuote); if(q) q.converted = cur.number; }
   if(typ(cur) === 'credit' && cur.ref){ const o = db.invoices.find(i => i.number === cur.ref); if(o) o.creditedBy = cur.number; }
   // klant bijwerken of toevoegen aan de adressenlijst
@@ -1639,7 +1705,7 @@ function saveCurrent(){
   const ex = db.customers.find(x => sameName(x.name, c.name));
   if(ex) Object.assign(ex, c); else if($('cKeep').checked) db.customers.push(Object.assign({id:uid()}, c));
   const idx = db.invoices.findIndex(i => i.id === cur.id);
-  const copy = JSON.parse(JSON.stringify(cur)); delete copy._draftId;
+  const copy = JSON.parse(JSON.stringify(cur)); delete copy._draftId; delete copy._recId;
   if(idx >= 0) db.invoices[idx] = copy; else db.invoices.push(copy);
   if(cur.hourIds) db.hours.forEach(h => { if(cur.hourIds.includes(h.id)){ h.inv = cur.number; h.invId = cur.id; } });
   if(!persist()) return false;
@@ -1756,7 +1822,7 @@ function renderSet(){
   [...$('sectorSeg').children].forEach(b => b.classList.toggle('on', b.dataset.s === (s.sector || 'garage')));
   const rt = s.rates || {}, fx = v => num(v) ? String(v).replace('.', ',') : '';
   $('sRdag').value = fx(rt.dag); $('sRm2').value = fx(rt.m2); $('sRm1').value = fx(rt.m1); $('sRm3').value = fx(rt.m3); $('sRst').value = fx(rt.st); $('sRkm').value = fx(rt.km); $('sRkamer').value = fx(rt.kamer);
-  $('sGIban').value = s.gIban || '';
+  $('sGIban').value = s.gIban || ''; $('sQr').checked = s.qr !== false;
   renderCatView(); if(!catEdit) catReset();
   $('sLang').value = LANG;
   $('accCard').classList.toggle('hide', !(CLOUD && cloud)); $('demoCard').classList.toggle('hide', !!CLOUD);
@@ -1783,7 +1849,7 @@ $('sSave').addEventListener('click', () => {
     vat:vatNorm($('sVat').value), iban:$('sIban').value.trim().toUpperCase(), ibanName:$('sIbanName').value.trim(),
     color:$('sColor').value, vatMode:setVatMode, defVat:num($('sDefVat').value), rate:num($('sRate').value),
     term:parseInt($('sTerm').value) || 0, footer:$('sFooter').value.trim(), validity:parseInt($('sValid').value) || 0 });
-  s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value; s.kor = $('sKor').checked;
+  s.numFmt = $('sNumFmt').value; s.method = $('sMethod').value; s.kor = $('sKor').checked; s.qr = $('sQr').checked;
   s.rates = {dag:num($('sRdag').value), m2:num($('sRm2').value), m1:num($('sRm1').value), m3:num($('sRm3').value), st:num($('sRst').value), km:num($('sRkm').value), kamer:num($('sRkamer').value)};
   s.gIban = $('sGIban').value.replace(/\s/g, '').toUpperCase();
   const n = parseInt($('sNext').value); if(n >= 1) s.nextSeq = n;
@@ -2025,7 +2091,7 @@ function makePdf(inv){
   if(kor){}
   else if(rev) rowsT.push(['Btw verlegd', eur(0)]);
   else t.rates.forEach(r => rowsT.push([r.rate > 0 ? `Btw ${r.rate}% over ${eur(r.base)}` : `Btw 0% over ${eur(r.base)}`, eur(r.vat)]));
-  const needT = rowsT.length * 5.5 + 14;
+  const needT = rowsT.length * 5.5 + 14 + (isPart(inv) ? 13 : 0);
   if(y + needT > footerY - 4){ doc.addPage(); y = M; }
   y += 5;
   rowsT.forEach(([k, v]) => { font('normal', 9.8); doc.text(k, tl, y); doc.text(v, X.amt, y, {align:'right'}); y += 5.5; });
@@ -2037,12 +2103,27 @@ function makePdf(inv){
     y += 3.5;
     font('bold', 12.5, LAY === 'minimaal' ? col : dark); doc.text('Totaal', tl, y); doc.text(eur(t.total), X.amt, y, {align:'right'});
   }
+  if(isPart(inv)){
+    y += 7.5; font('normal', 9.8); doc.text('Reeds betaald', tl, y); doc.text(eur(-paidSum(inv)), X.amt, y, {align:'right'});
+    y += 5.8; font('bold', 10.8, LAY === 'minimaal' ? col : dark); doc.text('Nog te betalen', tl, y); doc.text(eur(balance(inv)), X.amt, y, {align:'right'});
+  }
   y += 12;
   }
 
   // Betaalwijze (zoals oude factuur: alle opties, gekozen optie gevuld)
+  const part = isPart(inv), toPay = T === 'invoice' && !inv.paid ? balance(inv) : t.total;
+  const gp = num(inv.gpct), gAmt = gp > 0 && s.gIban && T === 'invoice' ? r2(toPay * gp / 100) : 0;
+  const qrOn = T === 'invoice' && !inv.paid && inv.method === 'overboeking' && s.iban && (s.ibanName || s.name) && s.qr !== false && toPay > 0 && !gAmt && typeof qrcode === 'function';
+  let qrBot = 0;
   if(!isDocOnly(inv)){
-    if(y + 14 > footerY - 4){ doc.addPage(); y = M; }
+    if(y + (qrOn ? 36 : 14) > footerY - 4){ doc.addPage(); y = M; }
+    if(qrOn){ try {
+      const sz = 27, x0 = R - sz, y0 = y - 3, q = qrcode(0, 'M'); q.addData(epcPayload(inv, toPay), 'Byte'); q.make();
+      const n = q.getModuleCount(), cs = sz / n; doc.setFillColor(0, 0, 0);
+      for(let r0 = 0; r0 < n; r0++) for(let c0 = 0; c0 < n; c0++) if(q.isDark(r0, c0)) doc.rect(x0 + c0 * cs, y0 + r0 * cs, cs + 0.03, cs + 0.03, 'F');
+      font('normal', 7, grey); doc.text('Scan met uw bank-app', x0 + sz / 2, y0 + sz + 3.2, {align:'center'});
+      qrBot = y0 + sz + 5;
+    } catch(e){ qrBot = 0; } }
     font('bold', 9.5, col); doc.text('Betaalwijze', M, y);
     let bx = M;
     ['overboeking','contant','pin','incasso'].forEach(k => {
@@ -2058,7 +2139,6 @@ function makePdf(inv){
   const blocks = [];
   if(kor) blocks.push(['bold2', 'Vrijgesteld van btw op grond van de kleineondernemersregeling (KOR).']);
   if(rev) blocks.push(['bold2', `Btw verlegd naar ${c.name}${c.vat ? ', btw-nummer ' + c.vat : ''}.${s.vat ? ' Ons btw-nummer: ' + s.vat + '.' : ''}`]);
-  const gp = num(inv.gpct), gAmt = gp > 0 && s.gIban && T === 'invoice' ? r2(t.total * gp / 100) : 0;
   if(T === 'order'){
     blocks.push(['normal', 'Opdrachtgever geeft hierbij opdracht tot het uitvoeren van bovenstaande werkzaamheden. Aanvullende werkzaamheden worden alleen na overleg met de opdrachtgever uitgevoerd.']);
   } else if(T === 'quote'){
@@ -2070,27 +2150,35 @@ function makePdf(inv){
   } else if(inv.paid){
     blocks.push(['bold', `Dit bedrag is voldaan per ${METHOD_NL[inv.method] || inv.method} op ${nlDate(inv.paidDate)}.`]);
   } else if(inv.method === 'incasso'){
-    blocks.push(['normal', `Het totaalbedrag van ${eur(t.total)} wordt omstreeks ${nlDate(addDays(inv.date, inv.due))} automatisch afgeschreven van uw rekening${c.iban ? ' ' + c.iban : ''}, o.v.v. factuurnummer ${inv.number}.`]);
+    blocks.push(['normal', `${part ? 'Het openstaande bedrag van ' + eur(toPay) : 'Het totaalbedrag van ' + eur(t.total)} wordt omstreeks ${nlDate(addDays(inv.date, inv.due))} automatisch afgeschreven van uw rekening${c.iban ? ' ' + c.iban : ''}, o.v.v. factuurnummer ${inv.number}.`]);
   } else if(inv.method === 'contant' || inv.method === 'pin'){
-    blocks.push(['normal', `Wij verzoeken u het totaalbedrag van ${eur(t.total)} ${inv.method === 'pin' ? 'per pin' : 'contant'} te voldoen, o.v.v. factuurnummer ${inv.number}.`]);
+    blocks.push(['normal', `Wij verzoeken u ${part ? 'het openstaande bedrag van ' + eur(toPay) : 'het totaalbedrag van ' + eur(t.total)} ${inv.method === 'pin' ? 'per pin' : 'contant'} te voldoen, o.v.v. factuurnummer ${inv.number}.`]);
   } else if(gAmt){
     const who = s.ibanName || s.name;
-    blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} als volgt te voldoen, onder vermelding van factuurnummer ${inv.number}:`]);
-    blocks.push(['normal', `•  ${eur(gAmt)} (${nnum(gp)}%) op onze G-rekening ${s.gIban}${who ? ' t.n.v. ' + who : ''}\n•  ${eur(r2(t.total - gAmt))} op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}`]);
+    blocks.push(['normal', `Wij verzoeken u vriendelijk ${part ? 'het openstaande bedrag van ' + eur(toPay) : 'het totaalbedrag van ' + eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} als volgt te voldoen, onder vermelding van factuurnummer ${inv.number}:`]);
+    blocks.push(['normal', `•  ${eur(gAmt)} (${nnum(gp)}%) op onze G-rekening ${s.gIban}${who ? ' t.n.v. ' + who : ''}\n•  ${eur(r2(toPay - gAmt))} op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}`]);
   } else {
     const who = s.ibanName || s.name;
-    blocks.push(['normal', `Wij verzoeken u vriendelijk het totaalbedrag van ${eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}, onder vermelding van factuurnummer ${inv.number}.`]);
+    blocks.push(['normal', `Wij verzoeken u vriendelijk ${part ? 'het openstaande bedrag van ' + eur(toPay) : 'het totaalbedrag van ' + eur(t.total)} vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op rekeningnummer ${s.iban || '…'}${who ? ' t.n.v. ' + who : ''}, onder vermelding van factuurnummer ${inv.number}.`]);
   }
+  if(T === 'invoice' && !inv.paid && inv.payLink) blocks.push(['link', inv.payLink]);
   if(inv.notes) blocks.push(['normal', 'Opmerking: ' + inv.notes]);
   if(s.footer && !isDocOnly(inv)) blocks.push(['normal', s.footer]);
   blocks.forEach(([st0, txt]) => {
+    if(st0 === 'link'){
+      if(y + 6 > footerY - 2){ doc.addPage(); y = M; qrBot = 0; }
+      font('bold', 9.5, dark); const lb = 'Direct online betalen: '; doc.text(lb, M, y); const lx = M + doc.getTextWidth(lb);
+      font('normal', 9.5, [29, 78, 216]); const shown = doc.splitTextToSize(txt, (y < qrBot ? R - 33 : R) - lx)[0];
+      doc.textWithLink(shown, lx, y, {url:txt}); y += 4.6 + 3; return;
+    }
     const st = st0 === 'bold2' ? 'bold' : st0, cc = st0 === 'bold' ? [21,128,61] : dark;
     font(st, 9.5, cc);
-    const lines = doc.splitTextToSize(txt, R - M);
-    if(y + lines.length * 4.6 > footerY - 2){ doc.addPage(); y = M; }
+    let lines = doc.splitTextToSize(txt, y < qrBot ? R - M - 33 : R - M);
+    if(y + lines.length * 4.6 > footerY - 2){ doc.addPage(); y = M; qrBot = 0; lines = doc.splitTextToSize(txt, R - M); }
     font(st, 9.5, cc);
     doc.text(lines, M, y); y += lines.length * 4.6 + 3;
   });
+  if(y < qrBot) y = qrBot;
   // Werkorder: handtekening
   if(T === 'order'){
     if(y + 42 > footerY - 2){ doc.addPage(); y = M; }
@@ -2199,10 +2287,12 @@ function custMsg(inv){
   const what = {invoice:'factuur', quote:'offerte', credit:'creditfactuur', order:'werkorder'}[T];
   let body = T === 'order' ? `Beste ${nm},\n\nHierbij ontvangt u een kopie van werkorder ${inv.number} voor uw ${inv.vehicle.make || 'auto'}${inv.vehicle.plate ? ' (' + inv.vehicle.plate + ')' : ''}.`
     : `Beste ${nm},\n\nHierbij ontvangt u ${what} ${inv.number} van ${eur(Math.abs(t.total))}.`;
+  if(isPart(inv)) body += ` Hiervan is al ${eur(paidSum(inv))} betaald; nog te betalen: ${eur(balance(inv))}.`;
   if(T === 'invoice' && !inv.paid && inv.method === 'incasso') body += ` Het bedrag wordt automatisch van uw rekening afgeschreven.`;
   else if(T === 'invoice' && !inv.paid && inv.method === 'overboeking') body += ` Wij verzoeken u dit bedrag vóór ${nlDate(addDays(inv.date, inv.due))} over te maken op ${s.iban || '…'} t.n.v. ${s.ibanName || s.name}, o.v.v. ${inv.number}.`;
   if(T === 'invoice' && inv.paid) body += ' Deze factuur is al voldaan, hartelijk dank!';
   if(T === 'quote') body += ` De offerte is geldig tot ${nlDate(addDays(inv.date, inv.due))}. Laat u ons weten of wij de werkzaamheden mogen uitvoeren?`;
+  if(T === 'invoice' && !inv.paid && inv.payLink) body += `\n\nDirect betalen: ${inv.payLink}`;
   body += `\n\nMet vriendelijke groet,\n${s.name}${s.phone ? '\n' + s.phone : ''}`;
   return {subject:`${what[0].toUpperCase() + what.slice(1)} ${inv.number} - ${s.name}`, body};
 }
@@ -2456,13 +2546,14 @@ $('sigClear').addEventListener('click', () => sig.clear());
 /* ---------- Menu ---------- */
 function renderMenu(){
   const items = menuItems();
-  const ICONS = {"projs":"<path d=\"M3 7h7l2 2h9v10H3z\"/>","hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
+  const ICONS = {"rec":"<path d=\"M4 12a8 8 0 0 1 13.7-5.6L20 8.7\"/><path d=\"M20 4v4.7h-4.7\"/><path d=\"M20 12a8 8 0 0 1-13.7 5.6L4 15.3\"/><path d=\"M4 20v-4.7h4.7\"/>","rep":"<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>","projs":"<path d=\"M3 7h7l2 2h9v10H3z\"/>","hours":"<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7.5V12l3 2\"/>","admin":"<path d=\"M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z\"/><path d=\"M9 12l2 2 4-4\"/>","cust":"<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2\"/>","buy":"<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>","order": "<path d=\"M9 4h6l1 2h3v15H5V6h3z\"/><path d=\"M9 11h6M9 15h4\"/>", "apk": "<path d=\"M6 16V11a6 6 0 0 1 12 0v5l2 2H4z\"/><path d=\"M10 21h4\"/>", "dun": "<rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 10h18M7 15h4\"/>", "vat": "<path d=\"M4 20V10M10 20V4M16 20v-7M22 20H2\"/>", "cars": "<path d=\"M3 16v-4l2-5h14l2 5v4\"/><path d=\"M3 16h18M6 16v2M18 16v2\"/><circle cx=\"7\" cy=\"13\" r=\".6\"/><circle cx=\"17\" cy=\"13\" r=\".6\"/>", "stock": "<path d=\"M3 7l9-4 9 4v10l-9 4-9-4z\"/><path d=\"M3 7l9 4 9-4M12 11v10\"/>", "exp": "<path d=\"M12 3v12M7 8l5-5 5 5\"/><path d=\"M4 15v5h16v-5\"/>", "set": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1\"/>"};
   $('menuList').innerHTML = items.map(([go, ic, t, sub]) => `<div class="it" data-go="${go}"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONS[go] || ''}</svg></div><div class="main"><div class="t">${esc(t)}</div><div class="s">${esc(sub)}</div></div><div class="go">›</div></div>`).join('')
     + (CLOUD && cloud ? `<div class="it" data-logout data-ask style="margin-top:10px"><div class="ic" style="color:var(--bad,#c0392b)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5v16h5"/><path d="M14 8l4 4-4 4M18 12H9"/></svg></div><div class="main"><div class="t">${esc(L3('Çıkış yap', 'Uitloggen', 'Log out'))}</div><div class="s">${esc(cloud && cloud.email || '')}</div></div></div>` : '');
 }
 $('menuList').addEventListener('click', e => {
   const it = e.target.closest('[data-go]'); if(!it) return; const g = it.dataset.go;
   if(g === 'order'){ cur = blankInvoice(); cur.type = 'order'; cur.due = 0; fillEditor(); show('edit'); return; }
+  if(g === 'rec'){ openRecs(); return; }
   show(g);
 });
 
@@ -2524,10 +2615,10 @@ $('exGo').addEventListener('click', async () => {
     if(wB) for(let k = 0; k < buys.length; k++){ $('exStatus').textContent = `Alış faturaları: ${k + 1}/${buys.length}`;
       for(const d of await purchaseDocs(buys[k])) add('Inkoopfacturen', d.name, d.blob); }
     if(wC){
-      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant',BOUW() ? 'Project' : 'Kenteken','Btw verlegd','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur'],
+      zip.file('Overzicht verkoop.csv', csv([['Soort','Nummer','Datum','Klant','Btw-nr klant',BOUW() ? 'Project' : 'Kenteken','Btw verlegd','Excl. btw','Btw 21%','Btw 9%','Btw totaal','Totaal incl. btw','Betaald','Betaalwijze','Betaaldatum','Betreft factuur','Ontvangen','Openstaand'],
         ...sales.map(i => { const t = totals(i), v = r => (t.rates.find(x => x.rate === r) || {vat:0}).vat;
           return [typ(i) === 'credit' ? 'Creditfactuur' : 'Factuur', i.number, nlDate(i.date), i.customer.name, i.customer.vat, BOUW() ? (i.project || {}).name || '' : i.vehicle.plate, i.reverse ? 'ja' : 'nee',
-            dec(t.base), dec(v(21)), dec(v(9)), dec(t.vat), dec(t.total), i.paid ? 'ja' : 'nee', METHOD_LBL[i.method] || '', i.paid ? nlDate(i.paidDate) : '', i.ref || '']; })]));
+            dec(t.base), dec(v(21)), dec(v(9)), dec(t.vat), dec(t.total), i.paid ? 'ja' : 'nee', METHOD_LBL[i.method] || '', i.paid ? nlDate(i.paidDate) : '', i.ref || '', dec(i.paid ? t.total : paidSum(i)), dec(balance(i))]; })]));
       zip.file('Overzicht inkoop.csv', csv([['Datum','Leverancier','Factuurnummer',BOUW() ? 'Project' : 'Kenteken','Excl. btw','Btw','Totaal incl. btw','Betaald','Document'],
         ...buys.map(x => [nlDate(x.date), x.supplier, x.ref, x.plate, dec(x.ex), dec(x.vat), dec(num(x.ex) + num(x.vat)), x.paid ? 'ja' : 'nee', (x.files || []).length ? 'ja' : 'ONTBREEKT'])]));
     }
@@ -2560,6 +2651,8 @@ function menuItems(){
     ['buy', '', 'Alışlar', `${db.purchases.length} alış faturası`],
     ['order', '📝', 'Yeni iş emri', L3('Opdrachtbon: işi yazılı onaylatın, foto, imza', 'Opdrachtbon: werk laten aftekenen, foto\'s, handtekening', 'Work order: get sign-off, photos, signature')],
     ['dun', '💶', 'Ödeme hatırlatmaları', `${dunN} gecikmiş fatura`],
+    ['rec', '', L3('Periyodik faturalar', 'Periodieke facturen', 'Recurring invoices'), recSub()],
+    ['rep', '', L3('Raporlar', 'Rapporten', 'Reports'), L3('Açık alacaklar, aylık ciro', 'Openstaande posten, omzet per maand', 'Outstanding, revenue per month')],
     ['vat', '📊', 'KDV raporu', 'Çeyrek dönem KDV beyanı için'],
     ['stock', '📦', 'Stok', `${st.length} parça · ${eur(stVal)}`],
     ['exp', '📤', 'Muhasebeye gönder', 'Dönem seçin, ZIP ile e-posta'],
@@ -2571,6 +2664,8 @@ function menuItems(){
     ['order', '📝', 'Yeni iş emri', 'Araç teslim alırken: şikayet, foto, imza'],
     ['apk', '🔔', 'APK & bakım hatırlatmaları', `${apkN} araç (60 gün)`],
     ['dun', '💶', 'Ödeme hatırlatmaları', `${dunN} gecikmiş fatura`],
+    ['rec', '', L3('Periyodik faturalar', 'Periodieke facturen', 'Recurring invoices'), recSub()],
+    ['rep', '', L3('Raporlar', 'Rapporten', 'Reports'), L3('Açık alacaklar, aylık ciro', 'Openstaande posten, omzet per maand', 'Outstanding, revenue per month')],
     ['vat', '📊', 'KDV raporu', 'Çeyrek dönem KDV beyanı için'],
     ['cars', '🚗', 'Araçlar & geçmiş', `${cars} araç`],
     ['stock', '📦', 'Stok', `${st.length} parça · ${eur(stVal)}`],
@@ -2790,7 +2885,7 @@ function wik(a){
 }
 const LVL = {1:'1. hatırlatma', 2:'2. hatırlatma', 3:'Son ihtar (aanmaning)'};
 function dunMsg(inv, lvl){
-  const s = S(), t = totals(inv).total, nm = inv.customer.contact || inv.customer.name, nr = inv.number, d = nlDate(inv.date), due = nlDate(addDays(inv.date, inv.due));
+  const s = S(), t = balance(inv), nm = inv.customer.contact || inv.customer.name, nr = inv.number, d = nlDate(inv.date), due = nlDate(addDays(inv.date, inv.due));
   const amt = eur(t), who = s.ibanName || s.name, iban = s.iban || '…';
   const subjNl = {1:'Herinnering', 2:'Tweede herinnering', 3:'Aanmaning'}[lvl] + ` factuur ${nr} - ${s.name}`;
   let body;
@@ -2803,7 +2898,8 @@ function dunMsg(inv, lvl){
       : lvl === 2 ? `Beste ${nm},\n\nOndanks onze eerdere herinnering hebben wij de betaling van factuur ${nr} van ${d} (${amt}) nog steeds niet ontvangen.\n\nWij verzoeken u dringend het bedrag binnen 7 dagen over te maken op ${iban} t.n.v. ${who}, o.v.v. factuurnummer ${nr}. Heeft u vragen over deze factuur, neem dan contact met ons op.`
       : `Beste ${nm},\n\nAANMANING: ondanks onze herinneringen staat factuur ${nr} van ${d} (${amt}) nog altijd open.\n\nWij verzoeken u het bedrag van ${amt} binnen 14 dagen na ontvangst van dit bericht te voldoen op ${iban} t.n.v. ${who}, o.v.v. factuurnummer ${nr}.\n\nBetaalt u niet binnen deze termijn, dan zijn wij genoodzaakt de vordering uit handen te geven. In dat geval bent u naast het openstaande bedrag buitengerechtelijke incassokosten verschuldigd van ${eur(wik(t))}, vermeerderd met de wettelijke rente.`;
   }
-  return {subject:subjNl, body:body + sign()};
+  const lk = inv.payLink ? (msgLang() === 'tr' ? '\n\nHemen ödemek için: ' : '\n\nDirect betalen: ') + inv.payLink : '';
+  return {subject:subjNl, body:body + lk + sign()};
 }
 function renderDun(){
   document.querySelectorAll('.msgLang').forEach(x => x.value = msgLang());
@@ -2811,7 +2907,7 @@ function renderDun(){
   $('dunList').innerHTML = list.map(i => {
     const rs = i.reminders || [], last = rs[rs.length - 1], next = Math.min(3, rs.length + 1), late = -daysTo(addDays(i.date, i.due));
     return `<div class="it"><div class="main" data-id="${i.id}"><div class="t">${esc(i.customer.name)}</div>
-      <div class="s">${esc(i.number)} · ${eur(totals(i).total)} · <span style="color:var(--er)">${late} gün gecikti</span></div>
+      <div class="s">${esc(i.number)} · ${eur(balance(i))}${isPart(i) ? ' (' + esc(L3('kalan', 'nog open', 'remaining')) + ')' : ''} · <span style="color:var(--er)">${late} gün gecikti</span></div>
       <div class="s">${last ? 'Son: ' + LVL[last.lvl] + ' ' + nlDate(last.date) : 'Henüz hatırlatılmadı'}</div></div>
       <div class="acts"><button class="wa" data-dun="${i.id}" data-lvl="${next}">${LVL[next]}</button><button class="mini" data-paid="${i.id}">Ödendi</button></div></div>`;
   }).join('') || '<div class="empty">Vadesi geçmiş fatura yok. 👍</div>';
@@ -3504,16 +3600,17 @@ function renderHome(){
   $('homeDate').textContent = dt.charAt(0).toUpperCase() + dt.slice(1);
   const now = today(), ym = now.slice(0,7), y = now.slice(0,4);
   let open = 0, month = 0, year = 0;
-  for(const i of db.invoices){ if(isDocOnly(i)) continue; const t = totals(i).total; if(!i.paid) open += t; if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
+  for(const i of db.invoices){ if(isDocOnly(i)) continue; const t = totals(i).total; open += balance(i); if(i.date.startsWith(ym)) month += t; if(i.date.startsWith(y)) year += t; }
   $('sOpen').textContent = eur(open); $('sMonth').textContent = eur(month); $('sYear').textContent = eur(year);
   const od = overdue(), ap = apkDue(30), oo = db.invoices.filter(i => typ(i) === 'order' && !i.converted), up = db.purchases.filter(x => !x.paid);
   const items = [];
-  if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + totals(i).total, 0))}`]);
+  if(od.length) items.push(['dun', 'var(--er)', 'Gecikmiş fatura', `${od.length} · ${eur(od.reduce((a, i) => a + balance(i), 0))}`]);
   if(ap.length && !BOUW()) items.push(['apk', 'var(--wa)', 'APK süresi doluyor', `${ap.length} araç`]);
   const oh = db.hours.filter(h => !h.inv);
   if(oh.length && BOUW() && featOn('hours')) items.push(['hours', 'var(--accent)', L3('Faturalanmamış saatler', 'Uren nog niet gefactureerd', 'Hours not invoiced yet'), hoursSum(oh)]);
   if(oo.length) items.push(['orders', 'var(--accent)', 'Açık iş emri', `${oo.length}`]);
   if(up.length) items.push(['buy', '#98A2B3', 'Ödenmemiş alış faturası', `${up.length}`]);
+  const rd = recDue(); if(rd.length) items.unshift(['rec', 'var(--accent)', L3('Periyodik fatura hazır', 'Periodieke factuur klaar', 'Recurring invoice due'), `${rd.length}`]);
   $('todo').innerHTML = items.map(([go, c, t, n]) => `<button class="r" data-go="${go}"><span class="dot" style="background:${c}"></span><span class="t">${esc(t)}</span><span class="c">${esc(n)}</span><span class="chev">›</span></button>`).join('')
     || '<div class="none">Bugün bekleyen bir şey yok.</div>';
   const recent = db.invoices.slice().sort((a, b) => (b.date + b.number).localeCompare(a.date + a.number)).slice(0, 5);
@@ -3521,6 +3618,7 @@ function renderHome(){
 }
 $('todo').addEventListener('click', e => {
   const r = e.target.closest('[data-go]'); if(!r) return;
+  if(r.dataset.go === 'rec'){ openRecs(); return; }
   if(r.dataset.go === 'orders'){ flt = 'order'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'order')); show('list'); return; }
   show(r.dataset.go);
 });
@@ -3551,6 +3649,7 @@ function renderEdHead(){
     else if(T === 'order'){ cls = cur.converted ? 's-paid' : 's-order'; txt = cur.converted ? 'Faturalandı' : 'İş emri'; }
     else if(T === 'credit'){ cls = 's-credit'; txt = cur.paid ? 'Mahsup' : 'Kredi'; }
     else if(cur.paid){ cls = 's-paid'; txt = 'Ödendi'; }
+    else if(isPart(cur)){ cls = isLate(cur) ? 's-late' : ''; txt = L3('Kısmen ödendi', 'Deels betaald', 'Partly paid'); }
     else if(isLate(cur)){ cls = 's-late'; txt = 'Gecikmiş'; }
     else { cls = ''; txt = 'Açık'; }
   }
@@ -4157,6 +4256,120 @@ function openDrafts(){
   });
 }
 $('bDraft').addEventListener('click', saveDraft);
+
+/* ---------- Periodieke facturen: sjabloon in settings.recurring, staat klaar op de vervaldag ---------- */
+const RECS = () => (S().recurring = S().recurring || []);
+const REC_EV = {week:['Haftalık', 'Wekelijks', 'Weekly'], '2week':['2 haftada bir', 'Elke 2 weken', 'Every 2 weeks'], month:['Aylık', 'Maandelijks', 'Monthly'],
+  quarter:['3 ayda bir', 'Per kwartaal', 'Quarterly'], year:['Yıllık', 'Jaarlijks', 'Yearly']};
+const evLbl = ev => L3(...(REC_EV[ev] || REC_EV.month));
+function addPeriod(iso, ev, day){
+  if(ev === 'week') return addDays(iso, 7);
+  if(ev === '2week') return addDays(iso, 14);
+  const m = {month:1, quarter:3, year:12}[ev] || 1, [y, mo, d] = iso.split('-').map(Number);
+  const t = new Date(Date.UTC(y, mo - 1 + m, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
+  t.setUTCDate(Math.min(day || d, last)); return t.toISOString().slice(0, 10);
+}
+const recDue = () => RECS().filter(r => r.active !== false && r.next && r.next <= today());
+const recSub = () => { const n = RECS().length, d = recDue().length;
+  return L3(`${n} şablon`, `${n} sjablonen`, `${n} templates`) + (d ? ' · ' + L3(`${d} hazır`, `${d} klaar`, `${d} due`) : ''); };
+function makeRec(){
+  readEditor(); syncLines();
+  const lines = cur.lines.filter(l => String(l.desc || '').trim() || num(l.price)).map(({src, cost, ...l}) => l);
+  if(!cur.customer.name || !lines.length){ alert(L3('Önce müşteri ve en az bir satır girin.', 'Vul eerst een klant en minstens één regel in.', 'Enter a customer and at least one line first.')); return; }
+  const def = [cur.customer.name, cur.project && cur.project.name].filter(Boolean).join(' – ');
+  const base = cur.date || today();
+  showSheet(`<h2>${esc(L3('Periyodik fatura', 'Periodieke factuur', 'Recurring invoice'))}</h2>
+    <div class="muted">${esc(L3('Bu faturanın bir kopyası düzenli olarak hazırlanır. Zamanı gelince ana ekranda görünür; kontrol edip kaydeder ve gönderirsiniz.', 'Een kopie van deze factuur wordt steeds voor u klaargezet. Als het zover is, staat hij op het startscherm; u controleert hem, slaat op en verstuurt.', 'A copy of this invoice is prepared on a schedule. When due it appears on the home screen; you check, save and send it.'))}</div>
+    <label>${esc(L3('Ad', 'Naam', 'Name'))}</label><input id="rcName" value="${esc(def)}">
+    <label>${esc(L3('Sıklık', 'Hoe vaak', 'Frequency'))}</label><select id="rcEv">${Object.keys(REC_EV).map(k => `<option value="${k}"${k === 'month' ? ' selected' : ''}>${esc(evLbl(k))}</option>`).join('')}</select>
+    <label>${esc(L3('Sonraki fatura tarihi', 'Datum volgende factuur', 'Next invoice date'))}</label><input type="date" id="rcNext" value="${addPeriod(base, 'month')}">
+    <button class="btn" id="rcSave">${esc(L3('Kaydet', 'Opslaan', 'Save'))}</button>
+    <button class="btn ghost" id="rcClose">${esc(L3('Vazgeç', 'Annuleren', 'Cancel'))}</button>`);
+  $('rcEv').addEventListener('change', () => { $('rcNext').value = addPeriod(base, $('rcEv').value); });
+  $('rcClose').addEventListener('click', () => closeSheet());
+  $('rcSave').addEventListener('click', () => {
+    const next = $('rcNext').value; if(!next){ $('rcNext').focus(); return; }
+    const inv = JSON.parse(JSON.stringify({type:'invoice', due:cur.due, customer:cur.customer, vehicle:{...cur.vehicle, km:''}, project:{...(cur.project || {}), from:'', to:''},
+      reverse:cur.reverse, gpct:cur.gpct, lines, notes:cur.notes, tdisc:cur.tdisc, tdt:cur.tdt, vatMode:cur.vatMode, method:cur.method, payLink:cur.payLink || ''}));
+    RECS().push({id:uid(), name:$('rcName').value.trim() || def, every:$('rcEv').value, next, day:parseInt(next.slice(8, 10)), active:true, inv, created:new Date().toISOString()});
+    if(persist()){ closeSheet(); toast(L3('Periyodik fatura kaydedildi', 'Periodieke factuur opgeslagen', 'Recurring invoice saved') + ': ' + evLbl($('rcEv') ? $('rcEv').value : 'month')); }
+  });
+}
+$('bRec').addEventListener('click', makeRec);
+function openRec(r){
+  const src = JSON.parse(JSON.stringify(r.inv));
+  cur = Object.assign(blankInvoice(), src, {lines:strLines(src.lines || []), _recId:r.id});
+  cur.due = src.due ?? cur.due; fillEditor(); show('edit');
+  toast(L3('Periyodik fatura hazır — kontrol edip kaydedin', 'Periodieke factuur klaar — controleer en sla op', 'Recurring invoice ready — check and save'));
+}
+function openRecs(){
+  const list = RECS().slice().sort((a, b) => String(a.next).localeCompare(String(b.next)));
+  showSheet(`<h2>${esc(L3('Periyodik faturalar', 'Periodieke facturen', 'Recurring invoices'))}</h2>
+    <div class="muted">${esc(L3('Yeni şablon: bir faturayı açın → Diğer → "Periyodik fatura yap".', 'Nieuw sjabloon: open een factuur → Meer → "Periodieke factuur maken".', 'New template: open an invoice → More → "Make recurring".'))}</div>
+    <div class="list" id="rcList">${list.map(r => { const due = r.active !== false && r.next <= today(), off = r.active === false;
+      return `<div class="it" data-r="${r.id}"><div class="main"><div class="t">${esc(r.name)}</div>
+        <div class="s">${esc([evLbl(r.every), eur(draftTotal(r.inv)), off ? L3('Durduruldu', 'Gepauzeerd', 'Paused') : L3('Sonraki', 'Volgende', 'Next') + ': ' + nlDate(r.next)].join(' · '))}</div>
+        ${r.last ? `<div class="s">${esc(L3('Son fatura', 'Laatste factuur', 'Last invoice'))}: ${esc(r.last)}</div>` : ''}</div>
+        ${due ? `<span class="badge late">${esc(L3('Hazır', 'Klaar', 'Due'))}</span>` : ''}<button class="rm" data-rrm="${r.id}" aria-label="Sil">×</button></div>`; }).join('')
+      || `<div class="empty">${esc(L3('Henüz periyodik fatura yok.', 'Nog geen periodieke facturen.', 'No recurring invoices yet.'))}</div>`}</div>
+    <button class="btn ghost" id="rcClose">${esc(L3('Kapat', 'Sluiten', 'Close'))}</button>`);
+  $('rcClose').addEventListener('click', () => closeSheet());
+  $('rcList').addEventListener('click', e => {
+    const rm = e.target.closest('[data-rrm]');
+    if(rm){ const r = RECS().find(x => x.id === rm.dataset.rrm); if(r && confirm(L3(`"${r.name}" silinsin mi?`, `"${r.name}" verwijderen?`, `Delete "${r.name}"?`))){ S().recurring = RECS().filter(x => x !== r); persist(); openRecs(); if(view === 'home') renderHome(); } return; }
+    const it = e.target.closest('[data-r]'); if(!it) return; const r = RECS().find(x => x.id === it.dataset.r); if(!r) return;
+    const off = r.active === false;
+    openSheet(r.name, `${evLbl(r.every)} · ${L3('Sonraki', 'Volgende', 'Next')}: ${nlDate(r.next)}`, [
+      {label:L3('Faturayı şimdi oluştur', 'Factuur nu maken', 'Create invoice now'), fn:() => { closeSheet(); openRec(r); }},
+      {label:L3('Bu dönemi atla', 'Deze keer overslaan', 'Skip this time'), cls:'sec', fn:() => { do { r.next = addPeriod(r.next, r.every, r.day); } while(r.next <= today()); persist(); toast(L3('Sonraki', 'Volgende', 'Next') + ': ' + nlDate(r.next)); openRecs(); }},
+      {label:off ? L3('Devam ettir', 'Weer aanzetten', 'Resume') : L3('Durdur', 'Pauzeren', 'Pause'), cls:'sec', fn:() => { r.active = off; persist(); openRecs(); }},
+    ]);
+  });
+}
+
+/* ---------- Rapporten: openstaande posten (ouderdom) en omzet per maand ---------- */
+const AGE = () => [['nd', L3('Vadesi gelmedi', 'Nog niet vervallen', 'Not yet due')], ['30', '1–30 ' + L3('gün', 'dagen', 'days')], ['60', '31–60'], ['90', '61–90'], ['90+', '90+']];
+function ageKey(i){ if(typ(i) === 'credit') return 'nd'; const d = -daysTo(addDays(i.date, i.due)); return d <= 0 ? 'nd' : d <= 30 ? '30' : d <= 60 ? '60' : d <= 90 ? '90' : '90+'; }
+const openItems = () => db.invoices.filter(i => ['invoice', 'credit'].includes(typ(i)) && i.number && !i.paid && Math.abs(balance(i)) >= 0.005);
+function renderRep(){
+  const its = openItems(), by = {}, tot = {nd:0, '30':0, '60':0, '90':0, '90+':0};
+  for(const i of its){ const k = ageKey(i), b = balance(i), nm = i.customer.name || '—';
+    const c = by[nm] = by[nm] || {name:nm, total:0, n:0, b:{nd:0, '30':0, '60':0, '90':0, '90+':0}};
+    c.total += b; c.n++; c.b[k] += b; tot[k] += b; }
+  const all = r2(Object.values(tot).reduce((a, b) => a + b, 0)), clr = {nd:'var(--mute)', '30':'var(--wa)', '60':'var(--er)', '90':'var(--er)', '90+':'var(--er)'};
+  const custs = Object.values(by).sort((a, b) => b.total - a.total);
+  $('repAging').innerHTML = !its.length ? `<div class="empty">${esc(L3('Açık fatura yok. 👍', 'Geen openstaande facturen. 👍', 'No open invoices. 👍'))}</div>` :
+    `<table class="vtab" style="margin-top:8px">${AGE().map(([k, l]) => `<tr><td><span style="color:${clr[k]}">●</span> ${esc(l)}</td><td class="n">${eur(tot[k])}</td></tr>`).join('')}
+      <tr class="tot"><td>${esc(L3('Toplam açık', 'Totaal openstaand', 'Total outstanding'))}</td><td class="n">${eur(all)}</td></tr></table>
+    <div class="list" id="repCust" style="margin-top:12px">${custs.map(c => `<div class="it" data-cn="${esc(c.name)}"><div class="main"><div class="t">${esc(c.name)}</div>
+      <div class="s">${esc(L3(`${c.n} fatura`, `${c.n} facturen`, `${c.n} invoices`))}${AGE().filter(([k]) => r2(c.b[k])).map(([k, l]) => ` · <span style="color:${clr[k]}">${esc(l)}: ${eur(c.b[k])}</span>`).join('')}</div></div>
+      <div class="amt">${eur(c.total)}</div></div>`).join('')}</div>`;
+  $('repCsv').classList.toggle('hide', !its.length);
+  // omzet per maand (excl. btw), laatste 12 maanden
+  const now = today(), months = [];
+  for(let k = 11; k >= 0; k--){ const d = new Date(Date.UTC(+now.slice(0, 4), +now.slice(5, 7) - 1 - k, 1)); months.push(d.toISOString().slice(0, 7)); }
+  const rev = Object.fromEntries(months.map(m => [m, 0]));
+  let ty = 0, ly = 0; const Y = now.slice(0, 4), LY = String(+Y - 1), cut = LY + now.slice(4);
+  for(const i of db.invoices){ if(!['invoice', 'credit'].includes(typ(i)) || !i.number) continue; const b = totals(i).base, m = i.date.slice(0, 7);
+    if(m in rev) rev[m] += b; if(i.date.startsWith(Y)) ty += b; if(i.date.startsWith(LY) && i.date <= cut) ly += b; }
+  const mx = Math.max(1, ...Object.values(rev).map(Math.abs));
+  const mName = m => new Date(m + '-15T12:00:00').toLocaleDateString(LOCALE, {month:'short', year:'numeric'});
+  $('repMonths').innerHTML = `<table class="vtab" style="margin-top:8px">
+    <tr><td>${esc(L3(`${Y} (bugüne kadar)`, `${Y} (tot nu)`, `${Y} (to date)`))}</td><td class="n">${eur(ty)}</td></tr>
+    <tr><td>${esc(L3(`${LY} aynı dönem`, `${LY} zelfde periode`, `${LY} same period`))}</td><td class="n">${eur(ly)}</td></tr></table>
+    <div style="margin-top:10px">${months.slice().reverse().map(m => `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums">
+      <span style="width:72px;flex:none;color:var(--mute);font-size:14px">${esc(mName(m))}</span>
+      <span style="flex:1;height:10px;background:var(--rule);border-radius:5px;overflow:hidden"><span style="display:block;height:100%;width:${Math.round(Math.max(0, rev[m]) / mx * 100)}%;background:var(--c)"></span></span>
+      <span style="width:96px;flex:none;text-align:right;font-weight:600">${eur(rev[m])}</span></div>`).join('')}</div>`;
+}
+$('repAging').addEventListener('click', e => { const it = e.target.closest('[data-cn]'); if(!it) return;
+  $('q').value = it.dataset.cn; flt = 'open'; [...$('fltSeg').children].forEach(x => x.classList.toggle('on', x.dataset.f === 'open')); show('list'); });
+$('repCsv').addEventListener('click', () => {
+  const rows = openItems().sort((a, b) => (a.customer.name || '').localeCompare(b.customer.name || '') || a.date.localeCompare(b.date)).map(i => {
+    const late = typ(i) === 'credit' ? 0 : Math.max(0, -daysTo(addDays(i.date, i.due)));
+    return [i.customer.name, i.number, nlDate(i.date), typ(i) === 'credit' ? '' : nlDate(addDays(i.date, i.due)), late, dec(totals(i).total), dec(paidSum(i)), dec(balance(i))]; });
+  dl(new Blob([csv([['Klant', 'Factuurnummer', 'Factuurdatum', 'Vervaldatum', 'Dagen te laat', 'Totaal', 'Ontvangen', 'Openstaand'], ...rows])], {type:'text/csv;charset=utf-8'}), `Openstaande posten ${today()}.csv`);
+});
 
 /* ---------- Start ---------- */
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
