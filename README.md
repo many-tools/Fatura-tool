@@ -27,6 +27,11 @@ Factuurprogramma voor garages: de interface is in het Turks of Nederlands (inste
 - Btw-overzicht per periode (rubrieken 1a/1b/1e, 5a/5b), ook als CSV in de export.
 - Historie per voertuig en voorraad uit niet-doorbelaste inkoopregels.
 - Back-up downloaden en terugzetten (ZIP, inclusief scans en foto's).
+- Deelbetalingen: meerdere betalingen per factuur; restbedrag in de lijst, op de PDF ("Reeds betaald / Nog te betalen"), in herinneringen en in de export.
+- Betaal-QR-code (EPC/SEPA) op de factuur bij betaling per overschrijving: de klant scant met zijn bank-app (aan/uit in Ayarlar). Niet elke bank-app kan dit scannen.
+- Betaallink per factuur (Tikkie, Mollie …): klikbaar op de PDF en in het WhatsApp-/e-mailbericht.
+- Periodieke facturen (wekelijks, 2-wekelijks, maandelijks, per kwartaal, jaarlijks): staan op de vervaldag klaar op het startscherm (Menü → Periyodik faturalar).
+- Rapporten: openstaande posten per klant met ouderdom (0–30/31–60/61–90/90+ dagen, CSV) en omzet per maand.
 
 Alle gegevens blijven op het toestel (localStorage; scans in IndexedDB). Maak regelmatig een back-up.
 
@@ -39,7 +44,7 @@ python3 tools/build.py
 
 Vertaling: `src/nl.js` (Nederlandse teksten voor de interface).
 
-Bibliotheken: jsPDF 2.5.1 (MIT), JSZip 3.10.1 (MIT) en DejaVu Sans (vrije licentie, zie `vendor/DejaVu-LICENSE.txt`).
+Bibliotheken: jsPDF 2.5.1 (MIT), JSZip 3.10.1 (MIT), qrcode-generator 2.0.4 (MIT, Kazuhiko Arase) en DejaVu Sans (vrije licentie, zie `vendor/DejaVu-LICENSE.txt`).
 
 ## Versies per garage
 In `presets/<naam>/` staan de voorinstellingen voor een klant (`preset.json`, `logo.jpg`, iconen). `tools/build.py` maakt daarvan `<naam>/index.html`. Elke versie heeft een eigen opslag op het toestel.
